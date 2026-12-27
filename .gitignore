@@ -1,0 +1,14 @@
+.venv*/
+.py312/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+scratch/
+*.chk
+*.h5

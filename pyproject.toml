@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cf-crystal"
+version = "0.1.0"
+description = "Deuterium in crystals: vibrational dynamics, pair contact and power accounting"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.26", "scipy>=1.13", "ase>=3.24", "matplotlib>=3.9", "threadpoolctl>=3.5", "spglib>=2.5"]
+
+[project.optional-dependencies]
+dft = ["pyscf>=2.10,<3"]
+dev = ["pytest>=8", "ruff>=0.13", "build>=1.2"]
+
+[project.scripts]
+cf = "cf.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cf = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
