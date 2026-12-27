@@ -12,3 +12,4 @@ dist/
 scratch/
 *.chk
 *.h5
+run/

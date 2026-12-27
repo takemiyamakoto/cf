@@ -1,0 +1,11 @@
+{
+  "materials": ["PdD", "PdD075"],
+  "vacancies": false,
+  "strains": [-0.02, 0.0],
+  "screening_a": [0.2, 0.4],
+  "temperatures_k": [100.0, 300.0],
+  "phases_deg": [0.0, 90.0, 180.0, 270.0],
+  "couplings": [0.02, 0.04],
+  "efficiency": 0.5,
+  "overhead_ev": 0.001
+}

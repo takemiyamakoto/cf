@@ -1,0 +1,69 @@
+{
+  "PdD": {
+    "host": "Pd",
+    "sites": "octahedral",
+    "a_angstrom": 4.084,
+    "quantum_mev": 37.0,
+    "notes": "Rock salt. Full occupancy with 77 K lattice extrapolation to x = 1. Main PdD optical peak.",
+    "cell_source": "https://doi.org/10.1103/PhysRevB.12.117",
+    "energy_source": "https://doi.org/10.1016/j.jallcom.2022.164208"
+  },
+  "PdD075": {
+    "host": "Pd",
+    "sites": "octahedral",
+    "a_angstrom": 4.03932,
+    "vacancies": [0],
+    "quantum_mev": 37.0,
+    "notes": "Pd4D3 ordered vacancy approximant. Extrapolated 77 K lattice slope. PdD optical proxy.",
+    "cell_source": "https://doi.org/10.1103/PhysRevB.12.117",
+    "energy_source": "https://doi.org/10.1016/j.jallcom.2022.164208"
+  },
+  "TiD2": {
+    "host": "Ti",
+    "sites": "tetrahedral",
+    "a_angstrom": 4.44,
+    "quantum_mev": 100.45,
+    "notes": "Cubic fluorite reference. TiH2 cell and isotope-scaled one-phonon energy. Tetragonal distortion suppressed.",
+    "cell_source": "https://doi.org/10.1103/PhysRevB.66.144107",
+    "energy_source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nbsspecialpublication301.pdf#page=333"
+  },
+  "TiD2_tet": {
+    "host": "Ti",
+    "sites": "tetrahedral",
+    "a_angstrom": 4.46,
+    "c_angstrom": 4.39,
+    "quantum_mev": 100.45,
+    "notes": "Distorted fluorite. TiD1.98 cell idealized to full occupancy. Isotope-scaled TiH2 optical proxy.",
+    "cell_source": "https://orbit.dtu.dk/files/55831261/ris_m_2806.pdf#page=9",
+    "energy_source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nbsspecialpublication301.pdf#page=333"
+  },
+  "ZrD2": {
+    "host": "Zr",
+    "sites": "tetrahedral",
+    "a_angstrom": 4.999,
+    "c_angstrom": 4.433,
+    "quantum_mev": 103.98,
+    "notes": "Tetragonal epsilon reference. Relaxed ZrH2 cell and isotope-scaled ZrH2 oscillator energy.",
+    "cell_source": "https://curie.pnnl.gov/sites/default/files/sandiadocs/M2FT-13SN0810031-Model-for-Simulation-of-Hydride-Precipitation-in-Zr-Based-Used-Fuel-Claddings-A-Status-Report-on-Current.pdf#page=19",
+    "energy_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13273712/"
+  },
+  "ZrD15": {
+    "host": "Zr",
+    "sites": "tetrahedral",
+    "a_angstrom": 4.775,
+    "vacancies": [0, 7],
+    "quantum_mev": 103.98,
+    "notes": "Cubic delta Zr4D6 ordered vacancy approximant. Relaxed ZrH1.5 cell and isotope-scaled epsilon ZrH2 oscillator proxy.",
+    "cell_source": "https://curie.pnnl.gov/sites/default/files/sandiadocs/M2FT-13SN0810031-Model-for-Simulation-of-Hydride-Precipitation-in-Zr-Based-Used-Fuel-Claddings-A-Status-Report-on-Current.pdf#page=19",
+    "energy_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13273712/"
+  },
+  "YD2": {
+    "host": "Y",
+    "sites": "tetrahedral",
+    "a_angstrom": 5.199,
+    "quantum_mev": 88.1,
+    "notes": "Cubic fluorite reference. YH2 cell. Isolated D defect energy in YH2 is a local proxy for the dispersive YD2 optical band.",
+    "cell_source": "https://research.vu.nl/ws/files/1727955/B55.pdf#page=6",
+    "energy_source": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir5594.pdf#page=25"
+  }
+}
