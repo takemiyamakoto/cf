@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = ["numpy>=1.26", "scipy>=1.13", "ase>=3.24", "matplotlib>=3.9", "threadpoolctl>=3.5", "spglib>=2.5"]
 
 [project.optional-dependencies]
-dft = ["pyscf>=2.10,<3"]
+dft = ["pyscf==2.15.0"]
 dev = ["pytest>=8", "ruff>=0.13", "build>=1.2"]
 
 [project.scripts]
