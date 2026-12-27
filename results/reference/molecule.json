@@ -1,0 +1,10 @@
+{
+  "dx_a": 0.001,
+  "ground_energy_ev": -4.555826518617387,
+  "log10_finite_radius_rate_s": -63.38881487634353,
+  "log10_matched_convention_rate_s": -63.39850857760911,
+  "log10_point_rate_s": -63.690176218075194,
+  "radius_fm": 10.58354421088,
+  "ratio_to_reference": 1.3315889043217302,
+  "reference_rate_s": 3e-64
+}

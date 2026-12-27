@@ -1,0 +1,102 @@
+{
+  "changes_joint_minus_reference": {
+    "interference_factor": -2.1472692772750435e-06,
+    "log10_events": -7.39731683268019e-05,
+    "log10_gain": -5.7293931547519605e-05,
+    "log10_subspace_gain_bound": 3.988679374959979
+  },
+  "gain_refinement": {
+    "basis": -78.95669588815076,
+    "joint": -78.9567531820827,
+    "radial": -78.9566938071372,
+    "reference": -78.95669588815116,
+    "time": -78.95675465513798
+  },
+  "peak_events_over_phase_average": 1.0028013448861963,
+  "phase_average_log10_events": -88.30878891378615,
+  "scope": "Numerical checks and illustrative ranges only. No probability distribution or physical error bar.",
+  "sensitivity_best": {
+    "balance_error_ev": 2.6020852139652106e-18,
+    "coupling": 0.05521517921239137,
+    "dephasing_fs": 479.22336300835013,
+    "detuning": -0.036162273585796365,
+    "distance_a": 2.8225529460985883,
+    "duration_fs": 1336.0444613214956,
+    "dx_a": 0.003,
+    "efficiency": 1.0,
+    "final_trace_error": 1.3766765505351941e-14,
+    "heat_ev": 0.0017701892697480333,
+    "increment_sign": 1,
+    "input_ev": 0.0029092461770533363,
+    "interference_factor": 1.001984114099495,
+    "label": "sensitivity",
+    "levels": 48,
+    "log10_abs_incremental_gain": -83.8523559604728,
+    "log10_diagonal_events": -92.78012930208425,
+    "log10_events": -92.77926846599576,
+    "log10_gain": -83.68075607383904,
+    "log10_rate_boost": 0.48624579446698135,
+    "log10_subspace_gain_bound": -64.86999261763691,
+    "log10_thermal_events": -93.26551426046274,
+    "material": "PdD075",
+    "max_edge_contact_fraction": 2.72892108089264e-28,
+    "min_final_eigenvalue": 9.117536089466337e-53,
+    "net_work_ev": 0.0027713579259132336,
+    "overhead_ev": 0.0,
+    "peak_excursion_a": 0.08759449281800924,
+    "phase_deg": 247.93550860136747,
+    "positive_work_ev": 0.0029092461770533363,
+    "quantum_mev": 32.081411780603226,
+    "relaxation_fs": 835.2195040788502,
+    "residual_ev": 0.0010011686561652024,
+    "screening_a": 0.22179577499628067,
+    "steps_per_cycle": 40,
+    "strain": -0.011790930926799774,
+    "temperature_k": 170.72509732097387
+  },
+  "sensitivity_cases": 64,
+  "sensitivity_cases_at_or_above_parity": 0,
+  "sensitivity_design": {
+    "ranges": {
+      "coupling": [
+        0.02,
+        0.06
+      ],
+      "dephasing_fs": [
+        100.0,
+        1000.0
+      ],
+      "detuning": [
+        -0.1,
+        0.1
+      ],
+      "phase_deg": [
+        0.0,
+        360.0
+      ],
+      "quantum_scale": [
+        0.85,
+        1.15
+      ],
+      "relaxation_fs": [
+        250.0,
+        2000.0
+      ],
+      "screening_a": [
+        0.2,
+        0.6
+      ],
+      "strain": [
+        -0.02,
+        0.02
+      ],
+      "temperature_k": [
+        100.0,
+        300.0
+      ]
+    },
+    "samples_per_host": 32,
+    "seed": 1441
+  },
+  "sensitivity_max_edge_fraction": 3.4477034562809314e-11
+}

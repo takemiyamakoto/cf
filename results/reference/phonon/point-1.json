@@ -1,0 +1,17 @@
+{
+  "cutoff_ha": 85,
+  "cycles": 8,
+  "displacement_a": 0.04,
+  "energy_ev": -1616.1336269516014,
+  "free_energy_ev": -1616.5128050914593,
+  "k_grid": 2,
+  "lattice_a": 4.44,
+  "mesh": [
+    27,
+    27,
+    27
+  ],
+  "multigrid": true,
+  "pyscf": "2.15.0",
+  "smear_ev": 0.2
+}

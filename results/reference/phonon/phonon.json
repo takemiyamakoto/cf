@@ -1,0 +1,47 @@
+{
+  "curvature_ev_a2": 10.55277646827335,
+  "finite_difference_curvatures_ev_a2": [
+    10.55277646827335
+  ],
+  "mode_mass_u": 4.02820355624,
+  "omega_squared_s2": 2.5276481862900597e+28,
+  "points": [
+    {
+      "cutoff_ha": 85,
+      "cycles": 7,
+      "displacement_a": 0.0,
+      "energy_ev": -1616.141077935459,
+      "free_energy_ev": -1616.521247312634,
+      "k_grid": 2,
+      "lattice_a": 4.44,
+      "mesh": [
+        27,
+        27,
+        27
+      ],
+      "multigrid": true,
+      "pyscf": "2.15.0",
+      "smear_ev": 0.2
+    },
+    {
+      "cutoff_ha": 85,
+      "cycles": 8,
+      "displacement_a": 0.04,
+      "energy_ev": -1616.1336269516014,
+      "free_energy_ev": -1616.5128050914593,
+      "k_grid": 2,
+      "lattice_a": 4.44,
+      "mesh": [
+        27,
+        27,
+        27
+      ],
+      "multigrid": true,
+      "pyscf": "2.15.0",
+      "smear_ev": 0.2
+    }
+  ],
+  "quantum_mev": 104.64634887612219,
+  "richardson": false,
+  "step_a": 0.04
+}
