@@ -1,0 +1,13 @@
+&INPUTPP
+ prefix='cf',
+ outdir='./',
+ filplot='ldos.dat',
+ plot_num=3,
+/
+&PLOT
+ nfile=1,
+ filepp(1)='ldos.dat',
+ iflag=3,
+ output_format=6,
+ fileout='ldos.cube'
+/

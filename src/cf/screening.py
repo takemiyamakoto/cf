@@ -283,3 +283,42 @@ def best_per_crystal(rows):
         if key not in winners or row["log10_gain"] > winners[key]["log10_gain"]:
             winners[key] = row
     return list(winners.values())
+
+
+def refine(source, out):
+    """Refine the nuclear calculation for two contrasting structures at fixed electronic inputs."""
+    from .crystals import shells
+    from .dynamics import Drive, propagate
+
+    targets = {("fine", "PdD075", 0.0), ("electronic", "TiD2_v2_3", -0.02)}
+    rows = []
+    for label, c, strain in datasets():
+        if (label, c.name, strain) not in targets:
+            continue
+        folder = Path(source) / label / qe.name(c, strain)
+        data = json.loads((folder / "bands.json").read_text())
+        report = band_report(data)
+        d = shells(c.strained(strain))[0].distance_a
+        for n, h, steps in [(40, 0.003, 40), (64, 0.0015, 160)]:
+            with threadpool_limits(limits=1):
+                spectrum = pair.solve(d, c.quantum_mev, report["bulk_a"], levels=n, dx_a=h)
+                for phase in Plan().phases_deg:
+                    cfg = Drive(steps_per_cycle=steps, phase_deg=phase)
+                    values = propagate(spectrum, cfg).summary()
+                    rows.append(
+                        dict(
+                            dataset=label,
+                            material=c.name,
+                            strain=strain,
+                            screening_a=report["bulk_a"],
+                            levels=n,
+                            dx_a=h,
+                            steps_per_cycle=steps,
+                            phase_deg=phase,
+                            **values,
+                        )
+                    )
+    destination = Path(out)
+    destination.mkdir(parents=True, exist_ok=True)
+    save_csv(destination / "refinement.csv", rows)
+    return rows

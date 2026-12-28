@@ -68,14 +68,16 @@ Install the Python project as described in the [README](../README.md). The prepa
 
 ```sh
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-cf screened --source results/screened --out run/replay --jobs 2 --plot
+cf screened --source results/screened --out run/replay --jobs 2 --refine --plot
 ```
+
+The optional `--refine` flag repeats the bulk-response nuclear calculation for two contrasting test points. It compares 40 levels, a 0.003 Å grid and 40 steps per cycle to 64 levels, a 0.0015 Å grid and 160 steps per cycle at all four phases. The test points are unstrained PdD₀.₇₅ on the finer electronic mesh and the compressed third TiD₁.₅ vacancy arrangement.
 
 To repeat the electronic calculations, make Quantum ESPRESSO 7.6's `pw.x` and `pp.x` available on the path or supply their paths with `--pw` and `--post`. Use a fresh work directory. This step is much more expensive than replaying the archived data. The first command below downloads the five named files from Quantum ESPRESSO. To use a pre-populated directory instead, omit `--download` and set `--pseudo`.
 
 ```sh
 cf electronic --work run/qe --out run/ab-initio --download --jobs 2
-cf screened --source run/ab-initio --out run/check --jobs 2 --plot
+cf screened --source run/ab-initio --out run/check --jobs 2 --refine --plot
 ```
 
 Use `--inputs-only` on the electronic command to create the input decks without launching DFT. Completed calculations in the same work directory can be resumed with matching inputs. Each worker runs single-threaded. The generated dataset contains `pw.in`, `pp.in`, the relevant self-consistent band and cell data in `bands.json`, and `field.npz` containing the uncorrected local DOS in states/(eV Å³) as a float32 array named `ldos_ev_a3`. This precision exceeds that of the printed cube. Large restart files remain in the work directory.

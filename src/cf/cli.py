@@ -223,6 +223,9 @@ def parser():
         "screened", help="compute screening and rerun the thermal and driven models"
     )
     rerun.add_argument("--source", type=Path, default=Path("results/screened"))
+    rerun.add_argument(
+        "--refine", action="store_true", help="repeat two cases with finer nuclear resolution"
+    )
     rerun.add_argument("--plot", action="store_true", help="render the comparison figure")
     for cmd in (dft, rerun):
         cmd.add_argument("--out", type=Path, default=Path("run/screened"))
@@ -296,6 +299,10 @@ def main(argv=None):
             from .screening import rerun
 
             _show(rerun(args.source, args.out, args.jobs))
+            if args.refine:
+                from .screening import refine
+
+                refine(args.source, args.out)
             if args.plot:
                 from .screen_figure import render
 
