@@ -4,13 +4,39 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
+## New calculation with crystal-specific electronic screening
+
+[Quantum ESPRESSO](docs/electronic.md) supplied periodic Kohn–Sham bands and spatial electronic densities of states for all 10 crystal models at −2%, 0 and +2% strain. Six extra k-point meshes tested numerical sensitivity. The calculated bulk screening lengths spanned **0.274–0.536 Å**. The previous best-case assumption of 0.20 Å was outside that range.
+
+We reran the two-pulse simulation at 300 K. **All 720 driven cases fell below break-even**, including the sensitivity checks. Gain here is expected primary fusion energy divided by positive work delivered to a pair. Break-even requires a gain of 1.
+
+Each material–strain combination uses its finest available electronic mesh for the comparison below. The full [screening report](results/screened/README.md) includes the other meshes, occupation-width checks and energy accounting.
+
+![Screening lengths and maximum drive energy gains from DFT-based inputs](results/screened/comparison.png)
+
+| Screening treatment | Highest modeled gain using the finest available mesh | Leading cell |
+| --- | ---: | --- |
+| Bulk density of states | 8.3 × 10⁻¹⁰² | Unstrained PdD₀.₇₅ |
+| Periodic local density of states | 3.0 × 10⁻¹¹¹ | TiD₁.₅, third vacancy arrangement, 2% compression |
+| Lindhard short-wavelength response | 2.1 × 10⁻¹⁰⁵ | Unstrained PdD₀.₇₅ |
+
+The bulk model extends the calculated response to slowly varying electric fields down to atomic distances. A second calculation allows the local response to vary across the primitive cell. A third calculation reduces the response at short wavelengths. Differences between these models and changes under electronic mesh refinement make the material ranking uncertain. **The calculation determines the long-wavelength screening from first principles. The short-distance barrier remains approximate.**
+
+Use the archived bands and fields to repeat the screening calculation and fusion runs after installation.
+
+```sh
+cf screened --source results/screened --out run/screened --jobs 2 --refine --plot
+```
+
+The full [method and reproduction guide](docs/electronic.md) includes instructions to rebuild the inputs with Quantum ESPRESSO. [Screening data](results/screened/response.csv) · [Driven results](results/screened/driven.csv) · [Thermal results](results/screened/thermal.csv)
+
+## Original search using trial screening lengths
+
 ![Gain by structure and screening assumption, plus phase controls for PdD at 75 percent loading](results/reference/overview.png)
 
-## What the simulation found
+The [original search](results/reference/summary.json) covered **10 ideal structures, 180 thermal cases and 360 driven cases**. A further [64 sensitivity runs](results/reference/audit.json) varied nine physical inputs. All fell below parity.
 
-The [main search](results/reference/summary.json) covered **10 ideal structures, 180 thermal cases and 360 driven cases**. A further [64 sensitivity runs](results/reference/audit.json) varied nine physical inputs. All fell below parity.
-
-The largest calculated ratio of fusion energy to positive drive work was **1.1 × 10⁻⁷⁹**. This occurred in ordered PdD₀.₇₅ with 2% linear compression, a 37 meV vibrational quantum, an assumed screening length of 0.20 Å, a 300 K bath and a second-pulse phase of 180°. Both strain and screening are at the boundaries of the search. The result gives no evidence that this material would maintain those conditions.
+In the original search, the largest calculated ratio of fusion energy to positive drive work was **1.1 × 10⁻⁷⁹**. This occurred in ordered PdD₀.₇₅ with 2% linear compression, a 37 meV vibrational quantum, an assumed screening length of 0.20 Å, a 300 K bath and a second-pulse phase of 180°. Both strain and screening are at the boundaries of the search. The result gives no evidence that this material would maintain those conditions.
 
 | Question about this case | Result |
 | --- | ---: |
@@ -38,7 +64,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[dev]'
 cf catalog
-cf scan --quick --out run/quick --plot
+cf scan --quick --out run/quick --plot  # small example of the original scan
 python -m pytest -q
 ```
 
@@ -83,7 +109,7 @@ The [2025 experiment](https://www.nature.com/articles/s41586-025-09042-7) used a
 
 ## Where the model is uncertain
 
-The largest uncertainty is the potential between the equilibrium separation and nuclear contact. The simulator uses a harmonic restoring force and a screened Coulomb core with matched curvature. The screening length is a trial input. Changing that one assumption from 0.20 to 0.60 Å shifts the best result by about **40 orders of magnitude**. Numerical refinement of the leading case changes the gain by about 0.013%. The precision of the numerical method does not imply comparable accuracy for a real material.
+The largest uncertainty is the potential between the equilibrium separation and nuclear contact. The simulator uses a harmonic restoring force and a screened Coulomb core with matched curvature. In the original scan the screening length was a trial input. Changing it from 0.20 to 0.60 Å shifted the best result by about **40 orders of magnitude**. Numerical refinement of the original leading case changed the gain by about 0.013%. The precision of the numerical method does not imply comparable accuracy for a real material.
 
 A [periodic electronic-structure check](docs/frozen.md#pilot-result-and-sensitivity-of-the-pair-model) on cubic TiD₂ gave 104.65 meV for one optical mode. Using this in place of 100.45 meV reduced that case’s modeled gain by a factor of about 50. The pilot used a coarse electronic grid. It tests a local vibrational scale, leaving the tunneling potential uncalibrated.
 
