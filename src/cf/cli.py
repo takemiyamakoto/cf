@@ -210,6 +210,23 @@ def parser():
     )
     w.add_argument("--out", type=Path, default=Path("run/waves"))
     w.add_argument("--mesh", type=int, default=6)
+    dft = cmds.add_parser("electronic", help="rebuild the electronic dataset with Quantum ESPRESSO")
+    dft.add_argument("--work", type=Path, default=Path("run/qe"))
+    dft.add_argument("--pseudo", type=Path, default=Path("run/pseudo"))
+    dft.add_argument(
+        "--download", action="store_true", help="download and verify the five PSlibrary files"
+    )
+    dft.add_argument("--pw", default="pw.x")
+    dft.add_argument("--post", default="pp.x")
+    dft.add_argument("--inputs-only", action="store_true")
+    rerun = cmds.add_parser(
+        "screened", help="compute screening and rerun the thermal and driven models"
+    )
+    rerun.add_argument("--source", type=Path, default=Path("results/screened"))
+    rerun.add_argument("--plot", action="store_true", help="render the comparison figure")
+    for cmd in (dft, rerun):
+        cmd.add_argument("--out", type=Path, default=Path("run/screened"))
+        cmd.add_argument("--jobs", type=int, default=1)
     fr = cmds.add_parser(
         "frozen", help="periodic PySCF TiD2 frozen-phonon check (optional dft extra)"
     )
@@ -260,6 +277,29 @@ def main(argv=None):
             from .waves import survey
 
             _show(survey(args.out, args.mesh))
+        elif args.command == "electronic":
+            from .qe import generate
+
+            _show(
+                generate(
+                    args.work,
+                    args.out,
+                    args.pseudo,
+                    pw=args.pw,
+                    post=args.post,
+                    jobs=args.jobs,
+                    download=args.download,
+                    inputs_only=args.inputs_only,
+                )
+            )
+        elif args.command == "screened":
+            from .screening import rerun
+
+            _show(rerun(args.source, args.out, args.jobs))
+            if args.plot:
+                from .screen_figure import render
+
+                render(args.out)
         elif args.command == "frozen":
             _show(_frozen(args))
     except (ValueError, ArithmeticError, OSError, RuntimeError, ImportError) as exc:

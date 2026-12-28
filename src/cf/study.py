@@ -122,7 +122,7 @@ def thermal_tail(s, temp):
     return 10.0 ** (logsum10(weights[-max(2, len(weights) // 8) :]) - logsum10(weights))
 
 
-def _scenario(item):
+def _scenario(item, *, solver=pair.solve):
     plan, crystal, strain, screen = item
     with threadpool_limits(limits=1):
         c = crystal.strained(strain)
@@ -143,7 +143,7 @@ def _scenario(item):
         terms = {t: [] for t in plan.temperatures_k}
         tail = {t: [] for t in plan.temperatures_k}
         for i, shell in enumerate(shells):
-            s = pair.solve(shell.distance_a, c.quantum_mev, screen, plan.levels, dx_a=plan.dx_a)
+            s = solver(shell.distance_a, c.quantum_mev, screen, levels=plan.levels, dx_a=plan.dx_a)
             if i == 0:
                 first = s
             for temp, temp_terms in terms.items():
