@@ -4,13 +4,23 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Direct interior integrals and the energy balance
+## Individual reaction channels and matching radius
+
+**The six product rates passed the local 1% convergence test in all ten crystals.** The new calculation recomputes the microscopic integrals at five matching radii from 40 to 44 fm. It resolves longer outgoing waves and orthogonalizes the open radial functions without dropping modes. The largest radius step changed a partial rate by 0.234%, down from 1.21% in the earlier study. The largest change across all seven scans was 0.619%.
+
+The [23 nuclear solutions](results/plateau/expanded/scattering/convergence.csv) include a simultaneous expansion to 24 deuteron states, 64 states per trimer, 20 open widths, nine closed widths and 192 compact functions per block. Each driven and thermal channel was within 0.778% of the largest basis at the same crystal setting. The spin-zero neutron channel spanned 1.125% between the two most widely separated solutions. These are local checks of a finite model with fitted forces.
+
+**No net energy gain.** On the finest available electronic meshes, the best direct pulse was in TiD₁.₅ with adjacent vacancies. On the largest simultaneous nuclear basis it supplied 0.01154 eV per pair and returned an expected 8.41 × 10⁻¹⁰³ eV in products, a gross gain of **7.29 × 10⁻¹⁰¹**. Including coarse meshes and alternative potentials gave a maximum of 3.75 × 10⁻⁸⁹ for the reference calculation. Break-even requires 1. Electronic mesh sensitivity remains substantial.
+
+[Results for all ten crystals](results/plateau/README.md) · [Six-channel comparison](results/plateau/convergence.png) · [Largest-basis rates](results/plateau/largest_rates.csv) · [Methods and reproduction](docs/plateau.md)
+
+## Earlier direct interior integrals and energy balance
 
 **None of the ten crystals reached break-even.** With the direct four-body calculation the highest gross gain across 109 nuclear solutions on the finest available electronic grids was **9.05 × 10⁻¹⁰¹**. Break-even requires 1. On the [largest combined grid](results/interior/joint.csv), the leading TiD₁.₅ drive supplied 0.01154 eV per pair in 406 fs and returned an expected 8.48 × 10⁻¹⁰³ eV in fusion products, a gain of 7.35 × 10⁻¹⁰¹.
 
 The [interior calculation](docs/interior.md) integrates kinetic, angular and interaction terms inside both channel boundaries **before** eliminating excited and virtual breakup channels. It uses fitted nuclear interactions and finite bases. The 22 scans include a combined test with 20 deuteron states and 64 states per trimer. The [50-digit readout](results/interior/expanded/joint_precision.csv) checks the crystal calculation using the same electronic and pulse inputs.
 
-**Total driven and thermal rates met the 1% test in all ten crystals.** The largest change across six combined scans was 0.4185%. Five scans also passed in every individual channel. Moving the matching radius from 32 to 33 fm changed the spin-zero thermal proton rate by 1.21%, so full channel convergence remains unresolved. The step sizes measure local stability only. A [separate fixed-work check](results/interior/README.md#an-energy-check-that-does-not-require-a-converged-nuclear-rate) gives an estimated gain ceiling of 1.55 × 10⁻⁴⁴ or less for the same 760 pulse windows, conditional on the initial crystal states and exterior dynamics.
+**Total driven and thermal rates met the 1% test in all ten crystals.** The largest change across six combined scans was 0.4185%. Five scans also passed in every individual channel. Moving the matching radius from 32 to 33 fm changed the spin-zero thermal proton rate by 1.21%, so that earlier grid failed the individual-channel test. The step sizes measure local stability only. A [separate fixed-work check](results/interior/README.md#an-energy-check-that-does-not-require-a-converged-nuclear-rate) gives an estimated gain ceiling of 1.55 × 10⁻⁴⁴ or less for the same 760 pulse windows, conditional on the initial crystal states and exterior dynamics.
 
 [All ten crystals](results/interior/README.md) · [Gains and rates](results/interior/gains.csv) · [Convergence tests](results/interior/stability.csv) · [Operator examples](results/interior/expanded/scattering/operators.csv) · [Reproduction](docs/interior.md#reproduction)
 

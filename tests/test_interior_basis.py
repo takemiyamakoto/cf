@@ -167,3 +167,13 @@ def test_partial_contraction_is_bitwise_identical(example):
             np.testing.assert_array_equal(original, retained)
         with pytest.raises(ValueError, match="omitted"):
             ib.response(selected, closed=[min(set(op) - set(stored))])
+
+
+def test_rotation_slabs_preserve_both_words(example):
+    b, _, h, _ = example
+    rotations = [ib._transform(b, ch) for ch in b.channels]
+    blocks, first = ib._blocks(rotations, 3, np.array([0, 2]))
+    matrix = (h, h * 3e-17)
+    whole = ib._rotate(matrix, rotations, blocks, first, 1, tile=len(h))
+    slabs = ib._rotate(matrix, rotations, blocks, first, 1, tile=17)
+    np.testing.assert_array_equal(whole, slabs)

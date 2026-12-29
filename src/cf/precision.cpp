@@ -69,6 +69,22 @@ struct Residual {
     }
 
     void operator()(int lane) const {
+        // Wide RHS panels occur in the intrinsic rotations. Reuse adjacent
+        // columns across rows before moving to the next cache panel. Each
+        // dot product retains the original order and two-word arithmetic.
+        if (m >= 64) {
+            const int end = m - m % 8;
+            for (int start = 0; start < end; start += 32) {
+                const int stop = std::min(end, start + 32);
+                for (int i = lane; i < rows; i += jobs)
+                    for (int col = start; col < stop; col += 8)
+                        block<8>(i, col);
+            }
+            for (int i = lane; i < rows; i += jobs)
+                for (int col = end; col < m; ++col)
+                    block<1>(i, col);
+            return;
+        }
         for (int i = lane; i < rows; i += jobs) {
             int start = 0;
             for (; start + 5 <= m; start += 5)

@@ -122,16 +122,35 @@ def elements(rows, j, fit, split, *, jobs=1, nq=16, reduce=True):
         nq,
         _nodes(nq),
     )
-    factor = cluster_ladder._product((scale[:, None], 0.0), (scale[None, :], 0.0))
-    result = []
-    for k in (0, 1):
-        pair = cluster_ladder._product((values[:, :, k], values[:, :, k + 2]), factor)
-        for a in pair:
-            a[:] = np.tril(a) + np.tril(a, -1).T
-            if not np.isfinite(a).all():
-                raise ArithmeticError("nonfinite restricted integral")
-        result.append(pair)
-    return tuple(result)
+    return _normalize(values, scale)
+
+
+def _normalize(values, scale, block=256):
+    """Normalize only the computed triangle with bounded temporary storage.
+
+    The J=2 production grid has 141 million matrix entries. Keeping Dekker
+    products, their corrections and copies of entire triangles simultaneously
+    would require many additional GiB. Work in tiles without changing the
+    arithmetic for any retained element.
+    """
+    n = len(scale)
+    result = tuple(tuple(np.empty((n, n)) for _ in range(2)) for _ in range(2))
+    for start in range(0, n, block):
+        a = slice(start, min(start + block, n))
+        for prior in range(0, start + 1, block):
+            b = slice(prior, min(prior + block, n))
+            factor = cluster_ladder._product((scale[a, None], 0.0), (scale[None, b], 0.0))
+            for k, matrix in enumerate(result):
+                pair = cluster_ladder._product((values[a, b, k], values[a, b, k + 2]), factor)
+                for tile, out in zip(pair, matrix, strict=True):
+                    if start == prior:
+                        tile = np.tril(tile) + np.tril(tile, -1).T
+                    if not np.isfinite(tile).all():
+                        raise ArithmeticError("nonfinite restricted integral")
+                    out[a, b] = tile
+                    if start != prior:
+                        out[b, a] = tile.T
+    return result
 
 
 def probe(left, right, j, fit, split, *, permutation=0, nq=24):

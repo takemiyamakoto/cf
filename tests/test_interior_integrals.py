@@ -61,3 +61,22 @@ def test_input_validation():
             interior_integrals.elements(rows, 0, fit, 20, nq=q)
     with pytest.raises(ValueError):
         interior_integrals.probe(rows[0], rows[1], 0, fit, 20, permutation=24)
+
+
+def test_tiled_normalization_retains_both_words_exactly():
+    from cf import cluster_ladder
+
+    rng = np.random.default_rng(301)
+    n = 27
+    values = rng.standard_normal((n, n, 4))
+    values[:, :, 2:] *= 1e-16
+    scale = rng.lognormal(size=n)
+    factor = cluster_ladder._product((scale[:, None], 0.0), (scale[None, :], 0.0))
+    small = interior_integrals._normalize(values, scale, block=5)
+    for k, item in enumerate(small):
+        full = cluster_ladder._product((values[:, :, k], values[:, :, k + 2]), factor)
+        for actual, reference in zip(item, full, strict=True):
+            np.testing.assert_array_equal(actual, np.tril(reference) + np.tril(reference, -1).T)
+    values[-1, 2, 1] = np.nan
+    with pytest.raises(ArithmeticError, match="nonfinite"):
+        interior_integrals._normalize(values, scale, block=5)

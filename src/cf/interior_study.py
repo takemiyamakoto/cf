@@ -145,13 +145,14 @@ def screen(a, case):
         )
 
 
-def evaluate(a, case, jobs):
+def evaluate(a, case, jobs, *, orthogonal_open=False):
     r, diag = interior_basis.response(
         a,
         opened=case.open_ids,
         closed=sorted(CLOSED[: case.closed]),
         compact=case.compact,
         jobs=jobs,
+        orthogonal_open=orthogonal_open,
     )
     if r is None:
         return None, diag
@@ -167,10 +168,10 @@ def evaluate(a, case, jobs):
     return (r, moved), diag
 
 
-def inventory(out, results, checks_by_group):
+def inventory(out, results, checks_by_group, *, design=None):
     out = Path(out)
     out.mkdir(exist_ok=True, parents=True)
-    cases, seq = schedule()
+    cases, seq = schedule() if design is None else design
     if {p.stem for p in out.glob("*.npz")} - cases.keys():
         raise ValueError("unexpected solution in output directory")
     rates, checks, diagnostics, external = [], [], [], []

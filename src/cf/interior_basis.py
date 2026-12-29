@@ -49,9 +49,9 @@ class Basis:
 
 
 @lru_cache(maxsize=12)
-def _levels(nd, nt, jobs):
+def _levels(nd, nt, jobs, d_lengths=None):
     fit = coupled_nn.calibrate()
-    d = intrinsic.deuteron(fit, nd, widths=_D[nd])
+    d = intrinsic.deuteron(fit, nd, widths=_D[nd] if d_lengths is None else d_lengths)
     low = []
     states = [d]
     forms = [cl._deuteron(fit, d.s.widths[:, 0, 0])]
@@ -88,13 +88,14 @@ def _integer(value):
     return isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_))
 
 
-def make(j, widths, nd=4, nt=2, compact=0, jobs=1):
+def make(j, widths, nd=4, nt=2, compact=0, jobs=1, *, d_lengths=None):
     """Build normalized S,D products. Widths are exponents in inverse fm²."""
     w = np.array(widths, float)
     if (
         not all(_integer(v) for v in (j, nd, nt, compact, jobs))
         or j not in (0, 2)
-        or nd not in _D
+        or nd < 2
+        or (d_lengths is None and nd not in _D)
         or nt not in _T
         or compact < 0
         or jobs < 1
@@ -107,7 +108,16 @@ def make(j, widths, nd=4, nt=2, compact=0, jobs=1):
         or len(np.unique(w)) != len(w)
     ):
         raise ValueError("expected distinct positive radial exponents")
-    fit, states, spec, low, forms = _levels(nd, nt, jobs)
+    if d_lengths is not None:
+        lengths = np.asarray(d_lengths, float)
+        if (
+            lengths.shape != (nd,)
+            or not np.all(np.isfinite(lengths) & (lengths > 0))
+            or len(set(lengths)) != nd
+        ):
+            raise ValueError("expected one distinct positive length per S,D pair")
+        d_lengths = tuple(map(float, lengths))
+    fit, states, spec, low, forms = _levels(nd, nt, jobs, d_lengths)
     rows = [
         *spinors.channel_rows(j, states, w),
         *spinors.compact_rows(j, compact, (j + 3) * len(w)),
@@ -175,7 +185,7 @@ def _blocks(rotations, count, closed):
     return tuple(blocks), start
 
 
-def _rotate(m, rotations, blocks, compact_start, jobs):
+def _rotate(m, rotations, blocks, compact_start, jobs, *, tile=256):
     """Cᵀ m C without constructing a dense block diagonal C.
 
     Form rectangular intermediates. All primitive components contribute
@@ -197,25 +207,40 @@ def _rotate(m, rotations, blocks, compact_start, jobs):
                 if not len(ix):
                     continue
 
-                def gather(v):
-                    mat = v[start:end].reshape(count, d, -1)
-                    if len(ix) != count:
-                        mat = mat[ix]
-                    return mat.transpose(1, 0, 2).reshape(d, -1)
-
-                rhs = tuple(gather(v) for v in x)
-                a = cl._matmul(tuple(y[:, :columns].T for y in c), rhs, min(columns, jobs))
+                # Limit the packed RHS and both words of the output to one
+                # slab. Gathering all primitive columns here would duplicate
+                # entire submatrices several times per simultaneous worker.
                 dst = block[ix, :columns]
-                for y, z in zip(a, result, strict=True):
-                    z[dst] = y.reshape(columns, len(ix), -1).transpose(1, 0, 2)
-                del a, rhs
+                lhs = tuple(y[:, :columns].T for y in c)
+                for offset in range(0, x[0].shape[1], tile):
+                    span = slice(offset, offset + tile)
+
+                    def gather(v):
+                        mat = v[start:end, span].reshape(count, d, -1)
+                        if len(ix) != count:
+                            mat = mat[ix]
+                        return mat.transpose(1, 0, 2).reshape(d, -1)
+
+                    rhs = tuple(gather(v) for v in x)
+                    a = cl._matmul(lhs, rhs, min(columns, jobs))
+                    for y, z in zip(a, result, strict=True):
+                        z[dst, span] = y.reshape(columns, len(ix), -1).transpose(1, 0, 2)
+                    del a, rhs
             start = end
         for v, z in zip(x, result, strict=True):
             z[compact_start:] = v[start:]
         return result
 
     x = left(tuple(v.T for v in left(m)))
-    return paired_reduction._sym(x)
+    # Keep TwoSum temporaries bounded, without assuming that transposed
+    # entries have identical low words before symmetrization.
+    result = tuple(np.empty_like(v) for v in x)
+    for offset in range(0, size, tile):
+        span = slice(offset, offset + tile)
+        pair = cl._sum(tuple(v[span] for v in x), tuple(v.T[span] for v in x))
+        for target, value in zip(result, pair, strict=True):
+            target[span] = value * 0.5
+    return result
 
 
 @dataclass(frozen=True)
@@ -402,7 +427,55 @@ def _green(b, n, h, edge, jobs, diag, check_endpoints):
     return np.array(terms)
 
 
-def response(a, *, opened=None, closed=1, compact=None, jobs=1, check_endpoints=True):
+def _orthogonalize_open(norm, ham, edge, count, jobs):
+    """Change coordinates in each open partition without truncating any modes.
+
+    Work on the private copies returned by _select. Form the triangular
+    inverse using both words of the actual restricted Gram block, instead of
+    rounded radial overlaps. Transform every coupling and the boundary data.
+    """
+    mp = mpmath.mp.clone()
+    mp.dps = 50
+    worst = 0.0
+    defect = 0.0
+    min_pivot = np.inf
+    for ch in range(edge[0].shape[1]):
+        ix = slice(ch * count, (ch + 1) * count)
+        a, b = (v[ix, ix] for v in norm)
+        gram = mp.matrix(
+            [
+                [mp.mpf(float(u)) + mp.mpf(float(v)) for u, v in zip(x, y, strict=True)]
+                for x, y in zip(a, b, strict=True)
+            ]
+        )
+        try:
+            lower = mp.cholesky(gram)
+        except ValueError as exc:
+            raise ArithmeticError("nonpositive open overlap") from exc
+        min_pivot = min(min_pivot, min(float(lower[i, i] ** 2 / gram[i, i]) for i in range(count)))
+        inv = lower**-1
+        worst = max(worst, float(mp.mnorm(gram, mp.inf) * mp.mnorm(inv.T * inv, mp.inf)))
+        left = paired_match._pair(np.array(inv.tolist(), dtype=object))
+        right = tuple(u.T for u in left)
+        for matrix in (norm, ham):
+            rows = cl._matmul(left, tuple(u[ix] for u in matrix), jobs)
+            block = paired_reduction._sym(cl._matmul(tuple(u[:, ix] for u in rows), right, jobs))
+            for target, row, center in zip(matrix, rows, block, strict=True):
+                row[:, ix] = center
+                target[ix] = row
+                target[:, ix] = row.T
+        rhs = cl._matmul(left, tuple(u[ix] for u in edge), jobs)
+        for w, v in zip(edge, rhs, strict=True):
+            w[ix] = v
+        defect = max(defect, float(np.max(np.abs((a - np.eye(count)) + b))))
+    if not (np.isfinite(worst) and defect < 1e-10):
+        raise ArithmeticError("open overlap transformation lost accuracy")
+    return dict(open_condition_inf=worst, open_pivot=min_pivot, open_identity_error=defect)
+
+
+def response(
+    a, *, opened=None, closed=1, compact=None, jobs=1, check_endpoints=True, orthogonal_open=False
+):
     """Solve a subset of the restricted basis. No extra radial cutoff is applied.
 
     An integer selects leading radial indices. Lists can independently choose
@@ -414,7 +487,15 @@ def response(a, *, opened=None, closed=1, compact=None, jobs=1, check_endpoints=
         raise ValueError("expected positive job count")
     b = a.basis
     n, h, edge = _select(a, opened, closed, compact)
+    coord = {}
+    if orthogonal_open:
+        count = len(_indices(opened, len(b.widths), False))
+        try:
+            coord = _orthogonalize_open(n, h, edge, count, jobs)
+        except ArithmeticError as error:
+            return None, dict(dimension=len(n[0]), accepted=False, status=str(error))
     diag = dict(
+        **coord,
         dimension=len(n[0]),
         **_check(n, _pencil(b, n, h, -35.0)),
         max_relative_correction=0.0,

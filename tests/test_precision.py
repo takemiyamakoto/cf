@@ -119,3 +119,22 @@ def test_guardrails():
         precision.refine(eye, eye, eye, energy=1.0)
     with pytest.raises(np.linalg.LinAlgError):
         precision.refine(eye, eye, eye, correction=lambda rhs: rhs * 0.0)
+
+
+def test_wide_panels_match_individual_residuals_bit_for_bit():
+    from cf import precision
+
+    rng = np.random.default_rng(2204)
+    h, n = (rng.standard_normal((13, 27)) for _ in range(2))
+    x, dx = (rng.standard_normal((27, 79)) for _ in range(2))
+    dx *= 1e-16
+    rhs = rng.standard_normal((13, 79))
+    result = precision._residual(h, n, 0.723, x, dx, rhs, 2)
+    for i in range(0, 79, 5):
+        s = slice(i, i + 5)
+        narrow = precision._residual(
+            h, n, 0.723, x[:, s].copy(), dx[:, s].copy(), rhs[:, s].copy(), 1
+        )
+        for a, b in zip(result[:2], narrow[:2], strict=True):
+            np.testing.assert_array_equal(a[:, s], b)
+        assert result[2] == narrow[2]
