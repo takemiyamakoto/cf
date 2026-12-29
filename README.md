@@ -4,7 +4,29 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Including the tensor-driven reaction
+## Repeated tensor interactions
+
+The [coupled nuclear calculation](docs/coupled.md) lets incoming and outgoing waves interact repeatedly, including transitions back into the entrance channel. We solved the retained S and D waves together for both spin sectors and matched them to the local energies and screened barriers of ten crystal structures.
+
+**No net gain appeared in either rerun.** On the finest available electronic grids, the leading pair was TiD₁.₅ with adjacent vacancies at 2% expansion. Holding the previous force strengths and channels fixed gave **4.39 × 10⁻⁹⁹** units of primary fusion energy per unit of positive drive work. Refitting the forces and including additional channels gave **9.04 × 10⁻¹⁰⁰**. These are 90.4 and 18.6 times the first-order result respectively. Break-even requires 1.
+
+The absolute rates are uncertain. The calculation uses fitted effective forces and projected cluster states. It overpredicts a free-space reaction benchmark and fails to converge as the nuclear basis grows. A [separate check](results/coupled/README.md#what-if-the-nuclear-model-is-wrong) finds that too little of the wave reaches nuclear distances even if the interaction inside 50 fm is left unspecified, subject to the stated crystal and drive assumptions.
+
+![Matched energy gains for ten crystals with a single tensor transition and two repeated-interaction models](results/coupled/gains.png)
+
+After [installation](#run-it), replay both runs using the archived electronic and nuclear solutions.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cf coupled --out run/coupled --verify --refine --jobs 2
+cf coupled --scattering results/coupled/fixed/scattering --out run/coupled/fixed --verify --refine --jobs 2
+python -m cf.window_bound --source run/coupled --out run/coupled --jobs 2
+python -m cf.coupled_compare --source run/coupled --earlier results/tensor --out run/coupled
+```
+
+[Results and limits](results/coupled/README.md) · [Rebuild nuclear matrices](docs/coupled.md#reproduction) · [Crystal calculations](docs/coupled_replay.md) · [Ten structures](results/coupled/comparison_leaders.csv) · [720 comparisons](results/coupled/comparison.csv) · [Thermal rates](results/coupled/thermal.csv) · [Nuclear variations](results/coupled/scattering/convergence.csv)
+
+## Earlier first-order tensor calculation
 
 The [tensor calculation](docs/tensor.md) allows two deuterons with total spin 2 to produce a proton and a triton or a neutron and helium-3. It computes four outgoing D-wave amplitudes using a four-nucleon Hamiltonian. A measured deuteron property fixes the tensor strength independently of D–D fusion. The model includes one tensor interaction in the amplitude. Higher-order terms and other partial waves remain uncertain.
 

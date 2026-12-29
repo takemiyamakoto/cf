@@ -1,5 +1,7 @@
 # Calculating the tensor-driven D–D transition
 
+This page describes the first-order baseline. The [coupled calculation](coupled.md) includes repeated interactions and compares both models at [identical crystal settings](../results/coupled/README.md).
+
 ## What is calculated
 
 The incoming deuterons have spin one. In a relative S wave they can be in a symmetric spin quintet with $S=2$, giving $J^\pi=2^+$. A proton and a triton each have spin one-half, so their combined spin is at most one. The same holds for a neutron and a helion. A central interaction conserves orbital and spin angular momentum separately, which prevents this transfer from the quintet. A rank-two tensor interaction can move two units of angular momentum into relative motion while conserving total angular momentum and parity. The product waves are then $^1D_2$ and $^3D_2$.

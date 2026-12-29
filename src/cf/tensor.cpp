@@ -18,19 +18,20 @@ inline double reg(double l, double q, double z, double p) {
 
 // Rows are divided among workers. Only the owning worker writes a given
 // lower triangle element and its transpose. Ket A and vector are permuted.
-extern "C" void dwave(int worker, int stride, int size, int types,
+extern "C" void dwave_parts(int worker, int stride, int size, int types,
                        const double* params, const double* diff,
                        const double* bra, const double* ket,
                        const double* u, const double* v, const double* scale,
                        const int* labels, const double* weights,
-                       double* overlap, double* hamiltonian) {
+                       double* overlap, double* hamiltonian,
+                          double* triplet, double* three) {
     constexpr int edge[4][3]={{0,1,3},{0,2,4},{1,2,5},{3,4,5}};
     const double kinetic=params[0], coulomb=params[1], vs=params[2], vt=params[3];
     const double v3=params[4], ls=params[5], lt=params[6], l3=params[7];
     for (int i=worker;i<size;i+=stride) {
         const double* a=bra+9*i;
         for (int j=0;j<=i;++j) {
-            double norm=0, energy=0;
+            double norm=0, energy=0, pair_t=0, triple=0;
             const double* w=weights+(labels[i]*types+labels[j])*24*23;
             const double* b=ket+9*24*j;
             const double* vec=v+3*24*j;
@@ -51,7 +52,9 @@ extern "C" void dwave(int worker, int stride, int size, int types,
                     f[k]=dot(cu,d);
                     g[k]=dot(cv,d);
                     const double p=f[k]*g[k], y=p/q[k];
-                    e+=vs*w[1+k]*reg(ls,q[k],z,p)+vt*w[7+k]*reg(lt,q[k],z,p)
+                    const double t=w[7+k]*reg(lt,q[k],z,p);
+                    if (triplet) pair_t+=ov*t;
+                    e+=vs*w[1+k]*reg(ls,q[k],z,p)+vt*t
                         +coulomb*w[13+k]*std::sqrt(2/(pi*q[k]))*(z*z-2*z*y/3+y*y/5);
                 }
                 for (int k=0;k<4;++k) {
@@ -67,6 +70,7 @@ extern "C" void dwave(int worker, int stride, int size, int types,
                         const double delta=Y*f[x]*g[x]+X*f[y]*g[y]-xy*(f[x]*g[y]+f[y]*g[x]);
                         cyclic+=inv32(det)*sq(z-l3*delta/det);
                     }
+                    if (three) triple+=ov*w[19+k]*cyclic;
                     e+=v3*w[19+k]*cyclic;
                 }
                 norm+=w[0]*ov*z*z;
@@ -75,21 +79,26 @@ extern "C" void dwave(int worker, int stride, int size, int types,
             const double factor=scale[i]*scale[j];
             overlap[i*size+j]=overlap[j*size+i]=norm*factor;
             hamiltonian[i*size+j]=hamiltonian[j*size+i]=energy*factor;
+            const auto ij=std::size_t(i)*size+j, ji=std::size_t(j)*size+i;
+            if (triplet) triplet[ij]=triplet[ji]=pair_t*factor;
+            if (three) three[ij]=three[ji]=triple*factor;
         }
     }
 }
 
 // One normalized D harmonic against a scalar. The spin/angle factors are
 // supplied by Python. Output is per unit strength in fm^2 at each cutoff.
-extern "C" void insertion(int worker, int stride, int rows, int cols, int count,
+extern "C" void insertion_channels(int worker, int stride, int rows, int cols, int count,
                           const double* ell, const double* diff,
                           const double* bra, const double* ket, const double* u,
                           const double* left, const double* right,
-                          const int* labels, const double* weights, double* out) {
+                          const int* labels, const double* weights, double* out,
+                          const int* right_labels, int types) {
     for (int i=worker;i<rows;i+=stride) {
         for (int j=0;j<cols;++j) {
             const double* b=ket+9*24*j;
-            const double* w=weights+labels[i]*24*6;
+            const int type=labels[i]*types+(right_labels ? right_labels[j] : 0);
+            const double* w=weights+type*24*6;
             double* value=out+(std::size_t(i)*cols+j)*count;
             for (int p=0;p<24;++p,b+=9,w+=6) {
                 double c[9], cu[3];
@@ -106,6 +115,52 @@ extern "C" void insertion(int worker, int stride, int rows, int cols, int count,
                 }
             }
             for (int m=0;m<count;++m) value[m]*=left[i]*right[j];
+        }
+    }
+}
+
+extern "C" void dwave(int worker, int stride, int size, int types,
+                       const double* params, const double* diff,
+                       const double* bra, const double* ket,
+                       const double* u, const double* v, const double* scale,
+                       const int* labels, const double* weights,
+                       double* overlap, double* hamiltonian) {
+    dwave_parts(worker,stride,size,types,params,diff,bra,ket,u,v,scale,labels,weights,overlap,hamiltonian,nullptr,nullptr);
+}
+
+extern "C" void insertion(int worker, int stride, int rows, int cols, int count,
+                          const double* ell, const double* diff,
+                          const double* bra, const double* ket, const double* u,
+                          const double* left, const double* right,
+                          const int* labels, const double* weights, double* out) {
+    insertion_channels(worker,stride,rows,cols,count,ell,diff,bra,ket,u,left,right,labels,weights,out,nullptr,1);
+}
+// Local, spin-independent four-body Gaussian exp(-rho²/R²). The same
+// permutation is applied to the orbital vector and to the Gaussian.
+extern "C" void hyperradial(int worker, int stride, int size, int types, int ell, int count,
+                            const double* shifts, const double* bra, const double* ket,
+                            const double* u, const double* v, const double* scale,
+                            const int* labels, const double* weights, double* out) {
+    for (int i=worker;i<size;i+=stride) {
+        for (int j=0;j<=i;++j) {
+            const double* w=weights+(labels[i]*types+labels[j])*24;
+            const double* b=ket+9*24*j;
+            const double* vec=v+3*24*j;
+            double* value=out+(std::size_t(i)*size+j)*count;
+            for (int perm=0;perm<24;++perm,b+=9,vec+=3) {
+                if (w[perm]==0) continue;
+                for (int k=0;k<count;++k) {
+                    double c[9], a[9];
+                    for (int m=0;m<9;++m) a[m]=bra[9*i+m];
+                    for (int m=0;m<9;m+=4) a[m]+=shifts[k];
+                    const double ov=inv32(inverse(a,b,c));
+                    value[k]+=ov*w[perm]*(ell==2 ? sq(bilinear(u+3*i,c,vec)) : 1);
+                }
+            }
+            for (int k=0;k<count;++k) {
+                value[k]*=scale[i]*scale[j];
+                out[(std::size_t(j)*size+i)*count+k]=value[k];
+            }
         }
     }
 }

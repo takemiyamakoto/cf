@@ -95,7 +95,7 @@ def _gains(events, release_ev, work):
 
 
 def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
-    """Share one time evolution between all nuclear responses for this electronic path."""
+    """Share one evolution across models, with either common or per-case singlets."""
     plan = study.Plan()
     surface = inner.Surface(record, variant)
     s, norm_error, match_min = nonlinear.spectrum(surface, mesh)
@@ -104,11 +104,19 @@ def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
         **inner._identity(record), variant=variant, levels=mesh.levels, dx_a=mesh.dx_a, steps=steps
     )
     transfers = {}
-    j0 = _match(singlet, surface, s, transfers, quintet=False)
+    if isinstance(singlet, dict):
+        if singlet.keys() != boundaries.keys():
+            raise ValueError("singlet and quintet cases must match")
+        singlets = {
+            name: _match(bd, surface, s, transfers, quintet=False) for name, bd in singlet.items()
+        }
+    else:
+        shared = _match(singlet, surface, s, transfers, quintet=False)
+        singlets = dict.fromkeys(boundaries, shared)
     models = {
         name: _match(bd, surface, s, transfers, quintet=True) for name, bd in boundaries.items()
     }
-    j2 = models["primary"]
+    j0, j2 = singlets["primary"], models["primary"]
     # Orthogonal spin/product channels are distinct ROWS of the readout matrix.
     a = np.vstack((j0.amplitude, j2.amplitude))
     q = np.concatenate((j0.release_ev, j2.release_ev))
@@ -163,8 +171,10 @@ def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
         )
         if variant == "direct" and mesh == nonlinear.Mesh():
             for name, m in models.items():
-                alt = np.concatenate((events[:2], nuclear.events(m.amplitude, density)))
-                release = np.concatenate((j0.release_ev, m.release_ev))
+                m0 = singlets[name]
+                counts0 = events[:2] if m0 is j0 else nuclear.events(m0.amplitude, density)
+                alt = np.concatenate((counts0, nuclear.events(m.amplitude, density)))
+                release = np.concatenate((m0.release_ev, m.release_ev))
                 checks.append(
                     dict(
                         **base,
@@ -180,8 +190,16 @@ def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
 def _job(args):
     record, variant, singlet, files, mesh = args
     with threadpool_limits(limits=1):
-        models = {path.stem: tensor.load(path) for path in files}
-        return run_case(record, variant, four_body.load(singlet), models, mesh)
+        if singlet is None:
+            from .coupled import load
+
+            singlets, models = {}, {}
+            for path in files:
+                singlets[path.stem], models[path.stem] = load(path)
+        else:
+            singlets = four_body.load(singlet)
+            models = {path.stem: tensor.load(path) for path in files}
+        return run_case(record, variant, singlets, models, mesh)
 
 
 def _summary(rows):
@@ -224,10 +242,14 @@ def _key(r):
 
 
 def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=False, verify=False):
-    out, scattering, singlet = map(Path, (out, scattering, singlet))
+    """A separate singlet file fixes J=0. With singlet=None, read paired responses."""
+    out, scattering = Path(out), Path(scattering)
+    inputs = [source, outer, scattering]
+    if singlet is not None:
+        inputs.append(Path(singlet).parent)
     if jobs < 1:
         raise ValueError("positive number of workers required")
-    if out.resolve() in {Path(p).resolve() for p in (source, outer, scattering, singlet.parent)}:
+    if out.resolve() in {Path(p).resolve() for p in inputs}:
         raise ValueError("the output would overwrite an input archive")
     primary = scattering / "primary.npz"
     files = sorted(scattering.glob("*.npz"))
@@ -237,7 +259,12 @@ def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=Fal
             expected = sorted(r["case"] for r in csv.DictReader(f))
         if sorted(p.stem for p in files) != expected:
             raise ValueError("tensor archives do not match convergence.csv")
-    j0, j2 = four_body.load(singlet), tensor.load(primary)
+    if singlet is None:
+        from .coupled import load
+
+        j0, j2 = load(primary)
+    else:
+        j0, j2 = four_body.load(singlet), tensor.load(primary)
     records = [inner.load_path(source, outer, t, verify=verify) for t in approach.datasets()]
     tasks = [
         (rec, v, singlet, files if v == "direct" else [primary], nonlinear.Mesh())
@@ -306,12 +333,14 @@ def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=Fal
     return summary
 
 
-def add_arguments(parser):
+def add_arguments(parser, *, paired=False):
+    model = "coupled" if paired else "tensor"
     parser.add_argument("--source", type=Path, default=Path("results/inner"))
     parser.add_argument("--outer", type=Path, default=Path("results/nonlinear"))
-    parser.add_argument("--scattering", type=Path, default=Path("results/tensor/scattering"))
-    parser.add_argument("--singlet", type=Path, default=SINGLET)
-    parser.add_argument("--out", type=Path, default=Path("run/tensor"))
+    parser.add_argument("--scattering", type=Path, default=Path("results") / model / "scattering")
+    if not paired:
+        parser.add_argument("--singlet", type=Path, default=SINGLET)
+    parser.add_argument("--out", type=Path, default=Path("run") / model)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--refine", action="store_true", help="repeat selected direct cases")
     parser.add_argument("--verify", action="store_true", help="reconstruct outer energies from XML")

@@ -31,21 +31,22 @@ inline double inverse(const double* a, const double* b, double* inv) {
 
 // Each spin weight vector contains the signed overlap, six coefficients for
 // each two-body operator and four for the three-body spin-isospin projector.
-extern "C" void integrate(int n, int size, int nperm, int types,
+extern "C" void integrate_parts(int n, int size, int nperm, int types,
                           const double* params, const double* diff,
                           const double* original, const double* transformed,
                           const double* norms, const int* labels, const double* weights,
-                          double* overlap, double* hamiltonian) {
+                          double* overlap, double* hamiltonian,
+                          double* triplet, double* three, int worker, int stride) {
     const int pairs=n*(n-1)/2;
     const int triples=(n==4 ? 4 : (n==3 ? 1 : 0));
     // Pair order for each triangle from combinations(range(n),2).
     const int edge[4][3]={{0,1,n==3 ? 2 : 3},{0,2,4},{1,2,5},{3,4,5}};
     const double kinetic=params[0], coulomb=params[1], vs=params[2], vt=params[3];
     const double v3=params[4], ls=params[5], lt=params[6], l3=params[7];
-    for (int i=0;i<size;++i) {
+    for (int i=worker;i<size;i+=stride) {
         const double* a=original+9*i;
         for (int j=0;j<=i;++j) {
-            double norm=0.0, energy=0.0;
+            double norm=0.0, energy=0.0, pair_t=0.0, triple=0.0;
             const double* w=weights+((labels[i]*types+labels[j])*nperm)*23;
             const double* b=transformed+std::size_t(9)*nperm*j;
             for (int perm=0;perm<nperm;++perm, b+=9, w+=23) {
@@ -57,7 +58,9 @@ extern "C" void integrate(int n, int size, int nperm, int types,
                 for (int k=0;k<pairs;++k) {
                     const double* d=diff+3*k;
                     q[k]=bilinear(d,c,d);
-                    e+=vs*w[1+k]*inv32(1+ls*q[k])+vt*w[7+k]*inv32(1+lt*q[k])
+                    const double t=w[7+k]*inv32(1+lt*q[k]);
+                    if (triplet) pair_t+=ov*t;
+                    e+=vs*w[1+k]*inv32(1+ls*q[k])+vt*t
                         +coulomb*w[13+k]*std::sqrt(2.0/(pi*q[k]));
                 }
                 for (int k=0;k<triples;++k) {
@@ -68,6 +71,7 @@ extern "C" void integrate(int n, int size, int nperm, int types,
                         const double u=t[m], v=t[(m+1)%3], cross=(u+v-t[(m+2)%3])/2;
                         cyclic+=inv32((1+u)*(1+v)-cross*cross);
                     }
+                    if (three) triple+=ov*w[19+k]*cyclic;
                     e+=v3*w[19+k]*cyclic;
                 }
                 norm+=w[0]*ov;
@@ -76,6 +80,17 @@ extern "C" void integrate(int n, int size, int nperm, int types,
             const double scale=norms[i]*norms[j];
             overlap[std::size_t(i)*size+j]=overlap[std::size_t(j)*size+i]=norm*scale;
             hamiltonian[std::size_t(i)*size+j]=hamiltonian[std::size_t(j)*size+i]=energy*scale;
+            const auto ij=std::size_t(i)*size+j, ji=std::size_t(j)*size+i;
+            if (triplet) triplet[ij]=triplet[ji]=pair_t*scale;
+            if (three) three[ij]=three[ji]=triple*scale;
         }
     }
+}
+
+extern "C" void integrate(int n, int size, int nperm, int types,
+                          const double* params, const double* diff,
+                          const double* original, const double* transformed,
+                          const double* norms, const int* labels, const double* weights,
+                          double* overlap, double* hamiltonian) {
+    integrate_parts(n,size,nperm,types,params,diff,original,transformed,norms,labels,weights,overlap,hamiltonian,nullptr,nullptr,0,1);
 }
