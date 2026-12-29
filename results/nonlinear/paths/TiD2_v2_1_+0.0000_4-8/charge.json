@@ -1,0 +1,252 @@
+{
+  "cell_a": [
+    [
+      4.4399999969878525,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      4.4399999969878525,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      4.4399999969878525
+    ]
+  ],
+  "center_a": [
+    2.2199999984939263,
+    3.3299999977408894,
+    1.1099999992469631
+  ],
+  "derivative_indices": [
+    1,
+    9
+  ],
+  "direction": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "grid": [
+    72,
+    72,
+    72
+  ],
+  "native_grids": [
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ],
+    [
+      72,
+      72,
+      72
+    ]
+  ],
+  "pair": [
+    4,
+    8
+  ],
+  "points": [
+    {
+      "deformation_offset_e": 0.005972593654552811,
+      "distance_a": 2.2199999984939263,
+      "electrons": 54.0,
+      "integrated_e": 53.999999999976,
+      "moved_e": 0.0,
+      "nonlinear_e": 0.0,
+      "redistributed_e": 0.0,
+      "sphere_change_e": 0.0,
+      "sphere_e": 0.11618524329896701,
+      "sphere_nonlinear_e": 0.0,
+      "sphere_redistributed_e": 0.0
+    },
+    {
+      "deformation_offset_e": 0.0059725936518416406,
+      "distance_a": 2.079999998588866,
+      "electrons": 54.0,
+      "integrated_e": 53.999999999973284,
+      "moved_e": 0.17188625776001937,
+      "nonlinear_e": 0.007455396198495731,
+      "redistributed_e": 0.06823735818667293,
+      "sphere_change_e": 0.015058603773797506,
+      "sphere_e": 0.1312438470727645,
+      "sphere_nonlinear_e": 0.0005497809253335818,
+      "sphere_redistributed_e": 0.004386628519076874
+    },
+    {
+      "deformation_offset_e": 0.005972593676679833,
+      "distance_a": 1.859999998738159,
+      "electrons": 54.0,
+      "integrated_e": 53.999999999998124,
+      "moved_e": 0.43438218340323037,
+      "nonlinear_e": 0.04674544303237189,
+      "redistributed_e": 0.17181274793382562,
+      "sphere_change_e": 0.04746703005568853,
+      "sphere_e": 0.16365227335465554,
+      "sphere_nonlinear_e": 0.0042084177901250035,
+      "sphere_redistributed_e": 0.014074597316890688
+    },
+    {
+      "deformation_offset_e": 0.005972593649694103,
+      "distance_a": 1.4999999989823924,
+      "electrons": 54.0,
+      "integrated_e": 53.99999999997114,
+      "moved_e": 0.81997000572993,
+      "nonlinear_e": 0.18116076468720727,
+      "redistributed_e": 0.3201162532653272,
+      "sphere_change_e": 0.13437273017002507,
+      "sphere_e": 0.2505579734689921,
+      "sphere_nonlinear_e": 0.021204581164999334,
+      "sphere_redistributed_e": 0.040936940218530685
+    },
+    {
+      "deformation_offset_e": 0.005972593685036971,
+      "distance_a": 1.0999999992537128,
+      "electrons": 54.0,
+      "integrated_e": 54.00000000000648,
+      "moved_e": 1.1728203515104112,
+      "nonlinear_e": 0.43278261573924154,
+      "redistributed_e": 0.4551452271868165,
+      "sphere_change_e": 0.31127505058649707,
+      "sphere_e": 0.4274602938854641,
+      "sphere_nonlinear_e": 0.07109139698580934,
+      "sphere_redistributed_e": 0.10178617773574836
+    },
+    {
+      "deformation_offset_e": 0.005972593725131759,
+      "distance_a": 0.849999999423344,
+      "electrons": 54.0,
+      "integrated_e": 54.000000000046576,
+      "moved_e": 1.3567495993385668,
+      "nonlinear_e": 0.6562555272964062,
+      "redistributed_e": 0.5487597720910994,
+      "sphere_change_e": 0.4741669948512883,
+      "sphere_e": 0.5903522381502553,
+      "sphere_nonlinear_e": 0.13207038938555798,
+      "sphere_redistributed_e": 0.16961668369575025
+    },
+    {
+      "deformation_offset_e": 0.005972593605848201,
+      "distance_a": 0.5999999995929746,
+      "electrons": 54.0,
+      "integrated_e": 53.99999999992728,
+      "moved_e": 1.5256950068719046,
+      "nonlinear_e": 0.931373058453855,
+      "redistributed_e": 0.6811801780883462,
+      "sphere_change_e": 0.6661703641585347,
+      "sphere_e": 0.7823556074575018,
+      "sphere_nonlinear_e": 0.22803974534115973,
+      "sphere_redistributed_e": 0.27243755321160523
+    },
+    {
+      "deformation_offset_e": 0.005972593687106767,
+      "distance_a": 0.39999999972867983,
+      "electrons": 54.0,
+      "integrated_e": 54.00000000000855,
+      "moved_e": 1.6492987370099332,
+      "nonlinear_e": 1.175320050974291,
+      "redistributed_e": 0.8199756670161915,
+      "sphere_change_e": 0.8326107702052626,
+      "sphere_e": 0.9487960135042297,
+      "sphere_nonlinear_e": 0.33499860125369146,
+      "sphere_redistributed_e": 0.3848776199723396
+    },
+    {
+      "deformation_offset_e": 0.005972593745082038,
+      "distance_a": 0.1999999998642954,
+      "electrons": 54.0,
+      "integrated_e": 54.000000000066514,
+      "moved_e": 1.7507000281936231,
+      "nonlinear_e": 1.41908803148273,
+      "redistributed_e": 0.9670940706715684,
+      "sphere_change_e": 0.9935204563218503,
+      "sphere_e": 1.1097056996208172,
+      "sphere_nonlinear_e": 0.45676171577619984,
+      "sphere_redistributed_e": 0.512121945343053
+    },
+    {
+      "deformation_offset_e": 0.0059725937106331894,
+      "distance_a": 2.3599999983989868,
+      "electrons": 54.0,
+      "integrated_e": 54.000000000032074,
+      "moved_e": 0.17182808052105852,
+      "nonlinear_e": 0.007455396198495731,
+      "redistributed_e": 0.06839798361818217,
+      "sphere_change_e": -0.011718585730725376,
+      "sphere_e": 0.10446665756824164,
+      "sphere_nonlinear_e": 0.0005497809253335818,
+      "sphere_redistributed_e": -0.0032870666684097233
+    },
+    {
+      "deformation_offset_e": 0.0059725937071154435,
+      "distance_a": 2.5799999982496926,
+      "electrons": 54.0,
+      "integrated_e": 54.00000000002856,
+      "moved_e": 0.4343771941646674,
+      "nonlinear_e": 0.0467612889223612,
+      "redistributed_e": 0.17181786394156787,
+      "sphere_change_e": -0.02480463305121007,
+      "sphere_e": 0.09138061024775693,
+      "sphere_nonlinear_e": 0.003299475075866197,
+      "sphere_redistributed_e": -0.006566704450899463
+    }
+  ],
+  "probe_radius_a": 0.5,
+  "reference": 0,
+  "shift": [
+    0,
+    0,
+    0
+  ],
+  "source": "restart"
+}
