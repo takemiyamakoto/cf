@@ -143,9 +143,10 @@ def spectrum(potential, mesh=Mesh()):
     return s, norm_error, float(min(match))
 
 
-def run(record, variant="direct", molecule=None, mesh=Mesh()):
+def run(record, variant="direct", molecule=None, mesh=Mesh(), *, potential=None):
     """At each strain and orbit, retune the carrier to the actual first gap."""
-    potential = Surface(record, variant, molecule)
+    if potential is None:
+        potential = Surface(record, variant, molecule)
     s, norm_error, match_min = spectrum(potential, mesh)
     # A nearly degenerate doublet can make a fixed count of samples per
     # carrier cycle much too coarse for the higher transitions and the bath.

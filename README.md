@@ -4,9 +4,27 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Recomputing the electrons along each approach
+## Calculating the potential below 0.20 Å
 
-The new [constrained electronic calculations](docs/nonlinear.md) move two deuterons toward each other in a crystal and solve for the electron density again at each separation. The resulting free energies and forces determine the potential in the nuclear equation. The method also recalculates the vibrational levels and retunes the two pulses to the lowest transition.
+**The best gross gain rose from 7.86 × 10⁻¹⁰¹ to 1.35 × 10⁻¹⁰⁰.** The increase was 72% at the same drive settings. Both values use the finest available outer electronic grid for each pair and strain. The leading case was TiD₁.₅ with adjacent vacancies at 2% expansion. The simulation credits all primary fusion energy, including passive reactions, and counts only positive drive work. Break-even requires a ratio of 1.
+
+The [periodic electronic calculation](docs/inner_dft.md) replaces the earlier quadratic extrapolation in all ten crystals. It solves for the electron density as two bare deuteron charges approach, including the limit where both charges occupy one position. We calculated 17 separations for each of 39 distinct pair and strain combinations. The [nuclear simulation](docs/inner_replay.md) interpolates the finite energy between those points and includes the diverging Coulomb repulsion separately.
+
+![Energy gains and changes relative to the previous extrapolation in all ten crystals](results/inner/gains.png)
+
+In unstrained cubic TiD₂ the energy cost at 0.10 Å fell from 107.15 to 105.41 eV. At 0.01 Å the cost still exceeds 1,390 eV. The extra screening changes the probability of tunneling but leaves a large barrier. The inner calculation uses a single crystal momentum, Γ. The outer calculation uses other grids and pseudopotentials. These approximations limit the accuracy of the material ranking. The nuclear reaction still uses a low-energy contact model.
+
+After [installation](#run-it), replay the potentials and energy balances offline.
+
+```sh
+cf inner --out run/inner --verify --refine --jobs 2 --checks --plot
+```
+
+[Results and limitations](results/inner/README.md) · [Rebuild the electrons](docs/inner_dft.md#reproduction) · [Potentials](results/inner/points.csv) · [Driven cases](results/inner/driven.csv) · [Independent numerical checks](results/inner/checks.csv)
+
+## Earlier electronic calculation down to 0.20 Å
+
+The [constrained electronic calculations](docs/nonlinear.md) move two deuterons toward each other in a crystal and solve for the electron density again at each separation. The resulting free energies and forces determine the potential in the nuclear equation. The method also recalculates the vibrational levels and retunes the two pulses to the lowest transition.
 
 The [study](results/nonlinear/README.md) covers all 13 distinct nearest-pair paths in the ten ordered cells at −2%, 0 and +2% strain. Six additional palladium paths check the electronic grid. The 534 periodic solutions feed 180 driven cases using the calculated curves and 900 cases testing changes to the curves. A separate set of 540 undriven calculations covers 100 and 300 K.
 
@@ -20,7 +38,7 @@ Gross gain divides primary fusion energy by positive work delivered to one pair.
 
 ![Modeled gain by crystal with sensitivity to the extrapolated potential](results/nonlinear/gains.png)
 
-Electronic calculations stop at 0.20 Å. Below that separation the model keeps the point-charge repulsion and extrapolates the finite part. The [isolated-molecule comparison](docs/hydrogen_check.md), [doubled-cell calculations](docs/size_check.md) and [electronic grid checks](results/nonlinear/README.md) quantify several sources of uncertainty. The most favorable material depends on those approximations.
+In this earlier study the electronic calculations stop at 0.20 Å. Below that separation the model keeps the point-charge repulsion and extrapolates the finite part. The [isolated-molecule comparison](docs/hydrogen_check.md), [doubled-cell calculations](docs/size_check.md) and [electronic grid checks](results/nonlinear/README.md) quantify several sources of uncertainty. The most favorable material depends on those approximations.
 
 After [installation](#run-it), replay the saved energy curves and the fusion simulations offline.
 
@@ -126,6 +144,7 @@ A CIF must describe one ordered periodic structure. All hydrogen isotope sites a
 | [Periodic cells](docs/crystals.md) | Literature-based lattice inputs, periodic D–D shells and symmetry reduction of 28 two-vacancy patterns into 3 distinct cells |
 | [Collective displacement search](docs/waves.md) | Compatible bond stretches in three dimensions across 2,160 wave vectors, with a separate analytic bound |
 | [Finite displacements](docs/nonlinear.md) | Self-consistent electronic energies and forces for every distinct nearest D–D bond |
+| [Short-distance potential](docs/inner_dft.md) | Periodic electronic free energies through coalescence and a separate [isolated molecule check](docs/united_atom.md) |
 | [Charge redistribution](docs/redistribution.md) | Changes in the bonding density, axial profiles and deviations from the linear approximation |
 | [Radial quantum mechanics](docs/pair.md) | Vibrational eigenstates and normalized short-distance contact using a matched, logarithmic Numerov solution under the Coulomb barrier |
 | [Open quantum dynamics](docs/dynamics.md) | Two pulses, level populations, off-diagonal coherences, detailed-balance relaxation, dephasing and time-integrated contact |
@@ -137,10 +156,10 @@ The [2025 experiment](https://www.nature.com/articles/s41586-025-09042-7) used a
 
 ## Where the model is uncertain
 
-The largest uncertainty is the potential between the equilibrium separation and nuclear contact. The two earlier studies used a harmonic restoring force and a screened Coulomb core with matched curvature. The new calculation uses constrained free energies in the sampled region. In the original scan the screening length was a trial input. Changing it from 0.20 to 0.60 Å shifted the best result by about **40 orders of magnitude**. Numerical refinement of the original leading case changed the gain by about 0.013%. The precision of the numerical method does not imply comparable accuracy for a real material.
+The largest uncertainty is the potential between the equilibrium separation and nuclear contact. The two earlier studies used a harmonic restoring force and a screened Coulomb core with matched curvature. The latest calculation joins two sets of constrained free energies at 0.20 Å and samples the finite energy through coalescence. In the original scan the screening length was a trial input. Changing it from 0.20 to 0.60 Å shifted the best result by about **40 orders of magnitude**. Numerical refinement of the original leading case changed the gain by about 0.013%. The precision of the numerical method does not imply comparable accuracy for a real material.
 
 A [periodic electronic-structure check](docs/frozen.md#pilot-result-and-sensitivity-of-the-pair-model) on cubic TiD₂ gave 104.65 meV for one optical mode. Using this in place of 100.45 meV reduced that case’s modeled gain by a factor of about 50. The pilot used a coarse electronic grid. It tests a local vibrational scale, leaving the tunneling potential uncalibrated.
 
-The rate calculation follows one relative coordinate at a time. It assumes maximal visibility of interference between vibrational levels at contact. Different lattice sites contribute separate probabilities. The three-dimensional wave calculation checks geometric compatibility independently. It does not establish which patterns are resonant, stable or experimentally excitable. Lattice relaxation, collective quantum dynamics, defect chemistry, all-electron tests of the short-distance extrapolation in the crystals and measured decoherence rates would be needed for a material-specific prediction.
+The rate calculation follows one relative coordinate at a time. It assumes maximal visibility of interference between vibrational levels at contact. Different lattice sites contribute separate probabilities. The three-dimensional wave calculation checks geometric compatibility independently. It does not establish which patterns are resonant, stable or experimentally excitable. Lattice relaxation, collective quantum dynamics, defect chemistry, convergence tests of the electronic basis and crystal momentum grids and measured decoherence rates would be needed for a material-specific prediction.
 
 [Apache License 2.0](LICENSE)

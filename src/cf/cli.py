@@ -10,7 +10,7 @@ from pathlib import Path
 
 from threadpoolctl import threadpool_limits
 
-from . import beam, crystals, molecule, pair
+from . import beam, crystals, inner, molecule, pair
 from .dynamics import Drive, propagate
 from .study import Plan, incremental, save_csv, save_json, scan, structure_set
 
@@ -251,6 +251,9 @@ def parser():
     for cmd in (paths, nonlin):
         cmd.add_argument("--out", type=Path, default=Path("run/nonlinear"))
         cmd.add_argument("--jobs", type=int, default=1)
+    inner.add_arguments(
+        cmds.add_parser("inner", help="rerun fusion with calculated energies below 0.20 Å")
+    )
     fr = cmds.add_parser(
         "frozen", help="periodic PySCF TiD2 frozen-phonon check (optional dft extra)"
     )
@@ -350,6 +353,8 @@ def main(argv=None):
                 from .path_figure import render
 
                 render(args.source, args.out)
+        elif args.command == "inner":
+            _show(inner.execute(args))
         elif args.command == "frozen":
             _show(_frozen(args))
     except (ValueError, ArithmeticError, OSError, RuntimeError, ImportError) as exc:

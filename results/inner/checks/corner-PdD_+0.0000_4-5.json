@@ -1,0 +1,69 @@
+{
+  "bohr_a": 0.52917721092,
+  "extended": false,
+  "fine": false,
+  "fit_rank": 570,
+  "grid_size": 46466,
+  "kpoint": "corner",
+  "libxc": "7.1.2",
+  "material": "PdD",
+  "min_overlap": 0.0016263701399334798,
+  "multiplicity": 24,
+  "nao": 116,
+  "pair": [
+    4,
+    5
+  ],
+  "points": [
+    {
+      "electronic_free_ha": -118.46757678823408,
+      "electrons": 76.00000000000006,
+      "entropy_kb": 7.33515074138712,
+      "finite_ha": -512.6824275671484,
+      "hartree_ha": 108.5354604523378,
+      "iterations": 27,
+      "mu_ha": 0.6480789736655793,
+      "one_body_ha": -174.4192859806499,
+      "quadrature_e": 76.06396851666676,
+      "r_a": 0.0,
+      "regular_ion_ha": -394.2148507789143,
+      "residual_ha": 1.9794084131768303e-07,
+      "xc_ha": -52.529838896361525
+    },
+    {
+      "electronic_free_ha": -118.36634459442514,
+      "electrons": 76.0,
+      "entropy_kb": 7.333190844843758,
+      "finite_ha": -512.5894038505663,
+      "hartree_ha": 108.45715069882857,
+      "iterations": 15,
+      "mu_ha": 0.6479123984680359,
+      "one_body_ha": -174.2723516080742,
+      "quadrature_e": 76.0640939211066,
+      "r_a": 0.1,
+      "regular_ion_ha": -394.22305925614114,
+      "residual_ha": 2.137222468043055e-07,
+      "xc_ha": -52.497245726592965
+    },
+    {
+      "electronic_free_ha": -118.17409332959579,
+      "electrons": 76.00000000000003,
+      "entropy_kb": 7.344512555873237,
+      "finite_ha": -512.4216271128817,
+      "hartree_ha": 108.29531628180946,
+      "iterations": 16,
+      "mu_ha": 0.6474059837793306,
+      "one_body_ha": -173.9774210346376,
+      "quadrature_e": 76.06438939029447,
+      "r_a": 0.2,
+      "regular_ion_ha": -394.2475337832859,
+      "residual_ha": 9.419886973978671e-08,
+      "xc_ha": -52.43800740513987
+    }
+  ],
+  "pyscf": "2.15.0",
+  "reference_a": 2.8878240943658597,
+  "strain": 0.0,
+  "temperature_ev": 0.2,
+  "xc": "PBE"
+}

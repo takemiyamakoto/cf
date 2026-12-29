@@ -1,0 +1,16 @@
+{
+  "batched_finite_ha": -511.6424971780169,
+  "ewald_difference_ha": 0.0,
+  "material": "PdD075",
+  "max_hamiltonian_difference_ha": 5.33866000296257e-08,
+  "max_veff_difference_ha": 3.557935196463191e-13,
+  "native_finite_ha": -511.6424971779768,
+  "pair": [
+    4,
+    5
+  ],
+  "quadrature_difference_e": 4.405364961712621e-13,
+  "r_a": 0.2,
+  "strain": 0.0,
+  "xc_difference_ha": -2.1316282072803006e-13
+}
