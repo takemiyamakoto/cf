@@ -100,12 +100,8 @@ def _groups(rows, start, w):
     return first, len(groups), (ptr, ids, offsets, index)
 
 
-def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wide=False):
-    """Return the lower triangle of the primitive matrices.
-
-    Paired and grouped modes retain both words of N and H. The other modes
-    return N, H and a unit-strength 2 fm four-body potential.
-    """
+def _prepare(rows, J, fit, jobs, reduce, start):
+    """Shared primitive rotations, scales and interaction conventions."""
     if not rows or not 0 <= start < len(rows) or jobs < 1 or J not in (0, 2):
         raise ValueError("invalid scattering matrix dimensions")
     keys = tuple(dict.fromkeys(row[1] for row in rows))
@@ -149,6 +145,17 @@ def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wid
     params[3] = fit.central
     params[4] = intrinsic.THREE_BODY
     params[6] = fit.central_cutoff**2 / 2
+    return keys, labels, order, raw, params, s
+
+
+def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wide=False):
+    """Return the lower triangle of the primitive matrices.
+
+    Paired and grouped modes retain both words of N and H. The other modes
+    return N, H and a unit-strength 2 fm four-body potential.
+    """
+    keys, labels, order, raw, params, s = _prepare(rows, J, fit, jobs, reduce, start)
+    n = len(rows)
     # Paired mode returns the high and low parts of N,H for each entry.
     arr = np.zeros((n, n, 4 if wide in ("paired", "grouped") else 3))
     w, active = _coefficients(J, keys, reduce)

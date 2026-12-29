@@ -31,7 +31,7 @@ cf = "cf.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cf = ["*.json", "*.cpp"]
+cf = ["*.json", "*.cpp", "*.hpp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

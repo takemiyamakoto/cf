@@ -4,11 +4,23 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Two-sided cutoff and the energy balance
+## Direct interior integrals and the energy balance
+
+**None of the ten crystals reached break-even.** With the direct four-body calculation the highest gross gain across 109 nuclear solutions on the finest available electronic grids was **9.05 × 10⁻¹⁰¹**. Break-even requires 1. On the [largest combined grid](results/interior/joint.csv), the leading TiD₁.₅ drive supplied 0.01154 eV per pair in 406 fs and returned an expected 8.48 × 10⁻¹⁰³ eV in fusion products, a gain of 7.35 × 10⁻¹⁰¹.
+
+The [interior calculation](docs/interior.md) integrates kinetic, angular and interaction terms inside both channel boundaries **before** eliminating excited and virtual breakup channels. It uses fitted nuclear interactions and finite bases. The 22 scans include a combined test with 20 deuteron states and 64 states per trimer. The [50-digit readout](results/interior/expanded/joint_precision.csv) checks the crystal calculation using the same electronic and pulse inputs.
+
+**Total driven and thermal rates met the 1% test in all ten crystals.** The largest change across six combined scans was 0.4185%. Five scans also passed in every individual channel. Moving the matching radius from 32 to 33 fm changed the spin-zero thermal proton rate by 1.21%, so full channel convergence remains unresolved. The step sizes measure local stability only. A [separate fixed-work check](results/interior/README.md#an-energy-check-that-does-not-require-a-converged-nuclear-rate) gives an estimated gain ceiling of 1.55 × 10⁻⁴⁴ or less for the same 760 pulse windows, conditional on the initial crystal states and exterior dynamics.
+
+[All ten crystals](results/interior/README.md) · [Gains and rates](results/interior/gains.csv) · [Convergence tests](results/interior/stability.csv) · [Operator examples](results/interior/expanded/scattering/operators.csv) · [Reproduction](docs/interior.md#reproduction)
+
+![Changes in driven and thermal rates with the nuclear basis and matching radius](results/interior/convergence.png)
+
+## Earlier two-sided projection and the energy balance
 
 **The highest gross gain across 72 nuclear solutions on the finest available electronic grids was 1.10 × 10⁻¹⁰⁰.** Break-even requires 1. In the reference calculation, TiD₁.₅ with adjacent vacancies led the ten crystals with 7.97 × 10⁻¹⁰¹. Its 406 fs pulse supplied 0.01154 eV per pair and returned an expected 9.20 × 10⁻¹⁰³ eV of fusion energy. No setting reached break-even, including those on coarser grids.
 
-**Absolute rates still depend on the matching radius inside the nuclear calculation.** The [new study](docs/restricted.md) tests a cutoff on both sides of the microscopic correction. Its internal basis scans passed the 1% driven test at two joins, but some thermal channels and the radial scans failed. The most accurate projection on [12 individual overlaps](docs/restricted_overlap.md) failed the shifted-energy test in every configuration tried. An independent 80-digit calculation traced the failure to the kinetic term.
+**Absolute rates still depend on the matching radius inside the nuclear calculation.** The [projection study](docs/restricted.md) tests a cutoff on both sides of the microscopic correction. Its internal basis scans passed the 1% driven test at two joins, but some thermal channels and the radial scans failed. The most accurate projection on [12 individual overlaps](docs/restricted_overlap.md) failed the shifted-energy test in every configuration tried. An independent 80-digit calculation traced the failure to the kinetic term.
 
 [Results for all ten crystals](results/restricted/README.md) · [Convergence tests](results/restricted/stability.csv) · [Repeat the calculation](docs/restricted.md#precision-and-reproduction) · [Uncut reduced matrices](results/restricted/reduced/)
 
