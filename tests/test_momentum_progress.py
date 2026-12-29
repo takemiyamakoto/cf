@@ -2,6 +2,7 @@
 
 import csv
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,28 @@ def test_published_steps():
     data = ROOT / "results/refined"
     assert (data / "momentum.md").read_text() == report.render(data) + "\n"
     assert len(report.progress(data)) == 39
+
+
+def test_minimum_work_deduplicates_equilibria_and_skips_stable_paths(tmp_path):
+    rows = [
+        (("A", "first"), 6, {}, 1),
+        (("A", "second"), 6, {}, 0),
+        (("A", "finished"), 8, {}, 3),
+        (("A", "strained"), 6, {}, 2),
+    ]
+    for (material, name), mesh, *_ in rows:
+        folder = tmp_path / "outer" / f"k{mesh}" / name
+        folder.mkdir(parents=True)
+        surface = dict(
+            mesh=mesh,
+            material=material,
+            strain=0.02 if name == "strained" else 0,
+            points=[dict(kind=k) for k in ("scf", "scf", "symmetry")],
+        )
+        (folder / "surface.json").write_text(json.dumps(surface))
+    # At 8 the unstrained equilibrium is available. At 10 two paths need
+    # the same new equilibrium. At 12 only the second path remains.
+    assert report.minimum_work(tmp_path, rows) == {8: 4, 10: 3, 12: 2}
 
 
 def _write(tmp_path, file, cols, rows):

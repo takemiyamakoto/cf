@@ -5,6 +5,7 @@ Run from the repository root. No numerical libraries or solver are needed.
 
 import argparse
 import csv
+import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -71,10 +72,44 @@ def progress(root):
     return result
 
 
+def minimum_work(root, rows):
+    """Count direct SCFs outside the completed surfaces if every next step passes.
+
+    The solver uses the same separation indices at every new mesh. At fixed
+    crystal and strain only the equilibrium geometry (index zero) is shared.
+    """
+    counts = defaultdict(int)
+    shared = defaultdict(set)
+    available = defaultdict(int)
+    for (material, name), mesh, _, streak in rows:
+        path = root / "outer" / f"k{mesh}" / name / "surface.json"
+        if not path.exists() and (mesh == 2 or (mesh == 4 and material in ("PdD", "PdD075"))):
+            # The original surfaces are stored separately. Wait for the first extension.
+            return None
+        data = json.loads(path.read_text())
+        kinds = [point["kind"] for point in data["points"]]
+        if (
+            data["mesh"] != mesh
+            or data["material"] != material
+            or not kinds
+            or kinds[0] != "scf"
+            or set(kinds) - {"scf", "symmetry"}
+        ):
+            raise ValueError(f"invalid electronic surface for {name}")
+        geometry = material, data["strain"]
+        available[geometry] = max(available[geometry], mesh)
+        for i in range(1, REQUIRED - streak + 1):
+            level = mesh + 2 * i
+            counts[level] += kinds.count("scf") - 1
+            shared[level].add(geometry)
+    return {k: counts[k] + sum(available[g] < k for g in shared[k]) for k in sorted(counts)}
+
+
 def render(root):
     marker = root / "scan.json"
     initial = marker.stat().st_mtime_ns if marker.exists() else None
     rows = progress(root)
+    work = minimum_work(root, rows)
     status = list(_rows(root, "coverage.csv"))
     best = max(
         (r for r in _rows(root, "leaders.csv") if r["selection"] == "latest"),
@@ -115,6 +150,21 @@ def render(root):
             all(d.get(i, math.inf) < LIMIT for i in range(k - 4, k + 1, 2)) for d in completed
         )
         lines.append(f"| {k - 2}³ → {k}³ | {len(completed)}/{len(rows)} | {passes} | {stable} |")
+    if work:
+        lines += [
+            "",
+            "## Minimum work beyond the completed paths",
+            "",
+            f"At least **{sum(work.values()):,}** direct electronic calculations are required "
+            "beyond this snapshot if every next refinement passes. The count includes points "
+            "already saved on incomplete paths. It counts a shared equilibrium geometry only "
+            "once per grid and excludes points obtained by symmetry. Denser grids generally "
+            "take longer per calculation.",
+            "",
+            "| Grid | Direct calculations |",
+            "|---|---:|",
+            *(f"| {k}³ | {n} |" for k, n in work.items()),
+        ]
     lines.extend(
         [
             "",

@@ -9,6 +9,17 @@ Each cell gives the largest percentage change in any of the nine rates over both
 | 2³ → 4³ | 39/39 | 0 | 0 |
 | 4³ → 6³ | 33/39 | 3 | 0 |
 
+## Minimum work beyond the completed paths
+
+At least **1,161** direct electronic calculations are required beyond this snapshot if every next refinement passes. The count includes points already saved on incomplete paths. It counts a shared equilibrium geometry only once per grid and excludes points obtained by symmetry. Denser grids generally take longer per calculation.
+
+| Grid | Direct calculations |
+|---|---:|
+| 6³ | 72 |
+| 8³ | 397 |
+| 10³ | 397 |
+| 12³ | 295 |
+
 ## Bond and strain comparisons
 
 Path names encode the crystal, fractional strain and indices of the moving pair. The earliest passing mesh assumes that every remaining step passes. It is a lower bound on the work still needed, with no guarantee of convergence.
