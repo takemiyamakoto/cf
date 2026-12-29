@@ -123,3 +123,9 @@ The count must reproduce the preceding mesh's recorded number of k points. If th
 ### Inspecting an ongoing scan
 
 Run `python examples/momentum_progress.py results/refined` to reproduce the [step-by-step table](../results/refined/momentum.md). For live results, substitute the output directory after a completed comparison has written `scan.json`. The report takes the larger of the driven and thermal changes on each path. It counts consecutive passes from the latest comparison backwards and checks them against the per-crystal status. A missing mesh cannot count as a pass.
+
+### Storage control and floating-point diagnostics
+
+The [storage control](../results/refined/storage-control.zip) compares two runs of the same small periodic two-deuteron cell in Quantum ESPRESSO 7.6. The control used 20/160 Ry cutoffs and a 7 bohr cubic cell. It is excluded from the crystal rankings. Each 10³ calculation started from a separate copy of the same 8³ density. The input decks differ only in the storage mode. The `medium` run produced 110 portable wavefunction files. The `nowf` run produced none. The absolute energy difference was 3.89 × 10⁻¹⁵ Hartree and the maximum force component difference was 1.01 × 10⁻¹⁷ Hartree per bohr.
+
+Both modes reported floating-point flags for invalid operations, division by zero, overflow and underflow at exit. The archive of 33 paths through 6³ and six through 4³ contains 674 plane-wave logs in `outer/`, including repeated equilibrium points. They also reported floating-point flags. All 674 XML records had successful status, finite total energies, forces, Fermi levels, eigenvalues and occupations, and residuals below 5 × 10⁻⁸ Hartree. These checks constrain the reported outputs. They do not identify the operation that raised each flag or establish absolute rate accuracy.
