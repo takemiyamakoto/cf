@@ -19,14 +19,18 @@ from . import pionless as nn
 from . import tensor_basis as tb
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=5)
 def _kernel(wide=False):
-    if wide not in (True, False, "mixed"):
+    if wide not in (True, False, "mixed", "paired", "grouped"):
         raise ValueError("unknown kernel arithmetic")
     flags = []
     if wide:
         mode = "-DCF_MIXED" if wide == "mixed" else "-DCF_WIDE"
         flags = [mode, "-ffp-contract=off", "-fno-fast-math"]
+        if wide == "paired":
+            flags.append("-DCF_PAIRED")
+    if wide == "grouped":
+        flags = flags[1:]
     with tempfile.TemporaryDirectory() as folder:
         binary = Path(folder) / "solid.so"
         subprocess.run(
@@ -37,7 +41,7 @@ def _kernel(wide=False):
                 *flags,
                 "-fPIC",
                 "-shared",
-                str(Path(__file__).with_name("solid.cpp")),
+                str(Path(__file__).with_name("grouped.cpp" if wide == "grouped" else "solid.cpp")),
                 "-o",
                 str(binary),
             ],
@@ -48,6 +52,9 @@ def _kernel(wide=False):
     i = np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")
     lib.wick.argtypes = [ctypes.c_int] * 6 + [f, i, i, f, f, f, i, f, i, f]
     lib.wick.restype = None
+    if wide == "grouped":
+        lib.grouped.argtypes = lib.wick.argtypes + [i] * 4
+        lib.grouped.restype = None
     return lib
 
 
@@ -75,8 +82,30 @@ def _coefficients(J, keys, reduce):
     return w, active
 
 
+def _groups(rows, start, w):
+    """Batch spatially identical products in groups of at most eight."""
+    groups = []
+    for part, base in [(rows[:start], 0), (rows[start:], start)]:
+        first = len(groups)
+        by_key = {}
+        for i, (a, label, v, *_) in enumerate(part, base):
+            by_key.setdefault((a.tobytes(), label[0], np.asarray(v, float).tobytes()), []).append(i)
+        for g in by_key.values():
+            groups.extend(g[k : k + 8] for k in range(0, len(g), 8))
+    ids = np.array([i for g in groups for i in g], np.int32)
+    ptr = np.cumsum([0] + [len(g) for g in groups], dtype=np.int32)
+    weights = w.reshape(-1, 270)
+    offsets = np.cumsum(np.r_[0, np.count_nonzero(weights, axis=1)], dtype=np.int32)
+    index = np.nonzero(weights)[1].astype(np.int32)
+    return first, len(groups), (ptr, ids, offsets, index)
+
+
 def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wide=False):
-    """Compute the lower triangle of N, H and the unit 2 fm four-body potential."""
+    """Return the lower triangle of the primitive matrices.
+
+    Paired and grouped modes retain both words of N and H. The other modes
+    return N, H and a unit-strength 2 fm four-body potential.
+    """
     if not rows or not 0 <= start < len(rows) or jobs < 1 or J not in (0, 2):
         raise ValueError("invalid scattering matrix dimensions")
     keys = tuple(dict.fromkeys(row[1] for row in rows))
@@ -120,15 +149,21 @@ def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wid
     params[3] = fit.central
     params[4] = intrinsic.THREE_BODY
     params[6] = fit.central_cutoff**2 / 2
-    arr = np.zeros((n, n, 3))
+    # Paired mode returns the high and low parts of N,H for each entry.
+    arr = np.zeros((n, n, 4 if wide in ("paired", "grouped") else 3))
     w, active = _coefficients(J, keys, reduce)
+    func = _kernel(wide).wick
+    option, extra = int(compensated), ()
+    if wide == "grouped":
+        func = _kernel(wide).grouped
+        start, option, extra = _groups(rows, start, w)
     tb._parallel(
         jobs,
-        _kernel(wide).wick,
+        func,
         n,
         len(keys),
         start,
-        int(compensated),
+        option,
         raw,
         labels,
         order,
@@ -139,6 +174,7 @@ def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wid
         w,
         active,
         arr,
+        *extra,
     )
     return s, arr
 

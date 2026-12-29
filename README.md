@@ -4,7 +4,19 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Higher-precision integrals and larger nuclear bases
+## Larger internal bases and independent matching radii
+
+**The highest gross gain on the finest available electronic grids was 7.94 × 10⁻¹⁰¹.** Break-even requires 1. The best drive in TiD₁.₅ with adjacent vacancies supplied 0.01154 eV per pair over 406 fs. Its expected fusion energy was 9.16 × 10⁻¹⁰³ eV. Across all 720 standard settings, including coarser electronic grids and alternative potentials, the highest gain was 4.09 × 10⁻⁸⁹.
+
+**Absolute rates remain unconverged for all ten crystals.** The [new calculation](docs/paired.md) grew the internal basis from 20 to 26 deuteron states and from 112 to 136 states per three-body cluster. At fixed deuteron basis, the last three trimer increases passed the 1% test for every crystal. The combined cluster and closed-width scans still failed. The ten-width spin-two overlap has a negative direction, so the primary comparison uses nine closed widths and 448 compact functions per block.
+
+The simulator now keeps two words per four-body matrix element and refines all inverse moments. Moving the exterior Coulomb surface preserved reaction currents to high precision. Moving the **inner join** from 26 to 27 fm changed the primary driven rates by 3.33%. The 50-digit crystal check uses existing electronic, vibrational and work inputs. The [results](results/paired/README.md) cover 65 nuclear solutions, 11,700 driven comparisons and 5,850 thermal comparisons.
+
+![Reaction factor versus the inner join and positivity checks for different radial bases](results/paired/matching.png)
+
+[Reproduce the calculation](docs/paired.md#reproduction) · [Results by crystal](results/paired/README.md#what-the-best-drive-returns) · [Convergence tests](results/paired/stability.csv) · [Precision audit](results/paired/expanded/precision_audit.csv)
+
+## Earlier higher-precision integrals and larger nuclear bases
 
 **The best gross gain on the finest available electronic grids was 7.88 × 10⁻¹⁰¹.** Break-even requires 1. In TiD₁.₅ with adjacent vacancies at 2% expansion, the modeled drive supplies 0.01154 eV per pair over 406 fs. The expected fusion output is 9.09 × 10⁻¹⁰³ eV. A larger calculation with additional cluster states and a selected compact basis gave a gain of 7.90 × 10⁻¹⁰¹. The highest gain across all 720 standard settings, including coarse grids and alternative potentials, was 4.06 × 10⁻⁸⁹.
 

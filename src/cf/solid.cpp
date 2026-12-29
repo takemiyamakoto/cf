@@ -69,6 +69,9 @@ inline Real polynomial(const double* w, const Cov& z,const int* edges){
     if constexpr (n==3) return w[0]*z[0][1]*z[1][2]*z[2][0];
     Real sum=0;
     for (int g=0;g<size[n];++g){
+#ifdef CF_PAIRED
+        if(w[g]==0) continue;
+#endif
         Real v=w[g];
         const int* p=edges+220*n+10*g;
         for(int i=0;i<n;++i) v*=z[p[2*i]][p[2*i+1]];
@@ -161,7 +164,9 @@ void integrate_one(int nl,const Real* a,const Real* b,const double* w,const int*
         Real norm=polynomial<n>(w,z,edges);
         out[0]+=ov*norm;
         e=params[0]*(Sum(3)*tr*norm+kinetic<n>(w,z,dz,edges));
+#ifndef CF_PAIRED
         out[2]+=many<n>(w,m,shifts+108,v,edges);
+#endif
     }
     for(int k=0;k<6;++k){
         if(!(*mask&(1<<(k+1))))continue;
@@ -216,7 +221,11 @@ extern "C" void wick(int worker,int stride,int n,int types,int start,int compens
             const double* b=states+std::size_t(j)*24*15;
             const int k=24*(labels[i]*types+labels[j]);
             auto calc=routines.begin()[order[i]+order[j]];
+#ifdef CF_PAIRED
+            auto dst=result+4*(std::size_t(i)*n+j);
+#else
             auto dst=result+3*(std::size_t(i)*n+j);
+#endif
 #if defined(CF_WIDE) || defined(CF_MIXED)
             Sum sum[3]={};
             for(int p=0;p<24;++p,b+=15){
@@ -230,7 +239,12 @@ extern "C" void wick(int worker,int stride,int n,int types,int start,int compens
                 calc(order[i],a,ket,weights+std::size_t(k+p)*270,active+k+p,
                      params,diff,shifts,edges,sum);
             }
+#ifdef CF_PAIRED
+            dst[0]=sum[0].hi; dst[1]=sum[1].hi;
+            dst[2]=sum[0].lo; dst[3]=sum[1].lo;
+#else
             for(int l=0;l<3;++l) dst[l]=sum[l].hi;
+#endif
 #else
             double low[3]={};
             for(int p=0;p<24;++p,b+=15){
