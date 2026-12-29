@@ -20,24 +20,24 @@ The [historical comparison](nuclear/history.csv) gives **1.124944%** for the old
 
 ## Electronic grids
 
-All ten crystals were rerun. The archive contains 140 combinations of electronic grid and path, 12,880 driven settings and 6,440 thermal settings including the 23 nuclear choices. Each setting includes six product rates. The checks cover 39 bond and strain combinations at the original resolution. The new inner calculations reached the finest level on 13 paths. New momentum meshes beyond the original archive are complete on 10 paths.
+All ten crystals were rerun. The archive contains 162 combinations of electronic grid and path, 14,904 driven settings and 7,452 thermal settings including the 23 nuclear choices. Each setting includes six product rates. The checks cover 39 bond and strain combinations at the original resolution. The new inner calculations reached the finest level on 19 paths. New momentum meshes beyond the original archive are complete on 12 paths.
 
-- **Inner integration.** 13 of 39 paths passed the three-step test. The largest recent rate change across the available inner comparisons was 0.059%. This test keeps the inner calculation at Γ.
+- **Inner integration.** 19 of 39 paths passed the three-step test. The largest recent rate change across the available inner comparisons was 0.0618%. This test keeps the inner calculation at Γ.
 - **Outer momentum grid.** 0 of 39 paths passed the three-step test. The largest change on the last step for each crystal ranged from 52.6% to 882%. 0 of ten crystals passed both electronic tests on every bond and strain.
 
 The table selects the highest gain among the latest available inputs per path for each crystal. Each rate is a pulse average for one pair. Each of the last two columns gives the worst final step across the available paths, both driven and thermal, including every nuclear response. These tests use the same physical settings on each side. They can involve a different path from the maximizing pulse. The [coverage table](coverage.csv) records missing or insufficient levels and the [leader table](leaders.csv) also gives a common-resolution comparison within each material.
 
 | Crystal | Winning mesh | Rate (s⁻¹) | Gain | Last inner step | Last outer step |
 |---|---:|---:|---:|---:|---:|
-| PdD | 6³ | 3.60 × 10⁻⁹⁸ | 3.27 × 10⁻¹⁰⁰ | 0.0137% | 520% |
+| PdD | 6³ | 3.60 × 10⁻⁹⁸ | 3.27 × 10⁻¹⁰⁰ | 0.00299% | 520% |
 | TiD₁.₅ · order 1 | 4³ | 1.07 × 10⁻⁹⁶ | 1.42 × 10⁻¹⁰⁰ | 0.0013% | 104% |
-| ZrD₂ | 4³ | 4.07 × 10⁻⁹⁷ | 5.07 × 10⁻¹⁰¹ | 0.00204% | 882% |
-| Tetragonal TiD₂ | 4³ | 3.20 × 10⁻⁹⁷ | 3.76 × 10⁻¹⁰¹ | 0.0104% | 136% |
+| ZrD₂ | 4³ | 4.07 × 10⁻⁹⁷ | 5.07 × 10⁻¹⁰¹ | 0.00253% | 882% |
+| Tetragonal TiD₂ | 4³ | 3.20 × 10⁻⁹⁷ | 3.76 × 10⁻¹⁰¹ | 0.00111% | 136% |
 | TiD₁.₅ · order 2 | 4³ | 1.12 × 10⁻⁹⁷ | 1.37 × 10⁻¹⁰¹ | 0.00101% | 73% |
-| Cubic TiD₂ | 4³ | 8.48 × 10⁻⁹⁸ | 1.02 × 10⁻¹⁰¹ | 0.00947% | 116% |
+| Cubic TiD₂ | 4³ | 8.48 × 10⁻⁹⁸ | 1.02 × 10⁻¹⁰¹ | 0.00113% | 116% |
 | TiD₁.₅ · order 3 | 4³ | 2.27 × 10⁻⁹⁸ | 2.63 × 10⁻¹⁰² | 0.00578% | 52.6% |
-| PdD₀.₇₅ | 6³ | 4.60 × 10⁻¹⁰⁰ | 2.09 × 10⁻¹⁰² | 0.00993% | 121% |
-| ZrD₁.₅ | 4³ | 1.60 × 10⁻¹⁰² | 2.11 × 10⁻¹⁰⁶ | 0.00628% | 140% |
+| PdD₀.₇₅ | 6³ | 4.60 × 10⁻¹⁰⁰ | 2.09 × 10⁻¹⁰² | 0.000437% | 121% |
+| ZrD₁.₅ | 4³ | 1.60 × 10⁻¹⁰² | 2.11 × 10⁻¹⁰⁶ | 0.00713% | 140% |
 | YD₂ | 4³ | 9.74 × 10⁻¹⁰⁴ | 5.19 × 10⁻¹⁰⁷ | 0.00128% | 84.9% |
 
 ![Rate changes and provisional energy returns for ten crystals](grids.png)
