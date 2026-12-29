@@ -219,6 +219,105 @@ def _gains(out):
     fig.savefig(out / "gains.png", dpi=155)
 
 
+def _profiles(source, out):
+    """Show the axial change directly from tabulated samples on the common 2³ grid."""
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+
+    from .approach import paths
+
+    labels = {
+        "PdD": "PdD",
+        "PdD075": "PdD₀.₇₅",
+        "TiD2": "Cubic TiD₂",
+        "TiD2_tet": "Tetragonal TiD₂",
+        "ZrD2": "ZrD₂",
+        "ZrD15": "ZrD₁.₅",
+        "YD2": "YD₂",
+        **{f"TiD2_v2_{i}": f"TiD₁.₅ · {i}" for i in (1, 2, 3)},
+    }
+    names = []
+    data = {1.50: [], 1.10: []}
+    for name, c, s, bond, _ in paths():
+        if s:
+            continue
+        with np.load(source / "paths" / name / "profiles.npz", allow_pickle=False) as fields:
+            x = fields["x_a"]
+            d = fields["deformation_e_a3"]
+            for r, rows in data.items():
+                (j,) = np.flatnonzero(np.isclose(fields["distance_a"], r))
+                rows.append((d[j] - d[0])[abs(x) <= 1.25])
+            names.append(labels[c.name] + "    %d–%d" % bond)
+    fig = _chart(
+        "Where the bonding density changes along each pair",
+        "Unstrained cells    /    13 distinct D–D pairs    /    common 2³ electronic mesh",
+        height=8.4,
+    )
+    palette = LinearSegmentedColormap.from_list(
+        "density", ["#ad330f", "#e5894a", "#fcfcf7", "#55b7ad", "#005251"], N=257
+    )
+    extent = max(abs(np.array(group)).max() for group in data.values())
+    bound = np.ceil(extent * 10) / 10
+    norm = TwoSlopeNorm(vcenter=0, vmin=-bound, vmax=bound)
+    for n, (r, rows) in enumerate(data.items()):
+        ax = fig.add_axes([0.196 + n * 0.399, 0.255, 0.358, 0.47])
+        ax.imshow(
+            np.array(rows),
+            aspect="auto",
+            extent=(-1.2625, 1.2625, len(rows) - 0.5, -0.5),
+            interpolation="nearest",
+            norm=norm,
+            cmap=palette,
+        )
+        for line in np.arange(0.5, len(rows) - 0.5):
+            ax.axhline(line, color="white", lw=1.8)
+        for pos in (-r / 2, r / 2):
+            ax.axvline(pos, color=INK, ls=(0, (3, 2)), lw=1.1)
+            ax.text(
+                pos,
+                1.015,
+                "D",
+                fontsize=9.5,
+                color=INK,
+                ha="center",
+                fontweight="bold",
+                transform=ax.get_xaxis_transform(),
+            )
+        ax.set_yticks(range(len(rows)), labels=names if n == 0 else [""] * len(rows))
+        ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+        ax.tick_params(length=0, pad=8)
+        ax.set_title(f"{r:.2f} Å separation", loc="center", weight="bold", fontsize=13.4, pad=25)
+        ax.set_xlabel("Position from pair midpoint (Å)", labelpad=7)
+    cax = fig.add_axes([0.31, 0.142, 0.40, 0.017])
+    colorbar = fig.colorbar(
+        ScalarMappable(norm=norm, cmap=palette),
+        cax=cax,
+        orientation="horizontal",
+        ticks=[-bound, -0.3, 0, 0.3, bound],
+    )
+    colorbar.outline.set_visible(False)
+    colorbar.ax.tick_params(length=0, pad=4, labelsize=9.5)
+    fig.text(0.28, 0.144, "Depletion", ha="right", weight="bold", color=ORANGE)
+    fig.text(0.74, 0.144, "Accumulation", ha="left", weight="bold", color=GREEN)
+    fig.text(
+        0.5,
+        0.063,
+        "Change in bonding density (electrons/Å³) relative to the original sites, after subtracting isolated atomic densities.",
+        ha="center",
+        color=MUTED,
+        fontsize=10,
+    )
+    fig.text(
+        0.5,
+        0.028,
+        "The dashed lines mark the two nuclei. Each row identifies one crystal and its pair of site indices.",
+        ha="center",
+        color=MUTED,
+        fontsize=10,
+    )
+    fig.savefig(out / "profiles.png", dpi=155)
+
+
 def render(source, directory):
     with mpl.rc_context(
         {
@@ -233,3 +332,4 @@ def render(source, directory):
     ):
         _response(Path(source), Path(directory))
         _gains(Path(directory))
+        _profiles(Path(source), Path(directory))
