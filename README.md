@@ -4,7 +4,29 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Repeated tensor interactions
+## Scattering with both internal S and D waves
+
+The [latest calculation](docs/spinors.md) keeps every component of each selected deuteron, triton and helium-3 wavefunction during the collision. We increased the compact four-nucleon basis from 48 to 896 functions per block and separately varied the internal cluster and relative-motion bases. The calculation still uses finite clusters, incomplete breakup channels and fitted nuclear interactions.
+
+**The absolute rates remain unconverged.** The final increase changed the total driven rate by 0.95% and the spin-two energy contribution by 1.23%. None of the 180 direct drives or ten undriven materials passed the 1% test over three successive compact basis increases. Nearly dependent basis functions limit further refinement in double precision.
+
+The [results by crystal](results/resolved/README.md) cover 720 driven settings. On the finest available electronic grids, TiD₁.₅ with adjacent vacancies at 2% expansion gave the largest ratio of primary fusion energy to positive drive work, **6.60 × 10⁻¹⁰¹**. Even the [conditional upper bound](results/resolved/README.md#why-the-energy-conclusion-is-stronger-than-the-rate-estimate) for arbitrary nuclear interactions inside 50 fm stays below break-even for the same exterior model and drives.
+
+![Driven gain by crystal and rate stability as the nuclear basis grows](results/resolved/stability.png)
+
+After [installation](#run-it), replay the new model and the projected control from the archived scattering solutions, or [rebuild the nuclear matrices](docs/spinors.md#reproduction).
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+for family in nested spinors
+do
+    cf coupled --scattering "results/resolved/$family/scattering" --out "run/resolved/$family" --verify --refine --jobs 4
+    python -m cf.thermal_stability --source "run/resolved/$family"
+done
+python -m cf.resolved_compare --source run/resolved --out run/resolved
+```
+
+## Earlier coupled calculation with projected clusters
 
 The [coupled nuclear calculation](docs/coupled.md) lets incoming and outgoing waves interact repeatedly, including transitions back into the entrance channel. We solved the retained S and D waves together for both spin sectors and matched them to the local energies and screened barriers of ten crystal structures.
 

@@ -1,6 +1,7 @@
 """Nonperturbative projected four-body D–D scattering with a fitted tensor interaction."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,13 @@ SECTORS = {0: ((0, 0), (2, 2)), 2: ((0, 2), (2, 0), (2, 1), (2, 2))}
 PRODUCTS = {0: [1, 2], 2: [2, 3, 4, 5]}
 
 
+@lru_cache(maxsize=12)
+def _outgoing(j, radius, shape, raw):
+    """Basis scans at fixed thresholds have identical free outgoing waves."""
+    energies = np.frombuffer(raw, dtype=np.float64).reshape(shape)
+    return (fb.outgoing if j == 0 else radial.outgoing)(radius, energies)
+
+
 @dataclass
 class Surface:
     J: int
@@ -25,13 +33,22 @@ class Surface:
     poles: np.ndarray
     edge: np.ndarray
     fixed: bool = False
+    spinor: bool = False
 
     def __post_init__(self):
         self.channels = np.array([c for _, s in SECTORS[self.J] for c in tb.CHANNELS[s]])
         if self.fixed:
             # Same S–D space as the previous Born solver, omitting ⁵D_J.
             self.channels = self.channels[:-1]
-        self.products = PRODUCTS[self.J]
+        if self.spinor and self.fixed:
+            raise ValueError("incompatible channel conventions")
+        if self.spinor:
+            # Incoming S wave, and two or four inelastic channels. Relative
+            # dd D waves enter only through square-integrable distortions.
+            self.channels = np.array([0, 1, 2] if self.J == 0 else [0, 1, 2, 1, 2])
+            self.products = list(range(1, len(self.channels)))
+        else:
+            self.products = PRODUCTS[self.J]
         if (
             not np.isfinite(self.radius)
             or self.radius <= 0
@@ -60,13 +77,13 @@ class Surface:
         if np.any(e > 1.0e-3):
             raise ValueError("coupled surface validated only to 1 keV")
         d = self.derivative(e)
-        slope = (fb.outgoing if self.J == 0 else radial.outgoing)(
-            self.radius, e[..., None] + self.release
-        )
-        # The dd D wave is retained for distortion, with exponentially small
-        # elastic transmission neglected in this sub-keV domain.
-        out = np.empty(e.shape + (len(self.channels),), complex)
-        out[..., :] = np.asarray(radial.dd_slope(self.radius, e))[..., None]
+        energies = np.asarray(e[..., None] + self.release, dtype=np.float64)
+        slope = _outgoing(self.J, self.radius, energies.shape, energies.tobytes())
+        out = np.zeros(e.shape + (len(self.channels),), complex)
+        if len(self.channels) > 1 + len(self.products):
+            # In the earlier projections retain dd D waves for distortion
+            # and neglect their exponentially small elastic transmission.
+            out[..., :] = np.asarray(radial.dd_slope(self.radius, e))[..., None]
         out[..., self.products] = np.tile(slope, len(self.products) // 2)
         B = out[..., 1:] * fb.KAPPA[self.channels[1:]]
         interior = d[..., 1:, 1:] - B[..., None, :] * np.eye(len(self.channels) - 1)
@@ -285,6 +302,7 @@ def save(path, pair):
     a, b = pair
     if (
         a.fixed != b.fixed
+        or a.spinor != b.spinor
         or a.J != 0
         or b.J != 2
         or a.radius != b.radius
@@ -300,6 +318,7 @@ def save(path, pair):
         e2=b.poles,
         u2=b.edge,
         fixed=a.fixed,
+        **({"spinor": True} if a.spinor else {}),
     )
 
 
@@ -313,6 +332,7 @@ def load(path):
                 z[f"e{j}"],
                 z[f"u{j}"],
                 bool(z["fixed"]) if "fixed" in z else False,
+                bool(z["spinor"]) if "spinor" in z else False,
             )
             for j in (0, 2)
         )

@@ -1,5 +1,7 @@
 # Repeated tensor interactions in the four-nucleon problem
 
+The [later calculation](spinors.md) retains the internal S and D waves in the collision and studies rate stability as the basis grows. This page describes the earlier projected model.
+
 ## What the two runs answer
 
 The [earlier calculation](tensor.md) sent the central incoming wave through the tensor force once. A first-order amplitude can miss large changes to the incoming wave and the phase of the outgoing waves. Here the incident and product waves are unknowns of the **same linear system**. Repeated transfers, including returns to the entrance, are summed by taking a matrix inverse. No expansion in the tensor strength, small loss assumption inside the nuclear calculation or fitted D–D cross section is used.
