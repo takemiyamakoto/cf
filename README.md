@@ -4,11 +4,21 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Larger internal bases and independent matching radii
+## Two-sided cutoff and the energy balance
+
+**The highest gross gain across 72 nuclear solutions on the finest available electronic grids was 1.10 × 10⁻¹⁰⁰.** Break-even requires 1. In the reference calculation, TiD₁.₅ with adjacent vacancies led the ten crystals with 7.97 × 10⁻¹⁰¹. Its 406 fs pulse supplied 0.01154 eV per pair and returned an expected 9.20 × 10⁻¹⁰³ eV of fusion energy. No setting reached break-even, including those on coarser grids.
+
+**Absolute rates still depend on the matching radius inside the nuclear calculation.** The [new study](docs/restricted.md) tests a cutoff on both sides of the microscopic correction. Its internal basis scans passed the 1% driven test at two joins, but some thermal channels and the radial scans failed. The most accurate projection on [12 individual overlaps](docs/restricted_overlap.md) failed the shifted-energy test in every configuration tried. An independent 80-digit calculation traced the failure to the kinetic term.
+
+[Results for all ten crystals](results/restricted/README.md) · [Convergence tests](results/restricted/stability.csv) · [Repeat the calculation](docs/restricted.md#precision-and-reproduction) · [Uncut reduced matrices](results/restricted/reduced/)
+
+![Scalar accuracy and positivity compared with the remaining radius dependence](results/restricted/projection.png)
+
+## Earlier study of larger internal bases and independent matching radii
 
 **The highest gross gain on the finest available electronic grids was 7.94 × 10⁻¹⁰¹.** Break-even requires 1. The best drive in TiD₁.₅ with adjacent vacancies supplied 0.01154 eV per pair over 406 fs. Its expected fusion energy was 9.16 × 10⁻¹⁰³ eV. Across all 720 standard settings, including coarser electronic grids and alternative potentials, the highest gain was 4.09 × 10⁻⁸⁹.
 
-**Absolute rates remain unconverged for all ten crystals.** The [new calculation](docs/paired.md) grew the internal basis from 20 to 26 deuteron states and from 112 to 136 states per three-body cluster. At fixed deuteron basis, the last three trimer increases passed the 1% test for every crystal. The combined cluster and closed-width scans still failed. The ten-width spin-two overlap has a negative direction, so the primary comparison uses nine closed widths and 448 compact functions per block.
+**Absolute rates remain unconverged for all ten crystals.** The [paired calculation](docs/paired.md) grew the internal basis from 20 to 26 deuteron states and from 112 to 136 states per three-body cluster. At fixed deuteron basis, the last three trimer increases passed the 1% test for every crystal. The combined cluster and closed-width scans still failed. The ten-width spin-two overlap has a negative direction, so the primary comparison uses nine closed widths and 448 compact functions per block.
 
 The simulator now keeps two words per four-body matrix element and refines all inverse moments. Moving the exterior Coulomb surface preserved reaction currents to high precision. Moving the **inner join** from 26 to 27 fm changed the primary driven rates by 3.33%. The 50-digit crystal check uses existing electronic, vibrational and work inputs. The [results](results/paired/README.md) cover 65 nuclear solutions, 11,700 driven comparisons and 5,850 thermal comparisons.
 

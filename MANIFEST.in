@@ -13,3 +13,4 @@ recursive-include results/resolved *.md *.csv *.npz *.json *.png
 recursive-include results/continuum *.md *.csv *.npz *.json *.png
 recursive-include results/integrals *.md *.csv *.npz *.json *.png
 recursive-include results/paired *.md *.csv *.npz *.json *.png
+recursive-include results/restricted *.md *.csv *.npz *.json *.png

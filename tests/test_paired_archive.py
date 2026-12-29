@@ -111,16 +111,20 @@ def test_admission_and_precision_evidence():
 
 
 def test_multiprecision_crystal_readout_and_leaders():
-    summary = json.loads((DATA / "summary.json").read_text())
+    check_multiprecision_readout(DATA)
+
+
+def check_multiprecision_readout(base):
+    summary = json.loads((base / "summary.json").read_text())
     qp, qn = summary["j0_release_mev"]
-    audit = rows(DATA / "precision_audit.csv")
+    audit = rows(base / "precision_audit.csv")
     assert Counter(r["mode"] for r in audit) == dict(thermal=90, driven=180)
     fields = ("material", "bond", "strain", "mesh", "temperature_k", "phase_deg")
 
     def key(r):
         return tuple(r[k] for k in fields)
 
-    driven = {key(r): r for r in rows(DATA / "driven.csv") if r["variant"] == "direct"}
+    driven = {key(r): r for r in rows(base / "driven.csv") if r["variant"] == "direct"}
     assert len(driven) == 180
     best = {}
     for r in audit:
@@ -137,7 +141,7 @@ def test_multiprecision_crystal_readout_and_leaders():
             path = key(r)[:3]
             if int(d["mesh"]) == max(int(x[3]) for x in driven if x[:3] == path):
                 best[r["material"]] = max(best.get(r["material"], 0.0), gain)
-    leaders = rows(DATA / "leaders.csv")
+    leaders = rows(base / "leaders.csv")
     assert len(best) == len(leaders) == 10
     for d in leaders:
         assert math.log10(best[d["material"]]) == pytest.approx(float(d["log10_gain"]), abs=1.0e-9)

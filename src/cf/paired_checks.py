@@ -8,7 +8,7 @@ from . import cluster_ladder as cl
 from . import paired_basis, paired_match, paired_math, paired_reduction, shifted
 
 
-def endpoints(u, matrix, jobs, closed=9, compact=448):
+def endpoints(u, matrix, jobs, closed=9, compact=448, *, cut=paired_match.cut):
     """Re-factorize at 0 and 100 eV. Compare with the interior moment series."""
     j = u.j
     ids = paired_reduction.subset(j, len(matrix), closed, compact)
@@ -25,7 +25,7 @@ def endpoints(u, matrix, jobs, closed=9, compact=448):
         for split, count in ((26, 15), (32, 16), (35, 16)):
 
             def run(src, center):
-                trial = paired_match.cut(src, split, center=center)
+                trial = cut(src, split, center=center)
                 selected = paired_match.select(j, trial, range(count), range(count))
                 if src is constant:
                     # Fixed-energy solve has no Taylor slope, including in the tail.

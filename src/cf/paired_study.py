@@ -126,14 +126,14 @@ def screen(u):
     return rows
 
 
-def response(u, trial):
+def response(u, trial, *, cut=paired_match.cut):
     if (
         u.dimension - (3 + u.j) * 18
         != trial.rank(u.j) - trial.entrance - (2 + u.j) * trial.products
     ):
         raise ValueError("inconsistent basis dimensions")
     split = trial.split_fm
-    data = paired_match.cut(u, split, product_start=trial.product_start)
+    data = cut(u, split, product_start=trial.product_start)
     sub = paired_match.select(u.j, data, range(trial.entrance), range(trial.products))
     r, diag = paired_match.solve(u.j, split, sub)
     if r is None:
@@ -150,10 +150,10 @@ def response(u, trial):
     return r if trial.product_start is None else None, moved, dict(**diag, moment_flux_change=err)
 
 
-def inventory(out, reductions):
+def inventory(out, reductions, *, plan=None, evaluate=response):
     out = Path(out)
     out.mkdir(exist_ok=True, parents=True)
-    cases, sequence = schedule()
+    cases, sequence = schedule() if plan is None else plan
     if {path.stem for path in out.glob("*.npz")} - cases.keys():
         raise ValueError("use a separate directory for this response set")
     rates, diagnostics, checks, external = [], [], [], []
@@ -165,7 +165,7 @@ def inventory(out, reductions):
         print(name, flush=True)
         for j in SPINS:
             u = reductions[j, trial.grid, trial.closed]
-            r, moved, diag = response(u, trial)
+            r, moved, diag = evaluate(u, trial)
             if name == "primary":
                 checks.extend(surface_transport.relocation_check(r, moved))
                 for e in (0.0, shifted.ENERGY, shifted.LIMIT):
@@ -198,7 +198,8 @@ def inventory(out, reductions):
         study.save_csv(out / (filename + ".csv"), rows)
 
 
-def build(out, scratch, jobs):
+def assemble(out, scratch, jobs, *, cut=paired_match.cut):
+    """Condense the microscopic basis and cross-check a chosen radial treatment."""
     out.mkdir(parents=True, exist_ok=True)
     levels = {k: cluster_ladder.extended(k, jobs) for k in GRIDS}
     spectra(out, levels)
@@ -220,10 +221,17 @@ def build(out, scratch, jobs):
                     j, level, low, matrix, c, 448, jobs
                 )
             if k == 9:
-                endpoints.extend(paired_checks.endpoints(reductions[j, k, 9], matrix, jobs))
+                endpoints.extend(
+                    paired_checks.endpoints(reductions[j, k, 9], matrix, jobs, cut=cut)
+                )
             del matrix
         del store, cache
     study.save_csv(out / "endpoints.csv", endpoints)
+    return reductions
+
+
+def build(out, scratch, jobs):
+    reductions = assemble(out, scratch, jobs)
     study.save_csv(out / "screen.csv", [r for j in SPINS for r in screen(reductions[j, 9, 9])])
     inventory(out, reductions)
     pair = coupled.load(out / "primary.npz")
