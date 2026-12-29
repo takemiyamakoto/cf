@@ -7,6 +7,7 @@ limit only. Exit code 2 means a grid test is still incomplete or unstable.
 
 import argparse
 import fcntl
+import json
 import math
 import shutil
 import signal
@@ -39,12 +40,51 @@ def next_level(summary, max_mesh):
 
 
 def _check(args):
-    refined_replay.collect(args.work, args.root)
-    report = refined_replay.replay(args.root, args.cache, min(2, args.jobs), verify=args.verify)
+    marker = args.root / "scan.json"
+    marker.unlink(missing_ok=True)
+    # surfaces() verifies every outer archive as part of replay.
+    refined_replay.collect(args.work, args.root, verify_existing=False)
+    report = refined_replay.replay(
+        args.root, args.cache, min(2, args.jobs), verify=args.verify, incremental=args.pathwise
+    )
+    if args.pathwise and all(r["both_stable"] for r in report["coverage"]):
+        # Repeat the rate reduction independently of the incremental table cache.
+        report = refined_replay.replay(args.root, args.cache, 1, verify=True)
     refined_compare.report(args.root)
+    leaders = refined_replay._read(args.root / "leaders.csv")
+    best = max((r for r in leaders if r["selection"] == "latest"), key=lambda r: float(r["gain"]))
+    tmp = marker.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(coverage=report["coverage"], best=best), indent=2) + "\n")
+    tmp.replace(marker)
     for c in report["coverage"]:
         print(c["material"], c["inner_status"], c["outer_status"], flush=True)
     return report
+
+
+def _path_order(work, names, mesh):
+    """Finish the most advanced path first, independent of its reaction rate."""
+    tasks = {t[0]: t for t in approach.paths()}
+
+    def remaining(name):
+        base = work / f"k{mesh}" / name
+        return sum(
+            not (base / f"{k:02d}" / "checkpoint.json").is_file()
+            for k, _ in refined_replay.refined_pw.direct(tasks[name])
+        )
+
+    return sorted(names, key=lambda name: (remaining(name), name))
+
+
+def _ready_inner(task, root):
+    _, digest = inner_quadrature._source(task, refined_replay.BASE)
+    return all(
+        inner_quadrature._complete(
+            root / "inner" / label / "periodic" / (task[0] + ".json"),
+            task,
+            inner_quadrature._metadata(label, digest),
+        )
+        for label in inner_quadrature.GRIDS
+    )
 
 
 def _ready(args):
@@ -52,7 +92,7 @@ def _ready(args):
         jobs = args.work / "jobs"
         if (not jobs.is_file() or int(jobs.read_text()) > 0) and not refined_queue._pressure():
             if shutil.disk_usage(args.work).free < args.disk_gib * 2**30:
-                raise OSError("insufficient free disk space")
+                raise refined_queue.DiskReserve(args.disk_gib)
             return True
         time.sleep(3)
     return False
@@ -80,6 +120,10 @@ def run(args):
         for task in approach.paths():
             if not _ready(args):
                 return False
+            if _ready_inner(task, args.root):
+                continue
+            if args.pathwise:
+                raise ValueError("pathwise outer scans require the completed inner grids")
             inner_quadrature._worker(
                 task,
                 refined_replay.BASE,
@@ -87,15 +131,32 @@ def run(args):
                 args.root / "inner",
                 tuple(inner_quadrature.GRIDS),
             )
+        # A base-only path cannot pass three increases. Finish one of these
+        # first on restart, without blocking on a replay of older meshes.
+        initial = []
+        if args.pathwise:
+            refined_replay.collect(args.work, args.root, verify_existing=False)
+            initial = [
+                name
+                for name, c, *_ in approach.paths()
+                if c.name not in ("PdD", "PdD075")
+                and not (args.root / "outer" / "k4" / name / "surface.json").exists()
+            ]
         while _ready(args):
-            results = _check(args)
-            if all(r["both_stable"] for r in results["coverage"]):
-                return True
-            step = next_level(results["paths"], args.max_mesh)
+            if initial:
+                step = (4, initial)
+                initial = []
+            else:
+                results = _check(args)
+                if all(r["both_stable"] for r in results["coverage"]):
+                    return True
+                step = next_level(results["paths"], args.max_mesh)
             if not step:
                 break
             mesh, names = step
-            print("Refining", len(names), "paths on", mesh, flush=True)
+            if args.pathwise:
+                names = _path_order(args.work, names, mesh)
+            print("Refining", names[0] if args.pathwise else len(names), "on", mesh, flush=True)
             plan = refined_queue.plan(args.work, names=names, mesh=mesh)
             count = refined_queue.run(
                 plan,
@@ -107,6 +168,7 @@ def run(args):
                 jobs=args.jobs,
                 memory_gib=args.memory_gib,
                 disk_gib=args.disk_gib,
+                one_path=args.pathwise,
             )
             if (args.work / "finish").exists():
                 break
@@ -131,13 +193,27 @@ def main(argv=None):
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--max-mesh", type=int, default=12)
     p.add_argument("--verify", action="store_true")
+    p.add_argument("--pathwise", action="store_true", help="check rates after every outer path")
     args = p.parse_args(argv)
 
     def terminate(*_):
         raise KeyboardInterrupt()
 
     signal.signal(signal.SIGTERM, terminate)
-    if not run(args):
+    try:
+        complete = run(args)
+    except refined_queue.HostPressure as exc:
+        print(str(exc), flush=True)
+        raise SystemExit(75) from exc
+    except refined_queue.DiskReserve as exc:
+        reserve = exc.args[0]
+        print(f"Waiting for {reserve:.2f} GiB of scratch space", flush=True)
+        if refined_queue._supervised():
+            tmp = args.work / ".reserve.tmp"
+            tmp.write_text(str(reserve))
+            tmp.replace(args.work / ".reserve")
+        raise SystemExit(75) from exc
+    if not complete:
         print("Electronic convergence not established. See coverage.csv and paths.csv.")
         raise SystemExit(2)
 

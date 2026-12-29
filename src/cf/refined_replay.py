@@ -7,12 +7,19 @@ material finishes, but it cannot certify a material-wide comparison.
 
 import argparse
 import csv
+import hashlib
 import json
 import math
+import platform
+import sys
+import zlib
 from collections import defaultdict
+from dataclasses import asdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
+import scipy
 
 from . import (
     approach,
@@ -59,7 +66,7 @@ def _mesh_folders(parent):
     )
 
 
-def collect(work, root):
+def collect(work, root, *, verify_existing=True):
     """Archive complete, validated outer paths. Ignore unfinished sets of knots."""
     work, out = Path(work), Path(root) / "outer"
     tasks = list(approach.paths())
@@ -72,7 +79,8 @@ def collect(work, root):
                 # Cold bootstraps share the work tree with the warm refinements.
                 continue
             if (out / folder.name / name / "surface.json").exists():
-                refined_pw.verify(task, mesh, out)
+                if verify_existing:
+                    refined_pw.verify(task, mesh, out)
                 continue
             logs = [folder / name / f"{k:02d}" / "pw.log" for k, _ in refined_pw.direct(task)]
             if all(p.is_file() and "JOB DONE." in p.read_text() for p in logs):
@@ -364,7 +372,99 @@ def _leaders(rows, releases):
             )
 
 
-def replay(root, cache, jobs=1, *, verify=False):
+def _rate_version(models):
+    """Fingerprint the full calculation once per replay, including all paired responses."""
+    source = Path(__file__).parent
+    code = sorted(f for f in source.iterdir() if f.suffix in (".py", ".cpp", ".hpp", ".json"))
+    hashes = []
+    for path in [*code, *models, models[0].parent / "convergence.csv"]:
+        with path.open("rb") as stream:
+            hashes.append((path.name, hashlib.file_digest(stream, "sha256").hexdigest()))
+    settings = (
+        sys.version,
+        sys.platform,
+        platform.machine(),
+        np.__version__,
+        scipy.__version__,
+        asdict(study.Plan()),
+        asdict(nonlinear.Mesh()),
+        interior_report.ALLOWANCE_EV,
+        hashes,
+    )
+    return hashlib.sha256(json.dumps(settings, sort_keys=True, allow_nan=False).encode()).digest()
+
+
+def _rate_path(directory, version, item):
+    # Hash path, mesh, quadrature and the full validated inner/outer record.
+    data = json.dumps(item, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return directory / (hashlib.sha256(version + data).hexdigest() + ".rates")
+
+
+def _save_rates(path, tables):
+    # Keep insertion order for byte-identical CSV headers. JSON floats round-trip
+    # without a decimal precision cut. Bind the data to the input key as well.
+    raw = json.dumps(tables, separators=(",", ":"), allow_nan=False).encode()
+    payload = zlib.compress(raw, level=1)
+    checksum = hashlib.sha256(path.stem.encode() + payload).digest()
+    with TemporaryDirectory(dir=path.parent) as directory:
+        tmp = Path(directory) / path.name
+        tmp.write_bytes(checksum + payload)
+        tmp.replace(path)
+
+
+def _load_rates(path, item, sizes):
+    data = path.read_bytes()
+    payload = data[32:]
+    if hashlib.sha256(path.stem.encode() + payload).digest() != data[:32]:
+        raise ValueError(f"rate cache checksum mismatch at {path}")
+    tables = json.loads(zlib.decompress(payload))
+    name, mesh, label, record = item
+    if tuple(map(len, tables)) != sizes or any(
+        (r["path"], r["mesh"], r["quadrature"], r["material"])
+        != (name, mesh, label, record["material"])
+        for table in tables
+        for r in table
+    ):
+        raise ValueError(f"incomplete or mismatched rate cache at {path}")
+    return tables
+
+
+def _fill_rates(job):
+    models, group, cache, sizes = job
+    tables = _run((models, [item for item, _ in group], cache))
+    if tuple(map(len, tables)) != tuple(len(group) * size for size in sizes):
+        raise ValueError("incomplete rate replay")
+    for i, (_, path) in enumerate(group):
+        rows = [t[i * n : (i + 1) * n] for t, n in zip(tables, sizes, strict=True)]
+        _save_rates(path, rows)
+
+
+def _incremental(models, records, cache, jobs):
+    """Checkpoint small groups and transfer no large result tables between processes."""
+    directory = cache / "rates"
+    directory.mkdir(exist_ok=True)
+    version = _rate_version(models)
+    phases = len(_expected("driven"))
+    sizes = (len(models) * phases, len(models) * len(_expected("thermal")), phases)
+    batches, missing = [], []
+    for item in records:
+        path = _rate_path(directory, version, item)
+        if path.exists():
+            batches.append(_load_rates(path, item, sizes))
+        else:
+            missing.append((item, path))
+    if missing:
+        # Amortize loading the nuclear models, but limit lost work on interruption.
+        size = min(8, math.ceil(len(missing) / jobs))
+        groups = [
+            (models, missing[i : i + size], cache, sizes) for i in range(0, len(missing), size)
+        ]
+        inner._map(_fill_rates, groups, min(jobs, len(groups)))
+        batches.extend(_load_rates(path, item, sizes) for item, path in missing)
+    return batches
+
+
+def replay(root, cache, jobs=1, *, verify=False, incremental=False):
     root, cache = Path(root), Path(cache)
     cache.mkdir(exist_ok=True, parents=True)
     scattering = root / "nuclear/scattering"
@@ -375,9 +475,12 @@ def replay(root, cache, jobs=1, *, verify=False):
     records = list(surfaces(root, verify=verify))
     if jobs < 1:
         raise ValueError("positive jobs required")
-    count = min(jobs, len(records))
-    groups = [(models, records[i::count], cache) for i in range(count)]
-    batches = inner._map(_run, groups, count)
+    if incremental:
+        batches = _incremental(models, records, cache, jobs)
+    else:
+        count = min(jobs, len(records))
+        groups = [(models, records[i::count], cache) for i in range(count)]
+        batches = inner._map(_run, groups, count)
     checks = sorted(
         (r for batch in batches for r in batch[2]),
         key=lambda r: (r["path"], r["mesh"], GRIDS.index(r["quadrature"]), r["phase_deg"]),
@@ -424,11 +527,12 @@ def main(argv=None):
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--work", type=Path, help="also collect completed plane-wave calculations")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--incremental", action="store_true", help="cache rates per surface")
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args(argv)
     if args.work:
         collect(args.work, args.root)
-    replay(args.root, args.cache, args.jobs, verify=args.verify)
+    replay(args.root, args.cache, args.jobs, verify=args.verify, incremental=args.incremental)
 
 
 if __name__ == "__main__":

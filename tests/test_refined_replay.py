@@ -165,3 +165,60 @@ def test_collect_skips_logs_and_cold_bootstrap(tmp_path, monkeypatch):
             (path / "pw.log").write_text("JOB DONE.")
     rr.collect(tmp_path, tmp_path / "archive")
     assert not (tmp_path / "archive").exists()
+
+
+def test_pathwise_scan_rechecks_before_claiming_convergence(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from cf import refined_scan as scan
+
+    (tmp_path / "nuclear/scattering").mkdir(parents=True)
+    (tmp_path / "nuclear/scattering" / (rr.LARGEST + ".npz")).touch()
+    args = SimpleNamespace(
+        root=tmp_path,
+        cache=tmp_path,
+        work=tmp_path,
+        jobs=1,
+        verify=True,
+        pathwise=True,
+        memory_gib=8,
+        disk_gib=1,
+        max_mesh=12,
+        cold=False,
+        pw="pw",
+        pseudo="pseudo",
+        nls=None,
+        nlf=None,
+    )
+    monkeypatch.setattr(scan, "_ready_inner", lambda *a: True)
+    monkeypatch.setattr(scan, "_ready", lambda a: True)
+    monkeypatch.setattr(scan.approach, "paths", lambda: [("A", SimpleNamespace(name="TiD2"))])
+    monkeypatch.setattr(scan, "_path_order", lambda work, names, mesh: names)
+    monkeypatch.setattr(scan.refined_queue, "plan", lambda work, names, mesh: (names, mesh))
+    events = []
+
+    def run(plan, **kwargs):
+        assert kwargs["one_path"] and kwargs["jobs"] == 1
+        events.append(plan)
+        return 1
+
+    monkeypatch.setattr(scan.refined_queue, "run", run)
+    monkeypatch.setattr(rr, "collect", lambda *a, **kw: None)
+
+    def replay(root, cache, n, verify, incremental=False):
+        assert n == 1 and verify
+        events.append("incremental" if incremental else "independent")
+        return {
+            "coverage": [
+                dict(
+                    material="TiD2", both_stable=True, inner_status="stable", outer_status="stable"
+                )
+            ]
+        }
+
+    monkeypatch.setattr(rr, "replay", replay)
+    monkeypatch.setattr(scan.refined_compare, "report", lambda root: None)
+    monkeypatch.setattr(rr, "_read", lambda path: [dict(selection="latest", gain=1e-100)])
+    assert scan.run(args)
+    assert events == [(["A"], 4), "incremental", "independent"]
+    assert (tmp_path / "scan.json").is_file()

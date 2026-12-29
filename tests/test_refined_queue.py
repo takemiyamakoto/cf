@@ -290,3 +290,78 @@ def test_over_budget_reaps_running_jobs(queue, fake, monkeypatch):
     with pytest.raises(MemoryError, match="QE workers"):
         rq.run(queue, cold=True, **fake)
     assert stopped == [worker]
+
+
+def test_warning_preempts_active_job_even_with_no_more_pending(queue, fake, monkeypatch):
+    p = replace(queue, points=(replace(queue.points[0], mesh=2),))
+    pressure = iter([False, True])
+    worker = SimpleNamespace(poll=lambda: None)
+
+    # Popen objects are hashable, as required for active-pool membership.
+    class Child:
+        poll = staticmethod(worker.poll)
+
+    child = Child()
+    reaped = []
+    monkeypatch.setattr(rq, "_pressure", lambda: next(pressure))
+    monkeypatch.setattr(rq, "_start", lambda *a: child)
+    monkeypatch.setattr(rq, "_stop", lambda active: reaped.extend(active))
+    with pytest.raises(rq.HostPressure):
+        rq.run(p, cold=True, **dict(fake, pressure=True))
+    assert reaped == [child]
+
+
+def test_monitor_errors_block_admission(monkeypatch):
+    def fail(*a, **kw):
+        raise OSError("sampling unavailable")
+
+    monkeypatch.setattr(rq.sys, "platform", "darwin")
+    monkeypatch.setattr(rq.subprocess, "check_output", fail)
+    monkeypatch.setattr(rq.subprocess, "run", fail)
+    assert rq._pressure()
+    with pytest.raises(rq.HostPressure):
+        rq._rss_gib([SimpleNamespace(pid=123)])
+
+
+def test_single_path_preserves_equilibrium_sharing(queue, fake):
+    # Select the second path as soon as the first one has been archived.
+    points = tuple(q for q in queue.points if q.task[0] != "pd" and q.index < 2)
+    p = replace(queue, points=points)
+    assert rq.run(p, one_path=True, cold=True, **fake) == 4
+    assert (p.work / "k4/two/00").samefile(p.work / "k4/one/00")
+    assert not (p.work / "k4/two/01").exists()
+    second = replace(p, points=points[2:])
+    assert rq.run(second, one_path=True, cold=True, **fake) == 2
+    assert rq.run(second, one_path=True, cold=True, **fake) == 0
+
+
+def test_spill_sizing_and_cleanup_only_generated_files(queue, tmp_path):
+    q = replace(queue.points[0], mesh=10)
+    assert "disk_io='medium'" in q.deck()
+    assert "disk_io='nowf'" in replace(q, mesh=8).deck()
+    assert rq.estimate_gib(8) < rq.estimate_gib(10) < rq.estimate_gib(12) < 8
+    path = tmp_path / "active"
+    source = tmp_path / "seed"
+    (path / "cf.save").mkdir(parents=True)
+    source.mkdir()
+    (source / "cf.xml").write_text("""<root><output>
+    <basis_set><npwx>6000</npwx></basis_set>
+    <band_structure><nbnd>40</nbnd></band_structure></output></root>""")
+    job = rq.Job(q, path, source)
+    assert rq.spill_gib(job) == pytest.approx(1 + 3 * 16 * 6000 * 40 * 500 / 2**30)
+    deck = path / "pw.in"
+    deck.write_text(q.deck())
+    waves = [path / "cf.wfc1", path / "cf.save/wfc2.hdf5", path / "cf.save/wfc1.dat"]
+    keep = [path / rq.CHARGE, path / rq.SCHEMA, path / "cf.save/wfc-user.dat", path / "pw.log"]
+    for item in waves + keep:
+        item.write_bytes(b"data")
+    (path / "cf.save/wfc3.hdf5").symlink_to(keep[0])
+    rq._release_buffers(job)
+    assert all(item.exists() for item in waves)
+    (path / ".cf-spill").write_text(rq._digest(deck))
+    rq._release_buffers(replace(job, external=True))
+    assert all(item.exists() for item in waves)
+    rq._release_buffers(job)
+    assert all(not item.exists() for item in waves)
+    assert all(item.exists() for item in keep)
+    assert (path / "cf.save/wfc3.hdf5").is_symlink()

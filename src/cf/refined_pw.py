@@ -40,9 +40,14 @@ def direct(task):
     return enumerate(r if full else r[:-2])
 
 
+def storage(mesh):
+    """Keep large multi-k wavefunctions on scratch rather than in RAM."""
+    return "medium" if mesh >= 10 else "nowf"
+
+
 def input_text(c, pair, r, mesh):
     deck = qe.input_text(approach.move(c, pair, r), mesh, offset=1, forces=True)
-    return deck.replace("disk_io='low'", "disk_io='nowf'").replace(
+    return deck.replace("disk_io='low'", f"disk_io='{storage(mesh)}'").replace(
         "conv_thr=", "startingpot='file', conv_thr="
     )
 
@@ -232,7 +237,7 @@ def _point(c, pair, r, mesh, raw):
     root = fromstring(xml)
     species = root.findall("input/atomic_species/species")
     if (
-        root.findtext("input/control_variables/disk_io") != "nowf"
+        root.findtext("input/control_variables/disk_io") != storage(mesh)
         or root.findtext("input/control_variables/calculation") != "scf"
         or root.findtext("input/control_variables/forces") != "true"
         or float(root.findtext("input/electron_control/conv_thr")) != 5e-8
@@ -314,10 +319,14 @@ def archive(task, mesh, work, out):
     folder = Path(out) / f"k{mesh}" / task[0]
     folder.mkdir(parents=True, exist_ok=True)
     files["metadata.json"] = json.dumps(_metadata(task, mesh, files), sort_keys=True).encode()
-    with ZipFile(folder / "pw.zip", "w") as zipped:
+    # The JSON is the completion marker. Never leave a truncated marker
+    # after a pressure stop. The scan lock permits just one writer.
+    with ZipFile(folder / "pw.zip.tmp", "w") as zipped:
         for key, data in files.items():
             zipped.writestr(ZipInfo(key), data, compress_type=ZIP_DEFLATED)
-    save_json(folder / "surface.json", record)
+    save_json(folder / "surface.json.tmp", record)
+    (folder / "pw.zip.tmp").replace(folder / "pw.zip")
+    (folder / "surface.json.tmp").replace(folder / "surface.json")
     return record
 
 

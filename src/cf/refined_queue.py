@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -36,6 +37,23 @@ from . import approach, qe, refined_pw, study
 CHARGE = Path("cf.save/charge-density.hdf5")
 SCHEMA = Path("cf.save/data-file-schema.xml")
 POLL = 2.0
+
+
+class HostPressure(RuntimeError):
+    """The OS requested memory while a worker was running."""
+
+
+class DiskReserve(OSError):
+    """There is insufficient room for the solver's temporary files."""
+
+    def __str__(self):
+        return f"disk space below queue reserve of {self.args[0]:.2f} GiB"
+
+
+def _supervised():
+    # A single protected process group lets the watchdog stop the entire
+    # scan, including a worker still in the middle of starting up.
+    return os.environ.get("CF_SCAN_PARENT") == str(os.getppid()) and os.getpgrp() == os.getpid()
 
 
 @dataclass(frozen=True)
@@ -227,7 +245,9 @@ def _existing(job, seed):
         raise ValueError(f"conflicting seed in {folder}")
     log = folder / "pw.log"
     if job.external or (folder / "checkpoint.json").exists():
-        return _verify(job, seed)
+        digest = _verify(job, seed)
+        _release_buffers(job)
+        return digest
     if (
         not log.is_file()
         or "JOB DONE." not in log.read_text(errors="replace")
@@ -244,7 +264,33 @@ def _existing(job, seed):
         or xml.findtext("output/convergence_info/scf_conv/convergence_achieved") != "true"
     ):
         return None
-    return _verify(job, seed)
+    digest = _verify(job, seed)
+    _release_buffers(job)
+    return digest
+
+
+def _release_buffers(job):
+    """Remove only wavefunctions generated in queue-owned spill directories.
+
+    The next mesh starts solely from a verified density. Never clean an
+    external seed, an unmarked directory or an interactive user's files.
+    """
+    folder = job.folder
+    marker = folder / ".cf-spill"
+    if job.external or not marker.is_file() or marker.is_symlink():
+        return
+    if (
+        refined_pw.storage(job.point.mesh) != "medium"
+        or marker.read_text() != _digest(folder / "pw.in")
+        or (folder / "cf.save").is_symlink()
+    ):
+        raise ValueError(f"unrecognized spill directory {folder}")
+    for base, pattern in ((folder, r"cf\.wfc\d+"), (folder / "cf.save", r"wfc\d+\.(?:dat|hdf5)")):
+        if base.is_dir():
+            for path in base.iterdir():
+                if re.fullmatch(pattern, path.name) and not path.is_symlink() and path.is_file():
+                    path.unlink()
+    marker.unlink()
 
 
 def _start(job, seed, exe, pseudo):
@@ -264,9 +310,12 @@ def _start(job, seed, exe, pseudo):
         # a previous charge that a failed child may already have overwritten.
         if not (folder / "pw.in").exists():
             raise ValueError(f"unrecognized work directory {folder}")
+        _release_buffers(job)
         folder.rename(folder.with_name(f".{folder.name}.partial-{time.time_ns()}"))
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "pw.in").write_text(job.point.deck())
+    if refined_pw.storage(job.point.mesh) == "medium":
+        (folder / ".cf-spill").write_text(_digest(folder / "pw.in"))
     (folder / "pseudo").symlink_to(pseudo, target_is_directory=True)
     if seed is not None:
         (folder / CHARGE).parent.mkdir()
@@ -289,13 +338,31 @@ def _start(job, seed, exe, pseudo):
             env=env,
             stdout=log,
             stderr=subprocess.STDOUT,
-            start_new_session=True,
+            start_new_session=not _supervised(),
         )
 
 
 def estimate_gib(mesh):
     """Conservative scheduling estimate, including wavefunction storage."""
+    if refined_pw.storage(mesh) == "medium":
+        # File-backed waves, with allowance for per-k eigenvalues and indices.
+        return 5.5 + 0.25 * (mesh / 12) ** 3
     return 1.5 + 0.5 * (mesh / 4) ** 3
+
+
+def spill_gib(job):
+    """Space for distributed and portable wavefunctions at the same time."""
+    m = job.point.mesh
+    if refined_pw.storage(m) != "medium":
+        return 0.0
+    old = fromstring(refined_pw._xml(job.source))
+    npw = int(old.findtext("output/basis_set/npwx"))
+    nbnd = int(old.findtext("output/band_structure/nbnd"))
+    if min(npw, nbnd) <= 0:
+        raise ValueError("invalid wavefunction dimensions")
+    # With a half shift and time reversal the number of distinct k points
+    # is at most m³/2. Budget three complex arrays and one GiB of overhead.
+    return 1 + 3 * 16 * npw * nbnd * (m**3 // 2) / 2**30
 
 
 def _rss_gib(active):
@@ -311,9 +378,8 @@ def _rss_gib(active):
             check=False,
         )
         return sum(int(value) for value in ps.stdout.split()) / 2**20
-    except (OSError, ValueError, subprocess.SubprocessError):
-        # The conservative admission estimate remains enforced without ps.
-        return 0.0
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise HostPressure("unable to measure worker memory") from exc
 
 
 def _pressure():
@@ -327,18 +393,25 @@ def _pressure():
                         stderr=subprocess.DEVNULL,
                     )
                 )
-                > 1
+                != 1
             )
         except (OSError, ValueError, subprocess.SubprocessError):
-            pass
+            return True
     return False
+
+
+def _signal_worker(proc, sig):
+    if _supervised():
+        proc.send_signal(sig)
+    else:
+        os.killpg(proc.pid, sig)
 
 
 def _stop(active):
     for proc in active:
         if proc.poll() is None:
             try:
-                os.killpg(proc.pid, signal.SIGTERM)
+                _signal_worker(proc, signal.SIGTERM)
             except ProcessLookupError:
                 pass
     for proc in active:
@@ -346,7 +419,7 @@ def _stop(active):
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                _signal_worker(proc, signal.SIGKILL)
             except ProcessLookupError:
                 pass
             proc.wait()
@@ -365,6 +438,7 @@ def run(
     disk_gib=5,
     limit=None,
     pressure=True,
+    one_path=False,
 ):
     """Return the number of newly completed SCFs. Stop cleanly at a limit or finish file."""
     if (
@@ -393,6 +467,16 @@ def run(
         for alias, owner in links.items():
             alias.parent.mkdir(parents=True, exist_ok=True)
             alias.symlink_to(os.path.relpath(owner, alias.parent), target_is_directory=True)
+        if one_path:
+            # Resolve shared equilibrium owners over the whole plan, then
+            # restrict verification and launches to this path and its seeds.
+            target = p.points[0].task[0]
+            needed = {
+                (p.work / f"k{q.mesh}" / q.path).resolve() for q in p.points if q.task[0] == target
+            }
+            for stage in reversed(stages):
+                stage[:] = [job for job in stage if job.folder in needed]
+                needed.update(job.source for job in stage if job.source is not None)
         try:
             for stage in stages:
                 pending = []
@@ -420,7 +504,16 @@ def run(
                         if proc.returncode:
                             raise subprocess.CalledProcessError(proc.returncode, proc.args)
                         charges[job.folder] = _verify(job, seed)
+                        _release_buffers(job)
                         print("completed", job.folder, flush=True)
+                    cap = jobs
+                    if (p.work / "jobs").exists():
+                        cap = min(jobs, int((p.work / "jobs").read_text()))
+                        if cap < 0:
+                            raise ValueError("expected a nonnegative jobs cap")
+                    high_pressure = pressure and _pressure()
+                    if active and high_pressure:
+                        raise HostPressure("stopping active calculations under memory pressure")
                     resident = _rss_gib(active)
                     if resident > memory_gib:
                         # The finally block reaps each remaining process group.
@@ -431,23 +524,18 @@ def run(
                     if stop and not active:
                         return started
                     if pending and not stop:
-                        cap = jobs
-                        if (p.work / "jobs").exists():
-                            cap = min(jobs, int((p.work / "jobs").read_text()))
-                            if cap < 0:
-                                raise ValueError("expected a nonnegative jobs cap")
                         job, seed = pending[-1]
                         budget = estimate_gib(job.point.mesh)
                         if budget > memory_gib:
                             raise ValueError(f"one k{job.point.mesh} job needs {budget:g} GiB")
-                        high_pressure = pressure and _pressure()
                         if (
                             len(active) < cap
                             and max(len(active) * budget, resident) + budget <= memory_gib
                             and not high_pressure
                         ):
-                            if shutil.disk_usage(p.work).free < disk_gib * 2**30:
-                                raise OSError("disk space below queue floor")
+                            reserve = disk_gib + (1 + len(active)) * spill_gib(job)
+                            if shutil.disk_usage(p.work).free < reserve * 2**30:
+                                raise DiskReserve(reserve)
                             pending.pop()
                             print("launch", job.folder, flush=True)
                             proc = _start(job, seed, exe, pseudo)
