@@ -110,10 +110,10 @@ def paths():
 
 
 def datasets():
-    """Fixed design plus higher-resolution palladium checks at zero strain."""
+    """Higher-resolution PdD at all three strains and unstrained PdD₀.₇₅."""
     for name, c, strain, bond, count in paths():
         yield "paths", 2, name, c, strain, bond, count
-        if strain == 0 and c.name in {"PdD", "PdD075"}:
+        if c.name == "PdD" or (strain == 0 and c.name == "PdD075"):
             yield "fine", 4, name, c, strain, bond, count
 
 
