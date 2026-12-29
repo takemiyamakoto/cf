@@ -170,7 +170,7 @@ class Trace:
         }
 
 
-def propagate(spectrum: Spectrum, drive: Drive) -> Trace:
+def propagate(spectrum: Spectrum, drive: Drive, *, integrated_density=None) -> Trace:
     """Split free + dissipative half steps around each midpoint force impulse."""
     e = spectrum.energies_ev
     n = len(e)
@@ -211,7 +211,15 @@ def propagate(spectrum: Spectrum, drive: Drive) -> Trace:
 
     rates, diags, mean, excess, heat, work, edge, purity = np.zeros((8, nt + 1))
 
+    if integrated_density is not None:
+        if integrated_density.shape != (n, n) or not np.iscomplexobj(integrated_density):
+            raise ValueError("integrated density requires a square complex buffer for all levels")
+        integrated_density.fill(0)
+
     def record(i):
+        if integrated_density is not None:
+            # Trapezoidal integral in seconds for additional channel observables.
+            integrated_density[:] += (dt * 1e-15 * (0.5 if i in (0, nt) else 1.0)) * rho
         rates[i], diags[i], edge[i] = _rate_trace(spectrum, rho)
         mean[i] = np.sum(x * rho.real)
         excess[i] = (rho.diagonal().real - p) @ e
