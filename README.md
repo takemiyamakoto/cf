@@ -8,11 +8,11 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **The spin-zero neutron spread was 0.975832% in the updated 23-solution scan.** Advancing the deuteron and compact basis windows replaced three coarse cases with three larger ones. The full historical range remains 1.124944%. The same 40–44 fm radius tests are included.
 
-**Electronic convergence is still open.** The inner integration test passed on 19 of 39 paths. The outer momentum test passed on 0. The latest-grid calculation for ten crystals gave a highest gain of **3.27 × 10⁻¹⁰⁰** in PdD, with 1 required for break-even. The large remaining momentum-grid changes make the ranking provisional.
+**Electronic convergence is still open.** The inner integration test passed on all 39 paths. No path has passed the momentum-grid test. The latest-grid calculation for ten crystals gave a highest gain of **3.27 × 10⁻¹⁰⁰** in PdD, with 1 required for break-even. The large remaining momentum-grid changes make the ranking provisional.
 
 [Rates and energy balance](results/refined/README.md) · [Grid comparison](results/refined/grids.png) · [Convergence by crystal](results/refined/coverage.csv) · [Methods and reproduction](docs/refined.md)
 
-## Individual reaction channels and matching radius
+## Earlier channel and matching-radius study
 
 **The six product rates passed the local 1% convergence test in all ten crystals.** The new calculation recomputes the microscopic integrals at five matching radii from 40 to 44 fm. It resolves longer outgoing waves and orthogonalizes the open radial functions without dropping modes. The largest radius step changed a partial rate by 0.234%, down from 1.21% in the earlier study. The largest change across all seven scans was 0.619%.
 
