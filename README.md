@@ -4,11 +4,23 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Mixed precision and virtual breakup
+## Higher-precision integrals and larger nuclear bases
+
+**The best gross gain on the finest available electronic grids was 7.88 × 10⁻¹⁰¹.** Break-even requires 1. In TiD₁.₅ with adjacent vacancies at 2% expansion, the modeled drive supplies 0.01154 eV per pair over 406 fs. The expected fusion output is 9.09 × 10⁻¹⁰³ eV. A larger calculation with additional cluster states and a selected compact basis gave a gain of 7.90 × 10⁻¹⁰¹. The highest gain across all 720 standard settings, including coarse grids and alternative potentials, was 4.06 × 10⁻⁸⁹.
+
+The [integral calculation](docs/integrals.md) uses two-word arithmetic for all deuteron-pair matrix elements, mixed precision for the other four-body blocks and 50 decimal digits for radial matching corrections. The original spin-two overlap failed after the radial correction at 24 fm. Moving that join to 26 fm restored all ten closed widths. On the largest combined grid we kept all cluster states and selected extra compact functions by their independent contributions to the overlap.
+
+**No crystal has a converged absolute rate.** All ten passed the three-step 1% test for compact functions through 1,792 per block and for closed-channel widths. The internal cluster grid and the join radius still affect rates appreciably. The [results by crystal](results/integrals/README.md) include 56 nuclear solutions, 10,080 driven comparisons, 5,040 thermal comparisons and a separate energy check under fixed crystal and drive assumptions.
+
+![Driven and thermal rate sensitivity to nuclear inputs, with a one percent stability threshold](results/integrals/sensitivity.png)
+
+[Reproduce the study](docs/integrals.md#reproduction) · [Rates by drive](results/integrals/expanded/driven.csv) · [Stability by crystal](results/integrals/crystals.csv) · [Overlap checks](results/integrals/expanded/scattering/margins.csv)
+
+## Earlier mixed-precision solve with virtual breakup
 
 **The best gross gain on the finest available electronic grids was 8.12 × 10⁻¹⁰¹.** Break-even requires 1. In the leading TiD₁.₅ case, the drive supplies 0.01154 eV per pair over 406 fs and the expected primary fusion output is 9.37 × 10⁻¹⁰³ eV. Even the largest gain in the full set of 720 settings, including coarse grids and alternative potentials, was 4.18 × 10⁻⁸⁹.
 
-The [new scattering calculation](docs/expanded.md) includes virtual excitation of either or both deuterons and of the three-nucleon clusters. It uses all eigenstates of the selected finite S and D wave bases, a pivoted factorization, higher-precision residuals and a 50-digit boundary inversion. The underlying integrals use double precision and the nuclear forces are fitted.
+The [earlier scattering calculation](docs/expanded.md) includes virtual excitation of either or both deuterons and of the three-nucleon clusters. It uses all eigenstates of the selected finite S and D wave bases, a pivoted factorization, higher-precision residuals and a 50-digit boundary inversion. The underlying integrals use double precision and the nuclear forces are fitted.
 
 Increasing the compact four-nucleon basis to 1,600 functions per block gave stable rates on that sequence for all ten crystals. **The absolute rates remain unconverged.** Changing the internal cluster grids, the closed-channel widths or the radial interface still fails the three-step 1% test. The [results by crystal](results/continuum/README.md) separate these effects and explain why the energy conclusion holds under the tested assumptions.
 

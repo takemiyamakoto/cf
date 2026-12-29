@@ -41,8 +41,8 @@ def key(row, *fields):
     return tuple(row[k] for k in (*PATH, *fields))
 
 
-def inventory():
-    records = rows(SCATTERING / "convergence.csv")
+def inventory(base=DATA):
+    records = rows(base / "scattering/convergence.csv")
     info = {r["case"]: r for r in records}
     assert len(info) == len(records)
     return info
@@ -123,19 +123,19 @@ def test_independent_endpoint_solutions():
     assert all((case, j) in checked for case in largest for j in (0, 2))
 
 
-def test_thermal_sums_and_variations():
+def check_thermal_sums_and_variations(base: Path):
     spectra = defaultdict(list)
-    for r in rows(DATA / "levels.csv"):
+    for r in rows(base / "levels.csv"):
         assert 0 < float(r["local_j0_ev"]) == float(r["local_j2_ev"]) <= 100
         levels = spectra[key(r)]
         assert int(r["level"]) == len(levels)
         levels.append((float(r["e_ev"]), *partial(r, "_s")))
     assert len(spectra) == 180 and all(len(v) == 40 for v in spectra.values())
-    cases = inventory()
+    cases = inventory(base)
     release = releases(cases["primary"])
     direct = {}
     remaining = {(path, temp) for path in spectra for temp in (100.0, 300.0)}
-    for r in rows(DATA / "thermal.csv"):
+    for r in rows(base / "thermal.csv"):
         temp = float(r["temperature_k"])
         remaining.remove((key(r), temp))
         data = np.asarray(spectra[key(r)])
@@ -150,7 +150,7 @@ def test_thermal_sums_and_variations():
             direct[key(r, "temperature_k")] = rates
     assert not remaining and len(direct) == 90
     expected = {(name, setting) for name in cases for setting in direct}
-    for r in rows(DATA / "thermal_variations.csv"):
+    for r in rows(base / "thermal_variations.csv"):
         setting = key(r, "temperature_k")
         expected.remove((r["case"], setting))
         rates = partial(r, "_s")
@@ -162,15 +162,15 @@ def test_thermal_sums_and_variations():
     assert not expected
 
 
-def test_window_budgets_driven_events_and_gains():
-    cases = inventory()
+def check_window_budgets_driven_events_and_gains(base: Path):
+    cases = inventory(base)
     release = releases(cases["primary"])
     budget = rows(ROOT / "coupled/window_bound.csv")
     reference = {(r["dataset"], key(r, "temperature_k", "phase_deg")): r for r in budget}
     assert len(reference) == len(budget) == 760
     direct = {}
     for dataset, count in (("driven", 720), ("refinement", 40)):
-        drives = rows(DATA / (dataset + ".csv"))
+        drives = rows(base / (dataset + ".csv"))
         assert len(drives) == count
         for r in drives:
             cost = reference.pop((dataset, key(r, "temperature_k", "phase_deg")))
@@ -193,7 +193,7 @@ def test_window_budgets_driven_events_and_gains():
                 direct[key(r, "phase_deg")] = r
     assert not reference and len(direct) == 180
     expected = {(name, setting) for name in cases for setting in direct}
-    for r in rows(DATA / "variations.csv"):
+    for r in rows(base / "variations.csv"):
         setting = key(r, "phase_deg")
         expected.remove((r["case"], setting))
         drive = direct[setting]
@@ -208,17 +208,17 @@ def test_window_budgets_driven_events_and_gains():
     assert not expected
 
 
-def test_coherent_events_from_fresh_trajectory():
+def check_coherent_events_from_fresh_trajectory(base: Path):
     # Resolve one pulse from the electronic input without using any cached density.
     task = next(t for t in approach.datasets() if t[3].name == "TiD2")
     record = inner.load_path(ROOT / "inner", ROOT / "nonlinear", task)
     identity = inner._identity(record) | dict(variant="direct")
     drive = next(
         r
-        for r in rows(DATA / "driven.csv")
+        for r in rows(base / "driven.csv")
         if all(r[k] == str(v) for k, v in identity.items()) and float(r["phase_deg"]) == 90
     )
-    levels = [r for r in rows(DATA / "levels.csv") if key(r) == key(drive)]
+    levels = [r for r in rows(base / "levels.csv") if key(r) == key(drive)]
     rate = np.array([partial(r, "_s") for r in levels])
     phase = np.array([[float(r[f"phase_{c}_rad"]) for c in CHANNELS] for r in levels])
     a = (np.sqrt(rate) * np.exp(1j * phase)).T
@@ -232,12 +232,31 @@ def test_coherent_events_from_fresh_trajectory():
     np.testing.assert_allclose(counts, partial(drive), rtol=1e-5, atol=0)
 
 
-def test_stability_archive():
-    tables = resolved_compare.assess(DATA)
+def check_stability_archive(base: Path):
+    tables = resolved_compare.assess(base)
     for table in ("steps", "crystals", "stability"):
-        archived = rows(DATA.parent / (table + ".csv"))
+        archived = rows(base.parent / (table + ".csv"))
         for a, b in zip(archived, tables[table], strict=True):
             label = "case" if table == "steps" else "final"
             assert (a["model"], a["series"], a[label]) == ("expanded", b["series"], b[label])
-            assert int(a["passed"]) == b["passed"]
+            if b["passed"] is None:
+                assert a["passed"] == "" and a["status"] == "insufficient"
+            else:
+                assert int(a["passed"]) == b["passed"]
             assert float(a["max_change_pct"]) == pytest.approx(b["max_change_pct"], abs=1e-9)
+
+
+def test_thermal_sums_and_variations():
+    check_thermal_sums_and_variations(DATA)
+
+
+def test_window_budgets_driven_events_and_gains():
+    check_window_budgets_driven_events_and_gains(DATA)
+
+
+def test_coherent_events_from_fresh_trajectory():
+    check_coherent_events_from_fresh_trajectory(DATA)
+
+
+def test_stability_archive():
+    check_stability_archive(DATA)

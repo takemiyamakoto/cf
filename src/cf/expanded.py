@@ -130,7 +130,19 @@ def radial_interval(widths, ch, ell, split, num):
     return (n + n.T) * 0.5, (k + k.T) * 0.5
 
 
-def direct_match(j, norm, ham, widths, energies, metadata, *, split=24.0, outer=24, radii=RADII):
+def direct_match(
+    j,
+    norm,
+    ham,
+    widths,
+    energies,
+    metadata,
+    *,
+    split=24.0,
+    outer=24,
+    radii=RADII,
+    interval=radial_interval,
+):
     if not 0 < split < RADIUS or outer < 3:
         raise ValueError("invalid matching interval")
     channels = [0, 1, 2] if j == 0 else [0, 1, 2, 1, 2]
@@ -155,7 +167,7 @@ def direct_match(j, norm, ham, widths, energies, metadata, *, split=24.0, outer=
     h[count:, count:] = ham
     s = np.zeros((len(channels), len(n)))
     for i, ch in enumerate(channels):
-        nn, kk = radial_interval(widths, ch, j if ch else 0, split, outer)
+        nn, kk = interval(widths, ch, j if ch else 0, split, outer)
         ix = np.r_[count + i * ng : count + (i + 1) * ng, i * outer : (i + 1) * outer]
         ii = np.ix_(ix, ix)
         n[ii] += nn

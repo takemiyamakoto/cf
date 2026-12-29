@@ -1,0 +1,7 @@
+case,J,max_abs_norm_difference,max_abs_h_difference
+precision_wide,0,0.0,0.0
+precision_mixed,0,1.83527101562726e-16,5.872867250007234e-14
+precision_binary,0,7.281833599416186e-15,1.9792079982228142e-12
+precision_wide,2,0.0,0.0
+precision_mixed,2,1.1470443847670378e-16,3.3279581083374316e-14
+precision_binary,2,7.281833599416186e-15,1.9625759982377487e-12

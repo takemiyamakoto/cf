@@ -2,6 +2,8 @@
 
 The [study driver](../src/cf/continuum_study.py) varies the compact four-nucleon functions, internal cluster eigenstates, relative Gaussian widths and matching interval. The [results](../results/continuum/README.md) separate the numerical accuracy of the linear solves from the physical convergence of the crystal rates.
 
+A [subsequent calculation](integrals.md) revisits the failed overlap matrices with higher-precision integrals and a larger basis. This page records the original 24 fm study.
+
 ## Nuclear inputs
 
 The interaction is the same regulated, fitted two- and three-nucleon Hamiltonian as in the [previous spinor study](spinors.md). It includes the tensor interaction in the coupled equations. There is no fitted D–D rate, shift of the channel thresholds or four-nucleon counterterm. The basis changes while the force parameters stay fixed. This is a microscopic calculation with effective forces. Neither the Hamiltonian nor the chosen channel space is exact.

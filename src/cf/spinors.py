@@ -19,8 +19,14 @@ from . import pionless as nn
 from . import tensor_basis as tb
 
 
-@lru_cache(maxsize=1)
-def _kernel():
+@lru_cache(maxsize=3)
+def _kernel(wide=False):
+    if wide not in (True, False, "mixed"):
+        raise ValueError("unknown kernel arithmetic")
+    flags = []
+    if wide:
+        mode = "-DCF_MIXED" if wide == "mixed" else "-DCF_WIDE"
+        flags = [mode, "-ffp-contract=off", "-fno-fast-math"]
     with tempfile.TemporaryDirectory() as folder:
         binary = Path(folder) / "solid.so"
         subprocess.run(
@@ -28,6 +34,7 @@ def _kernel():
                 os.environ.get("CXX", "c++"),
                 "-std=c++17",
                 "-O3",
+                *flags,
                 "-fPIC",
                 "-shared",
                 str(Path(__file__).with_name("solid.cpp")),
@@ -68,7 +75,7 @@ def _coefficients(J, keys, reduce):
     return w, active
 
 
-def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False):
+def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False, wide=False):
     """Compute the lower triangle of N, H and the unit 2 fm four-body potential."""
     if not rows or not 0 <= start < len(rows) or jobs < 1 or J not in (0, 2):
         raise ValueError("invalid scattering matrix dimensions")
@@ -117,7 +124,7 @@ def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False):
     w, active = _coefficients(J, keys, reduce)
     tb._parallel(
         jobs,
-        _kernel().wick,
+        _kernel(wide).wick,
         n,
         len(keys),
         start,
