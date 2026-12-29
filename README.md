@@ -4,13 +4,30 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Calculating the nuclear reaction
+## Including the tensor-driven reaction
+
+The [tensor calculation](docs/tensor.md) allows two deuterons with total spin 2 to produce a proton and a triton or a neutron and helium-3. It computes four outgoing D-wave amplitudes using a four-nucleon Hamiltonian. A measured deuteron property fixes the tensor strength independently of D–D fusion. The model includes one tensor interaction in the amplitude. Higher-order terms and other partial waves remain uncertain.
+
+**The leading return increased by 6.70× and remained about 100 orders of magnitude below break-even.** Adding the tensor channel to the singlet gave **4.86 × 10⁻¹⁰¹** units of fusion energy per unit of positive drive work in TiD₁.₅ with adjacent vacancies at 2% expansion, using the preferred electronic grids. The crystal barrier still makes reaching nuclear distances extraordinarily unlikely. The energy budget credits the full primary reaction energy.
+
+![Singlet, tensor, and combined energy gain in ten crystals](results/tensor/gains.png)
+
+After [installation](#run-it), rerun the calculation from the archived electronic paths and nuclear solutions.
+
+```sh
+cf tensor --out run/tensor --verify --refine --jobs 2
+python -m cf.tensor_figure --source run/tensor --out run/tensor
+```
+
+[Results and checks](results/tensor/README.md) · [Rebuild nuclear matrices](docs/tensor.md#reproduction) · [Crystal matching](docs/tensor_replay.md) · [Ten structures](results/tensor/leaders.csv) · [All drives](results/tensor/driven.csv) · [Thermal rates](results/tensor/thermal.csv)
+
+## Earlier singlet calculation and published comparison
 
 The [four-nucleon calculation](docs/four_body.md) follows two protons and two neutrons as a deuteron pair rearranges into a proton and a triton or a neutron and helium-3. We match the outgoing reaction flux to each crystal's screened potential at 40 femtometres. The calculation uses a low-energy nuclear Hamiltonian fixed by other scattering and binding data. It uses no fitted D–D reaction rate.
 
 **All 720 driven cases fell below break-even.** For the leading TiD₁.₅ pair on the finest available outer electronic grid, the calculated spin-singlet contribution returned **7.26 × 10⁻¹⁰²** units of fusion energy per unit of positive drive work. A separate [published tensor-inclusive calculation](docs/chiral.md) used with the earlier contact approximation gave **1.25 × 10⁻¹⁰⁰** at the same drive settings. Break-even requires 1.
 
-The new calculation covers the spin-singlet reaction only. The central nuclear interaction omits a major tensor-driven transition from the spin-quintet channel. The published comparison includes that transition. The two results overlap and must not be added. The [study](results/nuclear/README.md) also tests how much changing the nuclear response could help under explicitly stated assumptions about the exterior crystal and drive.
+This earlier calculation covers the spin-singlet reaction only. The central nuclear interaction omits a major tensor-driven transition from the spin-quintet channel. The published comparison includes that transition. The two results overlap and must not be added. The [study](results/nuclear/README.md) also tests how much changing the nuclear response could help under explicitly stated assumptions about the exterior crystal and drive.
 
 ![Modeled singlet and tensor-inclusive gains and conditional ceilings for all ten crystals](results/nuclear/gains.png)
 
@@ -165,7 +182,9 @@ A CIF must describe one ordered periodic structure. All hydrogen isotope sites a
 | [Finite displacements](docs/nonlinear.md) | Self-consistent electronic energies and forces for every distinct nearest D–D bond |
 | [Short-distance potential](docs/inner_dft.md) | Periodic electronic free energies through coalescence and a separate [isolated molecule check](docs/united_atom.md) |
 | [Charge redistribution](docs/redistribution.md) | Changes in the bonding density, axial profiles and deviations from the linear approximation |
-| [Nuclear reaction](docs/four_body.md) | Antisymmetrized four-nucleon calculation of spin-singlet D–D transfer into two product channels |
+| [Tensor reaction](docs/tensor.md) | Spin-quintet transfer to four D-wave exits, calibrated to the deuteron D/S ratio |
+| [Combined energy balance](docs/tensor_replay.md) | Six outgoing fluxes and full driven dynamics per crystal |
+| [Singlet reaction](docs/four_body.md) | Antisymmetrized four-nucleon calculation of spin-singlet D–D transfer into two product channels |
 | [Matching and energy](docs/nuclear.md) | Per-level reaction flux, independent channel energies, spin weights and benchmarks |
 | [Conditional gain ceilings](docs/window_bound.md) | Finite-time comparison with altered nuclear dynamics and a separate [surface calculation](docs/exterior.md) |
 | [Radial quantum mechanics](docs/pair.md) | Vibrational eigenstates and normalized short-distance contact using a matched, logarithmic Numerov solution under the Coulomb barrier |

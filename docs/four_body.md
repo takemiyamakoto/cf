@@ -1,5 +1,7 @@
 # A microscopic calculation of one D–D fusion partial wave
 
+The [subsequent tensor calculation](tensor.md) adds the spin-quintet contribution to the singlet results described here.
+
 ## Scope
 
 We solve a four-nucleon Schrödinger equation for the coupled channels $d+d$, $p+{}^3\mathrm{H}$ and $n+{}^3\mathrm{He}$ in the $J^\pi=0^+$ sector with total orbital angular momentum zero and total spin zero. There are two protons and two neutrons throughout. Antisymmetrization and the interparticle interactions couple the different cluster partitions. The outgoing flux determines the reaction probability. No D–D reaction cross section, screening length, absorption strength or experimental astrophysical S factor enters this calculation.

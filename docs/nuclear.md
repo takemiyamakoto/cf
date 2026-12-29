@@ -1,5 +1,7 @@
 # Nuclear reaction flux in a vibrating crystal
 
+The [subsequent tensor calculation](tensor_replay.md) adds the spin-quintet contribution to the singlet results described here.
+
 We use the [microscopic four-nucleon solution](four_body.md) as a boundary condition for the [periodic D–D potential](inner_dft.md) in each crystal. The primary observable is the current entering the triton–proton and helion–neutron channels. The previous contact coefficient appears in a control. The [results](../results/nuclear/README.md) refer to the vibrational drive of a bound pair. The [2025 experiment](beam.md) accelerated ions into a target.
 
 ## What changes from crystal to crystal

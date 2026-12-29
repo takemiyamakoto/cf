@@ -10,7 +10,7 @@ from pathlib import Path
 
 from threadpoolctl import threadpool_limits
 
-from . import beam, crystals, inner, molecule, nuclear, pair
+from . import beam, crystals, inner, molecule, nuclear, pair, tensor_replay
 from .dynamics import Drive, propagate
 from .study import Plan, incremental, save_csv, save_json, scan, structure_set
 
@@ -257,6 +257,9 @@ def parser():
     nuclear.add_arguments(
         cmds.add_parser("nuclear", help="match four-nucleon reactions to the crystal wavefunctions")
     )
+    tensor_replay.add_arguments(
+        cmds.add_parser("tensor", help="combine singlet and tensor-driven D–D fusion in crystals")
+    )
     fr = cmds.add_parser(
         "frozen", help="periodic PySCF TiD2 frozen-phonon check (optional dft extra)"
     )
@@ -360,6 +363,8 @@ def main(argv=None):
             _show(inner.execute(args))
         elif args.command == "nuclear":
             _show(nuclear.execute(args))
+        elif args.command == "tensor":
+            _show(tensor_replay.execute(args))
         elif args.command == "frozen":
             _show(_frozen(args))
     except (ValueError, ArithmeticError, OSError, RuntimeError, ImportError) as exc:

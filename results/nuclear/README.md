@@ -1,5 +1,7 @@
 # Can the nuclear reaction repay the drive?
 
+The [subsequent tensor calculation](../tensor/README.md) adds the spin-quintet contribution to the singlet results described here.
+
 **No tested crystal reached break-even.** We replaced the fitted contact rate with a four-nucleon scattering calculation for the spin-singlet reaction. We also used a separate published calculation to check the scale of the total rate, including a major transition that our nuclear interaction cannot describe.
 
 The largest modeled fusion energy divided by positive drive work was **7.26 × 10⁻¹⁰²** for the calculated singlet contribution on the preferred electronic grids. The published tensor-inclusive benchmark gave **1.25 × 10⁻¹⁰⁰** at the same settings. A value of 1 would repay the drive. Both estimates assume perfect delivery of drive energy, full use of all primary fusion energy and no other costs.

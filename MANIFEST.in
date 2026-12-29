@@ -7,3 +7,4 @@ recursive-include results/screened *.md *.json *.csv *.png *.in *.npz
 recursive-include results/nonlinear *.md *.json *.csv *.png *.npz *.zip
 recursive-include results/inner *.md *.json *.csv *.png
 recursive-include results/nuclear *.md *.csv *.npz *.json *.png
+recursive-include results/tensor *.md *.csv *.npz *.json *.png

@@ -67,7 +67,12 @@ def spin_states(n):
 @lru_cache(maxsize=None)
 def permutations_and_weights(n):
     """Spin/isospin expectation values with the idempotent antisymmetrizer."""
-    spin, iso = (np.array(x) for x in zip(*spin_states(n), strict=True))
+    return state_weights(n, spin_states(n))
+
+
+def state_weights(n, states):
+    """Central operator weights for a specified spin/isospin basis."""
+    spin, iso = (np.array(x) for x in zip(*states, strict=True))
     pairs = list(combinations(range(n), 2))
     perms = list(permutations(range(n)))
     count = len(spin)
@@ -132,12 +137,12 @@ def kernel():
     return func
 
 
-def matrices(a, labels, interaction=INTERACTION):
+def matrices(a, labels, interaction=INTERACTION, *, states=None):
     """Projected overlap and Hamiltonian, SI-independent units of fm and MeV."""
     a = np.asarray(a, dtype=float)
     size, dim, _ = a.shape
     n = dim + 1
-    transform, w = permutations_and_weights(n)
+    transform, w = permutations_and_weights(n) if states is None else state_weights(n, states)
     labels = np.ascontiguousarray(labels, dtype=np.int32)
     params = np.ascontiguousarray(interaction, dtype=float)
     if (
