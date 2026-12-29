@@ -20,27 +20,27 @@ The [historical comparison](nuclear/history.csv) gives **1.124944%** for the old
 
 ## Electronic grids
 
-All ten crystals were rerun. The archive contains 304 combinations of electronic grid and path, 27,968 driven settings and 13,984 thermal settings including the 23 nuclear choices. Each setting includes six product rates. The checks cover 39 bond and strain combinations at the original resolution. All 39 paths reached the finest inner level. The first denser momentum mesh is complete on 31 paths spanning all ten crystals.
+All 39 bond and strain paths now have 2³ and 4³ momentum grids. The 6³ grid is complete on 33 paths. The archive includes 444 combinations of path, inner quadrature and momentum mesh. We calculated all six reaction channels for 40,848 driven settings and 20,424 thermal settings across 23 nuclear solutions.
 
-- **Inner integration.** All 39 paths passed the three-step test. The largest recent rate change across the available inner comparisons was 0.0777%. This test keeps the inner calculation at Γ.
-- **Outer momentum grid.** No path has passed the three-step test. The largest change on the last step for each crystal ranged from 57.7% to 952%. No crystal has passed both electronic tests on every bond and strain.
+- **Real-space integration.** All 39 paths passed three successive refinements at fixed Γ sampling. The largest change across the three steps was 0.07776%.
+- **Momentum sampling.** Of the 33 paths tested from 4³ to 6³, 3 changed by less than 1% in every rate for both driven and thermal conditions. No path passed the preceding 2³ to 4³ step. No crystal has three consecutive passes for every bond and strain.
 
-The first outer refinement requires 397 distinct self-consistent calculations. We stopped after 326 completed because the host reported repeated memory pressure. Only paths with a complete set of separations enter the new rate tables at that mesh. The remaining 71 calculations would complete the first refinement. Further meshes are needed to test three consecutive steps.
+The [comparison by bond and strain](momentum.md) shows both steps separately. At 6³ the worst rate change in PdD was 520.48%. Its leading gain is particularly sensitive to the momentum mesh. The unstrained cubic TiD₂ path changed by 12.18%, down from 112.67% on the preceding step.
 
 The table selects the highest gain among the latest available inputs per path for each crystal. Each rate is a pulse average for one pair. Each of the last two columns gives the worst final step across the available paths, both driven and thermal, including every nuclear response. These tests use the same physical settings on each side. They can involve a different path from the maximizing pulse. The [coverage table](coverage.csv) records missing or insufficient levels and the [leader table](leaders.csv) also gives a common-resolution comparison within each material.
 
 | Crystal | Selected mesh | Rate (s⁻¹) | Gain | Last inner step | Last outer step |
 |---|---:|---:|---:|---:|---:|
-| PdD | 6³ | 3.60 × 10⁻⁹⁸ | 3.27 × 10⁻¹⁰⁰ | 0.00316% | 520% |
-| TiD₁.₅ · order 1 | 4³ | 1.07 × 10⁻⁹⁶ | 1.42 × 10⁻¹⁰⁰ | 0.00144% | 149% |
-| ZrD₂ | 4³ | 4.07 × 10⁻⁹⁷ | 5.07 × 10⁻¹⁰¹ | 0.00253% | 952% |
-| Tetragonal TiD₂ | 4³ | 3.20 × 10⁻⁹⁷ | 3.76 × 10⁻¹⁰¹ | 0.00148% | 136% |
-| TiD₁.₅ · order 2 | 4³ | 1.12 × 10⁻⁹⁷ | 1.37 × 10⁻¹⁰¹ | 0.00129% | 87.6% |
-| Cubic TiD₂ | 4³ | 8.48 × 10⁻⁹⁸ | 1.02 × 10⁻¹⁰¹ | 0.00209% | 116% |
-| TiD₁.₅ · order 3 | 4³ | 2.27 × 10⁻⁹⁸ | 2.63 × 10⁻¹⁰² | 0.00796% | 57.7% |
-| PdD₀.₇₅ | 6³ | 4.60 × 10⁻¹⁰⁰ | 2.09 × 10⁻¹⁰² | 0.000437% | 121% |
-| ZrD₁.₅ | 4³ | 1.60 × 10⁻¹⁰² | 2.11 × 10⁻¹⁰⁶ | 0.00713% | 140% |
-| YD₂ | 4³ | 9.74 × 10⁻¹⁰⁴ | 5.19 × 10⁻¹⁰⁷ | 0.00128% | 86.4% |
+| PdD | 6³ | 3.60 × 10⁻⁹⁸ | 3.27 × 10⁻¹⁰⁰ | 0.00316% | 520.5% |
+| TiD₁.₅ · order 1 | 6³ | 1.04 × 10⁻⁹⁶ | 1.37 × 10⁻¹⁰⁰ | 0.00144% | 4.553% |
+| ZrD₂ | 4³ | 4.07 × 10⁻⁹⁷ | 5.07 × 10⁻¹⁰¹ | 0.00253% | 882.3% |
+| Tetragonal TiD₂ | 6³ | 3.58 × 10⁻⁹⁷ | 4.21 × 10⁻¹⁰¹ | 0.00148% | 12.81% |
+| TiD₁.₅ · order 2 | 6³ | 1.12 × 10⁻⁹⁷ | 1.37 × 10⁻¹⁰¹ | 0.00129% | 5.086% |
+| Cubic TiD₂ | 6³ | 9.44 × 10⁻⁹⁸ | 1.14 × 10⁻¹⁰¹ | 0.00209% | 12.44% |
+| TiD₁.₅ · order 3 | 6³ | 2.34 × 10⁻⁹⁸ | 2.72 × 10⁻¹⁰² | 0.00796% | 5.179% |
+| PdD₀.₇₅ | 6³ | 4.60 × 10⁻¹⁰⁰ | 2.09 × 10⁻¹⁰² | 0.000437% | 121.1% |
+| ZrD₁.₅ | 4³ | 1.60 × 10⁻¹⁰² | 2.11 × 10⁻¹⁰⁶ | 0.00713% | 140.3% |
+| YD₂ | 6³ | 6.44 × 10⁻¹⁰⁴ | 3.40 × 10⁻¹⁰⁷ | 0.00128% | 87.71% |
 
 ![Rate changes and provisional energy returns for ten crystals](grids.png)
 

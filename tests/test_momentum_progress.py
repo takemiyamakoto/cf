@@ -1,0 +1,55 @@
+"""Independently check the published progression from the per-mode tables."""
+
+import csv
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("progress", ROOT / "examples/momentum_progress.py")
+report = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(report)
+
+
+def test_published_steps():
+    data = ROOT / "results/refined"
+    assert (data / "momentum.md").read_text() == report.render(data) + "\n"
+    assert len(report.progress(data)) == 39
+
+
+def _write(tmp_path, file, cols, rows):
+    with (tmp_path / file).open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(cols.split())
+        writer.writerows(rows)
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_both_modes_required_and_one_percent_resets(tmp_path, missing):
+    def key(mode):
+        return ("PdD", "test", mode, "outer", "finest")
+
+    cols = "material path mode axis fixed current "
+    _write(
+        tmp_path,
+        "paths.csv",
+        cols + "status",
+        [(*key("thermal"), 10, "unstable"), (*key("driven"), 10, "stable")],
+    )
+    steps = []
+    for m in [4, 6, 8, 10]:
+        for mode in ["driven", "thermal"]:
+            value = 1.0 if mode == "thermal" and m == 6 else 0.03
+            steps.append((*key(mode), m, m - 2, value, value < 1))
+    _write(
+        tmp_path,
+        "steps.csv",
+        cols + "prior max_change_pct passed",
+        steps[:-1] if missing else steps,
+    )
+    if missing:
+        with pytest.raises(ValueError, match="incomplete"):
+            report.progress(tmp_path)
+    else:
+        assert report.progress(tmp_path)[0][-1] == 2

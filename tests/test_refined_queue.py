@@ -365,3 +365,97 @@ def test_spill_sizing_and_cleanup_only_generated_files(queue, tmp_path):
     assert all(not item.exists() for item in waves)
     assert all(item.exists() for item in keep)
     assert (path / "cf.save/wfc3.hdf5").is_symlink()
+
+
+def _symmetry_xml():
+    # The first nontrivial operation exchanges x and y. Ignore the third
+    # rotation because it preserves the lattice but not the crystal.
+    return rq.fromstring("""<root><input><symmetry_flags>
+        <nosym>false</nosym><noinv>false</noinv><no_t_rev>false</no_t_rev>
+      </symmetry_flags></input><output>
+      <basis_set><npwx>6000</npwx></basis_set>
+      <band_structure><nbnd>40</nbnd><nks>144</nks>
+        <lsda>false</lsda><noncolin>false</noncolin>
+        <starting_k_points><monkhorst_pack nk1="8" nk2="8" nk3="8" k1="1" k2="1" k3="1"/>
+        </starting_k_points>
+      </band_structure>
+      <symmetries><nsym>2</nsym>
+        <symmetry><info>crystal_symmetry</info><rotation>1 0 0 0 1 0 0 0 1</rotation></symmetry>
+        <symmetry><info>crystal_symmetry</info><rotation>0 1 0 1 0 0 0 0 1</rotation></symmetry>
+        <symmetry><info>lattice_symmetry</info><rotation>-1 0 0 0 1 0 0 0 1</rotation></symmetry>
+      </symmetries></output></root>""")
+
+
+def test_checked_spill_estimate(queue, tmp_path):
+    from xml.etree.ElementTree import tostring
+
+    root = _symmetry_xml()
+    # Burnside count (m³+m²)/4 for x-y swaps and time reversal.
+    assert rq._spill_kpoints(root, 10) == 275
+    (tmp_path / "cf.xml").write_bytes(tostring(root))
+    job = rq.Job(replace(queue.points[0], mesh=10), tmp_path / "job", tmp_path)
+    assert rq.spill_gib(job) == pytest.approx(1 + 3 * 16 * 6000 * 40 * 275 / 2**30)
+    root.find("output/band_structure/starting_k_points/monkhorst_pack").set("k2", "0")
+    assert rq._spill_kpoints(root, 10) == 500
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("output/band_structure/nks", "143"),
+        ("output/band_structure/noncolin", "true"),
+        ("input/symmetry_flags/no_t_rev", "true"),
+        ("output/symmetries/nsym", "3"),
+        ("output/symmetries/symmetry[2]/rotation", "bad"),
+        ("output/symmetries/symmetry[2]/rotation", "0.5 1 0 1 0 0 0 0 1"),
+        ("output/symmetries/symmetry[2]/rotation", "1 0 0 1 0 0 0 0 1"),
+        ("output/symmetries/symmetry[2]/rotation", "0 1 0 0 0 1 1 0 0"),
+    ],
+)
+def test_spill_estimate_falls_back_on_ambiguous_symmetry(field, value):
+    root = _symmetry_xml()
+    root.find(field).text = value
+    assert rq._spill_kpoints(root, 10) == 500
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_spill_cleanup_follows_reaping_on_pressure_and_failure(queue, fake, monkeypatch, failed):
+    q = replace(queue.points[0], mesh=10)
+    job = rq.Job(q, queue.work / "k10" / q.path, queue.work / "seed")
+    seed = rq.Job(replace(q, mesh=8), job.source, None, True)
+    wave = job.folder / "cf.wfc1"
+    charge = job.folder / rq.CHARGE
+
+    class Child:
+        returncode = 1 if failed else None
+        args = ["pw.x"]
+
+        def poll(self):
+            return self.returncode
+
+    child = Child()
+
+    def start(*args):
+        charge.parent.mkdir(parents=True)
+        charge.write_bytes(b"keep")
+        deck = job.folder / "pw.in"
+        deck.write_text(q.deck())
+        (job.folder / ".cf-spill").write_text(rq._digest(deck))
+        wave.write_bytes(b"temporary")
+        return child
+
+    def stop(active):
+        assert list(active) == [child]
+        assert wave.is_file()
+
+    pressure = iter([False, True])
+    monkeypatch.setattr(rq, "_pressure", lambda: next(pressure))
+    monkeypatch.setattr(rq, "_stages", lambda *a: ([[seed], [job]], {}))
+    monkeypatch.setattr(rq, "_existing", lambda j, s: "0" * 64 if j.external else None)
+    monkeypatch.setattr(rq, "spill_gib", lambda j: 0.0)
+    monkeypatch.setattr(rq, "_start", start)
+    monkeypatch.setattr(rq, "_stop", stop)
+    with pytest.raises(subprocess.CalledProcessError if failed else rq.HostPressure):
+        rq.run(queue, **dict(fake, pressure=True))
+    assert not wave.exists()
+    assert charge.read_bytes() == b"keep"

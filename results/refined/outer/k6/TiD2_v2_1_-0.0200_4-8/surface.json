@@ -1,0 +1,494 @@
+{
+  "material": "TiD2_v2_1",
+  "mesh": 6,
+  "multiplicity": 8,
+  "offset": [
+    1,
+    1,
+    1
+  ],
+  "pair": [
+    4,
+    8
+  ],
+  "points": [
+    {
+      "delta_ev": 0.0,
+      "energy_ha": -243.1450477930595,
+      "ewald_ha": -169.3462041341186,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": 0.0,
+      "irreducible_k": 18,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 2.1755999999999998,
+      "scf_error_ha": 2.6828997492806e-09,
+      "scf_steps": 4,
+      "seed": {
+        "mesh": 4,
+        "sha256": "297f85a1c756e1ec602dc24d0d265d8f77fe977ee853e81a49b152f6cf936c9b"
+      },
+      "smearing_term_ha": -0.02713838988445393
+    },
+    {
+      "delta_ev": 0.03277228524217225,
+      "energy_ha": -243.1438434337907,
+      "ewald_ha": -169.3378435728093,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -0.467525005009349,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -0.4935826647938222,
+          0.0,
+          0.0
+        ],
+        [
+          0.44146734522487585,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 2.0355999999999996,
+      "scf_error_ha": 1.858242660334579e-09,
+      "scf_steps": 5,
+      "seed": {
+        "mesh": 4,
+        "sha256": "6939c7ac9a7498ed5d31a180fe8ed12dfb780d486bb68d038e266815b8267cf3"
+      },
+      "smearing_term_ha": -0.02712948080656022
+    },
+    {
+      "delta_ev": 0.21502876378321012,
+      "energy_ha": -243.1371456317422,
+      "ewald_ha": -169.2913082064416,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -1.183879691249991,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -1.2481031649499648,
+          0.0,
+          0.0
+        ],
+        [
+          1.1196562175500164,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 1.8155999999999999,
+      "scf_error_ha": 5.650901654894025e-09,
+      "scf_steps": 5,
+      "seed": {
+        "mesh": 4,
+        "sha256": "e68623ce805430f6b791e7ea0a47bcbe22c434b321c4492f61d7ad0b1cbb47d7"
+      },
+      "smearing_term_ha": -0.02707863760626632
+    },
+    {
+      "delta_ev": 0.7403398814549642,
+      "energy_ha": -243.1178408042364,
+      "ewald_ha": -169.156429598515,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -2.121815487380936,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -2.227527527681656,
+          0.0,
+          0.0
+        ],
+        [
+          2.016103447080215,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 1.5,
+      "scf_error_ha": 3.370454003189296e-09,
+      "scf_steps": 5,
+      "seed": {
+        "mesh": 4,
+        "sha256": "44f0aaaf73a6a1a9523779c7a430276431ded6d25e9eb07160255bd3e5e967dc"
+      },
+      "smearing_term_ha": -0.02691419431833827
+    },
+    {
+      "delta_ev": 1.7945882766667316,
+      "energy_ha": -243.0790978903076,
+      "ewald_ha": -168.8769600259786,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -3.1561601524266374,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -3.280225152606952,
+          0.0,
+          0.0
+        ],
+        [
+          3.0320951522463226,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 1.1,
+      "scf_error_ha": 1.14690762200045e-09,
+      "scf_steps": 6,
+      "seed": {
+        "mesh": 4,
+        "sha256": "cfa33971923ac17a4511ef1bfd57068d2e6b3a8281ab1c054bd7bd91dc37219b"
+      },
+      "smearing_term_ha": -0.02656381207221031
+    },
+    {
+      "delta_ev": 2.732568804131497,
+      "energy_ha": -243.0446277417093,
+      "ewald_ha": -168.6309930054575,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -4.72644075859442,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -4.8401667383289615,
+          0.0,
+          0.0
+        ],
+        [
+          4.6127147788598775,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 0.85,
+      "scf_error_ha": 3.486612380027351e-08,
+      "scf_steps": 4,
+      "seed": {
+        "mesh": 4,
+        "sha256": "193fae91ad9cda88d1b1535e3a68aacf7e6b4ffb4833cd0c099ba7105e629db5"
+      },
+      "smearing_term_ha": -0.0263692166355891
+    },
+    {
+      "delta_ev": 4.720701759889194,
+      "energy_ha": -242.9715652031901,
+      "ewald_ha": -168.2774334496345,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -13.85814703405137,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -13.949754429012449,
+          0.0,
+          0.0
+        ],
+        [
+          13.766539639090286,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 0.6,
+      "scf_error_ha": 5.942017721343148e-09,
+      "scf_steps": 6,
+      "seed": {
+        "mesh": 4,
+        "sha256": "1beb1a5afd93e04fdc593fa5e2c7330dffebfd75d338bd3f0dd179e0b94988ba"
+      },
+      "smearing_term_ha": -0.02634030210001462
+    },
+    {
+      "delta_ev": 10.39287923958215,
+      "energy_ha": -242.7631165255513,
+      "ewald_ha": -167.7778764918376,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -52.73801927360532,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -52.81239192859297,
+          0.0,
+          0.0
+        ],
+        [
+          52.66364661861768,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 0.4,
+      "scf_error_ha": 4.944371035605049e-08,
+      "scf_steps": 4,
+      "seed": {
+        "mesh": 4,
+        "sha256": "85ab037cb4d91dc227fa918a0efc10b21692cc3d54c1d88fe5874071ec104779"
+      },
+      "smearing_term_ha": -0.02650556751950844
+    },
+    {
+      "delta_ev": 38.253343231826804,
+      "energy_ha": -241.7392633583368,
+      "ewald_ha": -166.4173766196362,
+      "fft": [
+        64,
+        64,
+        64
+      ],
+      "fft_smooth": [
+        40,
+        40,
+        40
+      ],
+      "gradient_ev_a": -319.96680071175666,
+      "irreducible_k": 54,
+      "kind": "scf",
+      "pair_forces_ev_a": [
+        [
+          -320.03118554436855,
+          0.0,
+          0.0
+        ],
+        [
+          319.90241587914556,
+          0.0,
+          0.0
+        ]
+      ],
+      "qe_version": "7.6",
+      "r_a": 0.2,
+      "scf_error_ha": 4.620012972966566e-08,
+      "scf_steps": 4,
+      "seed": {
+        "mesh": 4,
+        "sha256": "9a5ecf32fca26af0d2377becf07d43feb5af8e72c64e1b3c49c3be809efa4f9e"
+      },
+      "smearing_term_ha": -0.0267804940581529
+    },
+    {
+      "delta_ev": 0.03277228524217225,
+      "energy_ha": -243.1438434337907,
+      "ewald_ha": -169.3378435728093,
+      "gradient_ev_a": 0.467525005009349,
+      "kind": "symmetry",
+      "pair_forces_ev_a": [
+        [
+          0.4935826647938222,
+          0.0,
+          0.0
+        ],
+        [
+          -0.44146734522487585,
+          0.0,
+          0.0
+        ]
+      ],
+      "r_a": 2.3156,
+      "smearing_term_ha": -0.02712948080656022,
+      "source_index": 1,
+      "symmetry": {
+        "dense": true,
+        "permutation": [
+          3,
+          2,
+          1,
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rotation": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "smooth": true,
+        "translation": [
+          0.5,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "delta_ev": 0.21502876378321012,
+      "energy_ha": -243.1371456317422,
+      "ewald_ha": -169.2913082064416,
+      "gradient_ev_a": 1.183879691249991,
+      "kind": "symmetry",
+      "pair_forces_ev_a": [
+        [
+          1.2481031649499648,
+          0.0,
+          0.0
+        ],
+        [
+          -1.1196562175500164,
+          0.0,
+          0.0
+        ]
+      ],
+      "r_a": 2.5355999999999996,
+      "smearing_term_ha": -0.02707863760626632,
+      "source_index": 2,
+      "symmetry": {
+        "dense": true,
+        "permutation": [
+          3,
+          2,
+          1,
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "rotation": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "smooth": true,
+        "translation": [
+          0.5,
+          0.5,
+          0.0
+        ]
+      }
+    }
+  ],
+  "pseudopotentials": {
+    "H.pbe-rrkjus_psl.1.0.0.UPF": "e03cd098d78e3eeb37cc9f790690f5827234cbc019fb621913391689a9ddacf7",
+    "Ti.pbe-spn-rrkjus_psl.1.0.0.UPF": "1f721f8a2a3b14bf0dd089d9b3e0a6db8cd3b1bb8c1b64c032456edf06826890"
+  },
+  "reference_a": 2.1755999999999998,
+  "strain": -0.02,
+  "volume_a3": 82.38101479372801
+}

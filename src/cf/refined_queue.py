@@ -350,6 +350,83 @@ def estimate_gib(mesh):
     return 1.5 + 0.5 * (mesh / 4) ** 3
 
 
+def _orbit_count(group, mesh):
+    """Burnside count on odd triples modulo 2*mesh, for an even shifted mesh."""
+    total = 0
+    for g in group:
+        # Each positive signed cycle has one free coordinate. A negative
+        # cycle requires x = -x, impossible at odd x when mesh is even.
+        unseen = {1, 2, 3}
+        fixed = 1
+        while unseen:
+            i = next(iter(unseen))
+            sign = 1
+            while i in unseen:
+                unseen.remove(i)
+                j = g[i - 1]
+                if j < 0:
+                    sign = -sign
+                i = abs(j)
+            fixed *= mesh if sign == 1 else 0
+        total += fixed
+    return total // len(group)
+
+
+def _spill_kpoints(old, mesh):
+    """Predict irreducible points from the last SCF only for checked symmetries.
+
+    The job retains the cell, atoms and offset. A signed permutation preserves
+    every one of these cubic meshes. Fractional translations affect phases
+    but do not change the orbit of a wave vector. If the crystal rotations
+    cannot be confirmed, keep the original time-reversal-only allowance.
+    """
+    fallback = mesh**3 // 2
+    bands = old.find("output/band_structure")
+    grid = old.find("output/band_structure/starting_k_points/monkhorst_pack")
+    if (
+        mesh % 2
+        or grid is None
+        or any(grid.get(f"nk{i}") != str(mesh - 2) or grid.get(f"k{i}") != "1" for i in (1, 2, 3))
+    ):
+        return fallback
+    if any(bands.findtext(k) != "false" for k in ("lsda", "noncolin")) or any(
+        old.findtext("input/symmetry_flags/" + k) != "false" for k in ("nosym", "noinv", "no_t_rev")
+    ):
+        return fallback
+    ops = [
+        s
+        for s in old.findall("output/symmetries/symmetry")
+        if s.findtext("info") == "crystal_symmetry"
+    ]
+    if not ops or old.findtext("output/symmetries/nsym") != str(len(ops)):
+        return fallback
+    group = set()
+    for op in ops:
+        try:
+            values = [float(x) for x in op.findtext("rotation", "").split()]
+        except ValueError:
+            return fallback
+        if len(values) != 9 or any(x not in (-1, 0, 1) for x in values):
+            return fallback
+        perm = []
+        for i in range(0, 9, 3):
+            row = [j * int(x) for j, x in enumerate(values[i : i + 3], 1) if x]
+            if len(row) != 1:
+                return fallback
+            perm.append(row[0])
+        if {abs(i) for i in perm} != {1, 2, 3}:
+            return fallback
+        group.add(tuple(perm))
+        group.add(tuple(-i for i in perm))  # time reversal
+    for a in group:
+        for b in group:
+            if tuple(b[i - 1] if i > 0 else -b[-i - 1] for i in a) not in group:
+                return fallback
+    if bands.findtext("nks") != str(_orbit_count(group, mesh - 2)):
+        return fallback
+    return _orbit_count(group, mesh)
+
+
 def spill_gib(job):
     """Space for distributed and portable wavefunctions at the same time."""
     m = job.point.mesh
@@ -360,9 +437,9 @@ def spill_gib(job):
     nbnd = int(old.findtext("output/band_structure/nbnd"))
     if min(npw, nbnd) <= 0:
         raise ValueError("invalid wavefunction dimensions")
-    # With a half shift and time reversal the number of distinct k points
-    # is at most m³/2. Budget three complex arrays and one GiB of overhead.
-    return 1 + 3 * 16 * npw * nbnd * (m**3 // 2) / 2**30
+    # Retain headroom for changes in npwx, two concurrent wavefunction
+    # formats and metadata. This estimate never reduces the host disk floor.
+    return 1 + 3 * 16 * npw * nbnd * _spill_kpoints(old, m) / 2**30
 
 
 def _rss_gib(active):
@@ -494,17 +571,19 @@ def run(
                             f"supply a matching base restart or --cold for {job.folder}"
                         )
                     else:
+                        # Also recover from abrupt termination before the prior cleanup.
+                        _release_buffers(job)
                         pending.append((job, seed))
                 pending.reverse()
                 while pending or active:
                     for proc, (job, seed) in list(active.items()):
                         if proc.poll() is None:
                             continue
-                        del active[proc]
                         if proc.returncode:
                             raise subprocess.CalledProcessError(proc.returncode, proc.args)
                         charges[job.folder] = _verify(job, seed)
                         _release_buffers(job)
+                        del active[proc]
                         print("completed", job.folder, flush=True)
                     cap = jobs
                     if (p.work / "jobs").exists():
@@ -533,7 +612,8 @@ def run(
                             and max(len(active) * budget, resident) + budget <= memory_gib
                             and not high_pressure
                         ):
-                            reserve = disk_gib + (1 + len(active)) * spill_gib(job)
+                            reserve = disk_gib + spill_gib(job)
+                            reserve += sum(spill_gib(j) for j, _ in active.values())
                             if shutil.disk_usage(p.work).free < reserve * 2**30:
                                 raise DiskReserve(reserve)
                             pending.pop()
@@ -546,6 +626,10 @@ def run(
                         time.sleep(POLL)
         finally:
             _stop(active)
+            # The solver must be gone before reclaiming its temporary waves.
+            # Leaving these until the next launch can block its disk check.
+            for job, _ in active.values():
+                _release_buffers(job)
     return started
 
 
