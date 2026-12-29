@@ -230,6 +230,27 @@ def parser():
     for cmd in (dft, rerun):
         cmd.add_argument("--out", type=Path, default=Path("run/screened"))
         cmd.add_argument("--jobs", type=int, default=1)
+    paths = cmds.add_parser(
+        "approach", help="compute self-consistent pair paths using Quantum ESPRESSO"
+    )
+    paths.add_argument("--work", type=Path, default=Path("run/path-work"))
+    paths.add_argument("--pseudo", type=Path, default=Path("run/pseudo"))
+    paths.add_argument("--download", action="store_true", help="fetch and verify PSlibrary files")
+    paths.add_argument("--pw", default="pw.x")
+    paths.add_argument("--inputs-only", action="store_true")
+    nonlin = cmds.add_parser(
+        "nonlinear", help="rerun fusion and sensitivity checks on constrained energy surfaces"
+    )
+    nonlin.add_argument("--source", type=Path, default=Path("results/nonlinear"))
+    nonlin.add_argument(
+        "--refine", action="store_true", help="refine the selected high-priority cases"
+    )
+    nonlin.add_argument(
+        "--plot", action="store_true", help="render density, barrier and gain comparisons"
+    )
+    for cmd in (paths, nonlin):
+        cmd.add_argument("--out", type=Path, default=Path("run/nonlinear"))
+        cmd.add_argument("--jobs", type=int, default=1)
     fr = cmds.add_parser(
         "frozen", help="periodic PySCF TiD2 frozen-phonon check (optional dft extra)"
     )
@@ -307,6 +328,28 @@ def main(argv=None):
                 from .screen_figure import render
 
                 render(args.out)
+        elif args.command == "approach":
+            from .approach import generate
+
+            _show(
+                generate(
+                    args.work,
+                    args.out,
+                    args.pseudo,
+                    pw=args.pw,
+                    jobs=args.jobs,
+                    download=args.download,
+                    inputs_only=args.inputs_only,
+                )
+            )
+        elif args.command == "nonlinear":
+            from .nonlinear import rerun
+
+            _show(rerun(args.source, args.out, args.jobs, refine=args.refine))
+            if args.plot:
+                from .path_figure import render
+
+                render(args.source, args.out)
         elif args.command == "frozen":
             _show(_frozen(args))
     except (ValueError, ArithmeticError, OSError, RuntimeError, ImportError) as exc:
