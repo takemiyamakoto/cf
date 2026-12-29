@@ -1,0 +1,95 @@
+# Testing the neutron branch and the electronic grids
+
+The [results](../results/refined/README.md) answer three separate numerical questions. How much do the nuclear solutions differ on the same crystal input? How much does the rate change when the electronic integration grid changes? What fraction of the supplied positive work returns in fusion products? All three use the same driven and thermal protocol as the [previous channel calculation](plateau.md).
+
+## Nuclear basis
+
+For a fixed material, bond, strain, electronic grid, temperature and pulse phase we report $100(\max r/\min r-1)$ over nuclear solutions. Thermal rates have no pulse phase. The 1% test is strict. Taking extrema across distinct settings would measure physical changes as well as numerical sensitivity.
+
+The [earlier scan](../results/plateau/expanded/scattering/sequence.csv) included a nine-length deuteron basis and a 96-function compact basis. The two extremes of the spin-zero neutron rate came from different calculations. Adding solutions while retaining every old one can only preserve or increase the range. The [new scan](../src/cf/refined_nuclear.py) advances the four-point window on both of those axes by one level. It reports the original, updated and combined sets separately at the same original electronic settings in [history.csv](../results/refined/nuclear/history.csv).
+
+| Quantity | Previous | Updated |
+|---|---|---|
+| Deuteron lengths per S or D component | 9, 10, 11, 12 | 10, 11, 12, 13 |
+| Compact functions per block | 96, 128, 160, 192 | 128, 160, 192, 224 |
+| Joint basis, first level | 9, 13, 17, 6, 96 | 10, 14, 18, 7, 128 |
+| Joint basis, last level | 12, 16, 20, 9, 192 | 13, 16, 20, 9, 224 |
+
+The joint columns count deuteron lengths, trimer length pairs, open widths, closed widths and compact functions, in that order. The last step extends two coordinates. Individual scans of trimer, open and closed basis sizes and the five microscopic joins at 40–44 fm are retained in full. The common reference still has 12, 16, 20, 7 and 192 at 42 fm. Its unchanged parameters make an independent check possible.
+
+The extra Jacobi length is 0.15 fm in both the S and D bases. This short-distance choice improves the isolated deuteron binding energy and D tail, with a small deterioration of the S tail. [Isolated errors](../results/refined/nuclear/scattering/tails.csv) use the same definition and radii as before. No crystal rate enters the isolated calculation. At full size there are 26 deuteron eigenstates, 351 symmetric two-deuteron products and 64 states per trimer. The primitive dimensions are 10,028 for $J=0$ and 13,036 for $J=2$. At the largest joint level the selected dimensions are 4,792 and 6,414, respectively.
+
+For each spin sector we integrate the full restricted norm and Hamiltonian at 42 fm using 40 Coulomb nodes. The restricted [kinetic, angular and interaction integrals](interior.md) precede intrinsic rotation and closed-channel elimination. The rotation includes the finite representation of virtual breakup. Open channels use the earlier two-word conditioning and solve checks. No additional singular values are removed. An exact row embedding recovers the original twelve-length products, including both S and D components. The smaller grid gets its own intrinsic eigenvectors and release energies. Repeating the reference on this subset checks the embedding, the closed-channel solve and the surface transport. See the [validation](../results/refined/nuclear/scattering/validation.csv), [diagnostics](../results/refined/nuclear/scattering/diagnostics.csv) and [transport](../results/refined/nuclear/scattering/transport.csv) tables.
+
+Twenty paired responses are unchanged. Three new pairs isolate the larger deuteron basis, isolate the larger compact basis, and combine both with nine closed widths. The largest basis has no special weight in the span test. This is a local test of a finite, regulated nuclear model with fitted interactions. Numerical stability alone cannot establish the accuracy of the force or a complete four-nucleon continuum solution.
+
+## Two independent electronic grids
+
+Every path starts with the [periodic inner calculation](inner_dft.md) and the [plane-wave outer calculation](nonlinear.md). There are 13 inequivalent moving pairs at each of three strains across ten crystals. Two Pd systems already had an additional shifted mesh at each strain, giving 45 original electronic surfaces on 39 paths. Every completed pair of grids on one path gives a separate exterior calculation. An unfinished set of separations cannot supply a new surface.
+
+### Inner integration
+
+At fixed Γ sampling, basis, Coulomb fit, ionic geometry and 0.20 eV electronic occupation width, the [quadrature driver](../src/cf/inner_quadrature.py) recomputes all 17 separations from zero to 0.40 Å. The three columns give radial × angular points per atom before periodic partitioning. No pruning is requested.
+
+| Level | Metal | Spectator hydrogen | Moving pair center |
+|---|---:|---:|---:|
+| Base | 36 × 194 | 24 × 110 | 60 × 302 |
+| Fine | 50 × 302 | 34 × 194 | 78 × 434 |
+| Finer | 60 × 350 | 40 × 302 | 90 × 590 |
+| Finest | 70 × 434 | 48 × 350 | 104 × 770 |
+
+The driver checks the cached Hamiltonian, overlap, Coulomb factors and united-center perturbation. It repeats the base energies at zero and 0.20 Å to within $10^{-6}$ eV before using the cache. Every refined knot requires self-consistency. A previous field is only an initial guess. The stored electronic free energy includes entropy. The Coulomb singularity of the active nuclei is treated analytically. The finite part joins by value at 0.20 Å and uses the 0.25 Å sample in the inner slope. This test varies the integration of the density and its gradient. It leaves the Gaussian orbital basis, auxiliary fit, Γ sampling and knot positions unchanged.
+
+The optimized implementation evaluates orbitals in blocks of 5,376 points and stores the orbital index contiguously. This avoids a second full array for a layout conversion. A smaller partition target reduces temporary Becke weight storage. PySCF may keep a complete atom together even when it exceeds that target.
+
+### Outer sampling
+
+The [plane-wave driver](../src/cf/refined_queue.py) increases the half-shifted $m^3$ mesh in steps of two. The first new meshes are $4^3$ for eight crystals and $6^3$ for the two Pd crystals. Each independent geometry gets a new self-consistent PBE calculation with forces, 56/580 Ry cutoffs, the original verified pseudopotentials, 0.20 eV Fermi broadening and a $10^{-7}$ Ry threshold. A copy of the preceding density at exactly that geometry supplies the initial guess. The chemical composition, cell size, smearing, cutoffs, relaxation constraints and prescribed separations remain fixed.
+
+For the two extended displacements related to compressed sites, [symmetry checks](../src/cf/refined_pw.py) require a space-group mapping of all sites and the moving pair, the shifted mesh and the dense and smooth FFT grids. If a half-cell translation falls between FFT nodes we require independent solutions. The earlier [90 controls](../results/refined/symmetry.csv) test both choices against independently solved points. This procedure requires 406 direct path entries at the first new level. Nine share identical equilibrium input decks with another bond, leaving 397 distinct SCFs. Derived points are explicitly labeled. Only direct SCFs have XML. The digest in `seed.json` identifies the starting charge file. Independent verification of that exact byte stream requires the original binary restart.
+
+## Rate test and energy
+
+The [replay](../src/cf/refined_replay.py) rebuilds the electronic potential, 40-level spectrum, exterior transfer, thermal populations, time-integrated coherent density and positive work when an electronic grid changes. Identical exterior inputs share a content-keyed trajectory. As before, the pulse duration and numerical step count follow the vibrational gap. The same phase and temperature are compared across grids, even when the duration changes. The drive deposits work on a single pair. The calculation excludes the cost of producing and maintaining the sample.
+
+Each nuclear response gives six partial rates, the two inclusive product rates and their sum. The pulse rate is the expected count divided by the full pulse duration. The electronic test fixes the nuclear solution and compares $100|r_{i+1}/r_i-1|$. Each axis is tested at the finest available setting of the other. At least three consecutive increases must each change all nine rates by less than 1% for every nuclear solution, all four phases at 300 K and both thermal temperatures (100 and 300 K). The full span over the last four electronic levels is reported separately. Every bond at every strain must pass both axes for a material to pass. A resource limit or missing level leaves the comparison unresolved.
+
+[Leaders](../results/refined/leaders.csv) use the largest joint basis. The common selection uses the finest grid combination completed on every path of that material. The latest selection uses the finest combination for each path individually. Both search all four phases. A partially refined ranking can change as additional grids finish. The gain is $Q=(N_p E_p+N_n E_n)/W_+$ with computed releases and positive pair work. The accompanying [conditional ceiling](../results/refined/ceilings.csv) separately applies the [exterior norm test](window_bound.md) at fixed time and work with a 4.5 MeV allowance per event. It depends on the supplied exterior wavefunctions, assumed short-range dynamics and fixed drive budget. Neither test describes a full electrical system.
+
+## Reproduction
+
+Work from the repository root in an [installed checkout](../README.md#run-it). For the archived calculation, copy only the input directories that exist in the published snapshot. Run the following in a fresh destination.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+d=run/refined
+mkdir -p "$d/nuclear"
+cp -R results/refined/nuclear/scattering "$d/nuclear/"
+for part in inner outer; do
+    if test -d "results/refined/$part"; then cp -R "results/refined/$part" "$d/"; fi
+done
+python -m cf.refined_replay --root "$d" --cache run/exteriors --jobs 2 --verify
+python -m cf.refined_compare --root "$d"
+python -m cf.refined_figure "$d"
+python -m cf.refined_pw controls --checks "$d/symmetry.csv"
+```
+
+To rebuild the new microscopic integrals and responses, replace the scattering directory copy with the following step. The earlier 20 unchanged solutions are read from `results/plateau/expanded/scattering`. Their [reproduction instructions](plateau.md#reproduction) cover the older microscopic solves.
+
+```sh
+python -m cf.refined_nuclear --out "$d/nuclear" --jobs 6
+```
+
+The nuclear driver works on one spin at a time. It writes a temporary memory-mapped file of up to 5.1 GiB, releasing the mapping before factoring the rotated system. Allow memory for all temporary matrices as well. Avoid running more than one nuclear driver at once.
+
+A full electronic extension needs `pip install -e '.[dft]'`, Quantum ESPRESSO with HDF5 support and the [verified UPFs](electronic.md) in `run/pseudo`. Start with the scattering archive and a fresh electronic output directory. Use the following bounded continuation.
+
+```sh
+python -m cf.refined_scan --root "$d" --cache run/exteriors --work run/qe-grid \
+    --pw pw.x --pseudo run/pseudo --cold --jobs 4 --memory-gib 16 \
+    --disk-gib 30 --max-mesh 12 --verify
+```
+
+`--cold` reproduces missing starting densities. To use existing matching restart trees, pass `--nls` and `--nlf` for the original 2³ and Pd 4³ directories. `--integrals` accepts an optional local directory of `matrix.npz` and `fit.npy` files per path. The default recomputes the inner integrals. The first run of the electronic solver is substantially costlier than a rate replay. The outer queue checks the space remaining, reserves an estimated aggregate worker budget, samples worker resident memory and observes macOS memory pressure. A sampled budget overrun stops the children and preserves completed SCFs. The estimate and polling cannot prevent a short transient peak. A `jobs` file in the work directory can lower the worker limit. Zero pauses new launches. A `finish` file lets active SCFs finish and stops new ones. Remove it to resume. Avoid concurrent writers to one work tree. Exit status 2 from the scan means that the configured levels or resources did not establish convergence.
+
+To extend only selected paths, use `python -m cf.inner_quadrature --out "$d/inner" --name PATH` and `python -m cf.refined_queue --work run/qe-grid --pw pw.x --pseudo run/pseudo --cold --name PATH`. Include `--mesh M` to request a specific even outer mesh. Add `--work run/qe-grid` to the rate replay to archive complete new surfaces before the calculation. Repeat `cf.refined_compare` afterward.

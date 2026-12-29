@@ -1,0 +1,11 @@
+material,paths,inner_min_increases,inner_max_increases,inner_stable_paths,inner_max_recent_pct,inner_status,outer_min_increases,outer_max_increases,outer_stable_paths,outer_max_recent_pct,outer_status,both_stable
+PdD,3,0,3,1,0.04703065240126068,insufficient,1,2,0,520.4808641599661,insufficient,False
+PdD075,3,0,3,1,0.03105970756122386,insufficient,1,2,0,121.07615648779351,insufficient,False
+TiD2,3,0,3,1,0.009480961838113696,insufficient,0,1,0,116.25166554738622,insufficient,False
+TiD2_tet,3,0,3,1,0.010374422016658965,insufficient,0,1,0,136.4292114158233,insufficient,False
+TiD2_v2_1,9,0,3,3,0.02831045596532989,insufficient,0,1,0,104.15660322381444,insufficient,False
+TiD2_v2_2,6,0,3,2,0.02477818095439565,insufficient,0,1,0,72.95141680754227,insufficient,False
+TiD2_v2_3,3,0,3,1,0.041182243871459544,insufficient,0,1,0,52.59876040284005,insufficient,False
+YD2,3,0,3,1,0.00783084602776005,insufficient,0,1,0,84.87528061275836,insufficient,False
+ZrD15,3,0,3,1,0.058989803012008006,insufficient,0,1,0,140.28535037027294,insufficient,False
+ZrD2,3,0,3,1,0.003803160892961145,insufficient,0,1,0,882.2984252915792,insufficient,False

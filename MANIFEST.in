@@ -16,3 +16,4 @@ recursive-include results/paired *.md *.csv *.npz *.json *.png
 recursive-include results/restricted *.md *.csv *.npz *.json *.png
 recursive-include results/interior *.md *.csv *.npz *.json *.png
 recursive-include results/plateau *.md *.csv *.npz *.json *.png
+recursive-include results/refined *.md *.csv *.npz *.json *.png *.zip

@@ -91,3 +91,63 @@ def test_periodic_gaussian_matrix_against_two_sources():
         src = model.split(charge, axis, sep[j])
         native = df.GDF(src).get_nuc(np.zeros(3))
         np.testing.assert_allclose(h[j] + base, native, atol=2.0e-7, rtol=1.0e-7)
+
+
+def test_explicit_gamma_grid_batches_preserve_order_and_layout(monkeypatch):
+    pytest.importorskip("pyscf")
+    from pyscf.pbc import dft
+
+    class Cell:
+        nelectron = 2
+        max_memory = 2200
+
+        def copy(self, *, deep):
+            assert not deep
+            return Cell()
+
+        def atom_symbol(self, _):
+            return "Pd"
+
+    class Grid:
+        def __init__(self, cell):
+            self.cell = cell
+
+        def build(self):
+            self.coords = np.arange(24, dtype=float).reshape(8, 3)
+            self.weights = np.array([1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+    calls = []
+
+    def evaluate(cell, coords, *, deriv, kpt):
+        assert deriv == 1
+        calls.append(len(coords))
+        a = np.arange(12).reshape(4, 3, 1) + coords[:, 0]
+        if np.any(kpt):
+            a = a + 1e-12j
+        return a.transpose(0, 2, 1)
+
+    monkeypatch.setattr(dft.gen_grid, "BeckeGrids", Grid)
+    monkeypatch.setattr(dft.numint, "eval_ao", evaluate)
+    monkeypatch.setattr(model, "_AO_BLOCK", 3)
+    cell = Cell()
+    args = (cell, np.eye(3), np.zeros((1, 6)))
+    original = model.Electronic(*args, fine=True)
+    for gamma in (None, np.zeros(3)):
+        tiled = model.Electronic(*args, kpoint=gamma, quadrature=model.FINE_GRID)
+        assert tiled.ao.flags.c_contiguous
+        assert tiled.grids.cell.max_memory == 128
+        np.testing.assert_array_equal(tiled.ao, original.ao)
+        np.testing.assert_array_equal(tiled.w, original.w)
+    corner = model.Electronic(*args, kpoint=np.ones(3), quadrature=model.FINE_GRID)
+    np.testing.assert_array_equal(corner.ao, original.ao)
+    assert not np.iscomplexobj(corner.ao)
+    assert calls == [7, 3, 3, 1, 3, 3, 1, 7]
+    assert cell.max_memory == 2200 and original.ao[0].flags.f_contiguous
+    assert corner.grids.cell is original.grids.cell is cell
+
+    def complex_values(*args, **kwargs):
+        return evaluate(*args, **kwargs) + 1e-6j
+
+    monkeypatch.setattr(dft.numint, "eval_ao", complex_values)
+    with pytest.raises(ArithmeticError, match="non-real orbitals"):
+        model.Electronic(*args, quadrature=model.FINE_GRID)

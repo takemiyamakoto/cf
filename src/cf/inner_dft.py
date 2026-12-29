@@ -24,6 +24,12 @@ RADII = (
     0.40,
 )
 
+# Radial and Lebedev points per host, spectator hydrogen and active center.
+BASE_GRID = ((36, 194), (24, 110), (60, 302))
+FINE_GRID = ((50, 302), (34, 194), (78, 434))
+# Multiples of PySCF's 56-point AO blocks preserve the evaluation boundaries.
+_AO_BLOCK = 96 * 56
+
 
 def _shells(spec, ratio):
     return [[ell, [float(q), 1.0]] for ell, n, start in spec for q in start * ratio ** np.arange(n)]
@@ -219,6 +225,17 @@ def _fill(e, n, kbt):
     return 2 * p, entropy, mu
 
 
+def _real_ao(cell, coords, kpoint):
+    from pyscf.pbc import dft
+
+    ao = dft.numint.eval_ao(cell, coords, deriv=1, kpt=kpoint)
+    if np.iscomplexobj(ao):
+        if np.max(np.abs(ao.imag)) > 1e-8:
+            raise ArithmeticError("non-real orbitals")
+        return ao.real.copy()
+    return ao
+
+
 class Electronic:
     """Spin-restricted finite-temperature PBE with a single real Bloch point.
 
@@ -226,7 +243,7 @@ class Electronic:
     along one path. All occupations, densities and fields are recomputed.
     """
 
-    def __init__(self, cell, overlap, factors, *, fine=False, kpoint=None):
+    def __init__(self, cell, overlap, factors, *, fine=False, kpoint=None, quadrature=None):
         from pyscf.dft import numint
         from pyscf.pbc import dft
 
@@ -241,25 +258,36 @@ class Electronic:
         self.x = u / np.sqrt(s)
         self.lower = np.tril_indices(len(s))
         self.weights = np.where(self.lower[0] == self.lower[1], 1.0, 2.0)
-        grids = dft.gen_grid.BeckeGrids(cell)
+        kpt = np.zeros(3) if kpoint is None else kpoint
+        tiled = quadrature is not None and np.array_equal(kpt, np.zeros(3))
+        grid_cell = cell
+        if tiled:
+            # PySCF partitions its image-by-point Becke weights using this
+            # target, subject to keeping the points of a single atom together.
+            grid_cell = cell.copy(deep=False)
+            grid_cell.max_memory = min(cell.max_memory, 128)
+        grids = dft.gen_grid.BeckeGrids(grid_cell)
         host = cell.atom_symbol(0)
-        grids.atom_grid = {
-            host: (50, 302) if fine else (36, 194),
-            "H": (34, 194) if fine else (24, 110),
-            "He": (78, 434) if fine else (60, 302),
-        }
+        if quadrature is None:
+            quadrature = FINE_GRID if fine else BASE_GRID
+        grids.atom_grid = dict(zip((host, "H", "He"), quadrature, strict=True))
         grids.prune = None
         grids.build()
+        if np.min(grids.weights) < -1e-17:
+            raise ValueError("choose a positive-weight angular rule")
         keep = grids.weights > 1e-17
         self.w = np.ascontiguousarray(grids.weights[keep])
         self.grids = grids
-        self.ao = dft.numint.eval_ao(
-            cell, grids.coords[keep], deriv=1, kpt=np.zeros(3) if kpoint is None else kpoint
-        )
-        if np.max(np.abs(self.ao.imag)) > 1e-8:
-            raise ArithmeticError("non-real orbitals")
-        if np.iscomplexobj(self.ao):
-            self.ao = self.ao.real.copy()
+        coords = grids.coords[keep]
+        if tiled:
+            # Match the contiguous orbital axis in AO @ dm. Store both the
+            # values and gradients once, without a full complex workspace.
+            self.ao = np.empty((4, len(coords), len(s)))
+            for start in range(0, len(coords), _AO_BLOCK):
+                block = slice(start, start + _AO_BLOCK)
+                self.ao[:, block] = _real_ao(cell, coords[block], kpt)
+        else:
+            self.ao = _real_ao(cell, coords, kpt)
         self.ni = numint.NumInt()
 
     def field(self, dm):
@@ -330,8 +358,25 @@ class Electronic:
 
 
 def path(
-    task, matrices, factors, *, radii=RADII, extension=None, fine=False, progress=None, corner=False
+    task,
+    matrices,
+    factors,
+    *,
+    radii=RADII,
+    extension=None,
+    fine=False,
+    progress=None,
+    corner=False,
+    quadrature=None,
+    seeds=None,
+    fields=None,
 ):
+    """Solve a path, optionally continuing the SCF fields between quadratures.
+
+    seeds and fields map physical separation to a converged Hartree + XC matrix.
+    A previous grid supplies initial guesses only. Rebuild every electronic field
+    and enforce the original convergence test on the requested quadrature.
+    """
     import pyscf
     from pyscf import lib
     from pyscf.dft import libxc
@@ -340,13 +385,26 @@ def path(
     cell, axis, fit = setup(task, extension=extension)
     overlap, h, delta = matrices
     kpt = cell.get_abs_kpts(np.full(3, 0.5)) if corner else None
-    el = Electronic(cell, overlap, factors, fine=fine, kpoint=kpt)
+    el = Electronic(cell, overlap, factors, fine=fine, kpoint=kpt, quadrature=quadrature)
     if progress:
         progress("orbitals", len(el.w), el.min_overlap)
     points = []
     guess = None
+    correction = 0.0
     for r, dv in zip(radii, delta, strict=True):
-        row, guess = el.solve(h + dv, guess)
+        old = None if seeds is None else seeds.get(r)
+        if old is None:
+            row, guess = el.solve(h + dv, guess)
+        else:
+            # The effect of changing the integration rule varies smoothly
+            # along the path. Transfer its latest value to the next knot.
+            try:
+                row, guess = el.solve(h + dv, old + correction)
+            except ArithmeticError:
+                row, guess = el.solve(h + dv, guess)
+            correction = guess - old
+        if fields is not None:
+            fields[r] = guess
         ion = ion_energy(cell, axis, r)
         finite = row["electronic_free_ha"] + ion
         points.append(dict(r_a=r, finite_ha=finite, regular_ion_ha=ion, **row))
