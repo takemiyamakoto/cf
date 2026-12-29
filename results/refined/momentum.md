@@ -7,7 +7,7 @@ Each cell gives the largest percentage change in any of the nine rates over both
 | Mesh | Complete paths | Paths passing this step | Paths with three consecutive passes |
 |---|---:|---:|---:|
 | 2³ → 4³ | 39/39 | 0 | 0 |
-| 4³ → 6³ | 33/39 | 3 | 0 |
+| 4³ → 6³ | 34/39 | 3 | 0 |
 
 ## Minimum work beyond the completed paths
 
@@ -15,10 +15,10 @@ At least **1,161** direct electronic calculations are required beyond this snaps
 
 | Grid | Direct calculations |
 |---|---:|
-| 6³ | 72 |
+| 6³ | 60 |
 | 8³ | 397 |
 | 10³ | 397 |
-| 12³ | 295 |
+| 12³ | 307 |
 
 ## Bond and strain comparisons
 
@@ -56,7 +56,7 @@ Path names encode the crystal, fractional strain and indices of the moving pair.
 | `TiD2_v2_3_+0.0000_4-6` | 57.66% | 4.3763% | 0 | 12³ |
 | `TiD2_v2_3_+0.0200_4-6` | 52.599% | 3.6429% | 0 | 12³ |
 | `TiD2_v2_3_-0.0200_4-6` | 62.392% | 5.179% | 0 | 12³ |
-| `YD2_+0.0000_4-5` | 86.445% | — | 0 | 10³ |
+| `YD2_+0.0000_4-5` | 86.445% | 38.159% | 0 | 12³ |
 | `YD2_+0.0200_4-5` | 84.875% | 36.538% | 0 | 12³ |
 | `YD2_-0.0200_4-5` | 87.708% | — | 0 | 10³ |
 | `ZrD15_+0.0000_4-6` | 134.54% | — | 0 | 10³ |
