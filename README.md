@@ -4,9 +4,21 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
-## Scattering with both internal S and D waves
+## Mixed precision and virtual breakup
 
-The [latest calculation](docs/spinors.md) keeps every component of each selected deuteron, triton and helium-3 wavefunction during the collision. We increased the compact four-nucleon basis from 48 to 896 functions per block and separately varied the internal cluster and relative-motion bases. The calculation still uses finite clusters, incomplete breakup channels and fitted nuclear interactions.
+**The best gross gain on the finest available electronic grids was 8.12 × 10⁻¹⁰¹.** Break-even requires 1. In the leading TiD₁.₅ case, the drive supplies 0.01154 eV per pair over 406 fs and the expected primary fusion output is 9.37 × 10⁻¹⁰³ eV. Even the largest gain in the full set of 720 settings, including coarse grids and alternative potentials, was 4.18 × 10⁻⁸⁹.
+
+The [new scattering calculation](docs/expanded.md) includes virtual excitation of either or both deuterons and of the three-nucleon clusters. It uses all eigenstates of the selected finite S and D wave bases, a pivoted factorization, higher-precision residuals and a 50-digit boundary inversion. The underlying integrals use double precision and the nuclear forces are fitted.
+
+Increasing the compact four-nucleon basis to 1,600 functions per block gave stable rates on that sequence for all ten crystals. **The absolute rates remain unconverged.** Changing the internal cluster grids, the closed-channel widths or the radial interface still fails the three-step 1% test. The [results by crystal](results/continuum/README.md) separate these effects and explain why the energy conclusion holds under the tested assumptions.
+
+![Energy gain for each crystal and stability of four driven quantities as the compact basis grows](results/continuum/stability.png)
+
+[Rebuild the calculation](docs/expanded.md#scans-and-reproduction) · [Reuse the archived nuclear solutions](docs/extended_replay.md) · [Virtual breakup channels](docs/continuum.md) · [Solver checks](results/continuum/expanded/scattering/diagnostics.csv)
+
+## Earlier scattering with bound clusters and internal S and D waves
+
+The [bound-cluster calculation](docs/spinors.md) keeps every component of each selected deuteron, triton and helium-3 wavefunction during the collision. We increased the compact four-nucleon basis from 48 to 896 functions per block and separately varied the internal cluster and relative-motion bases. The calculation still uses finite clusters, incomplete breakup channels and fitted nuclear interactions.
 
 **The absolute rates remain unconverged.** The final increase changed the total driven rate by 0.95% and the spin-two energy contribution by 1.23%. None of the 180 direct drives or ten undriven materials passed the 1% test over three successive compact basis increases. Nearly dependent basis functions limit further refinement in double precision.
 
@@ -14,7 +26,7 @@ The [results by crystal](results/resolved/README.md) cover 720 driven settings. 
 
 ![Driven gain by crystal and rate stability as the nuclear basis grows](results/resolved/stability.png)
 
-After [installation](#run-it), replay the new model and the projected control from the archived scattering solutions, or [rebuild the nuclear matrices](docs/spinors.md#reproduction).
+After [installation](#run-it), replay the bound-cluster model and the projected control from the archived scattering solutions, or [rebuild the nuclear matrices](docs/spinors.md#reproduction).
 
 ```sh
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1

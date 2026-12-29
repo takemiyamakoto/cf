@@ -94,16 +94,21 @@ def _gains(events, release_ev, work):
     )
 
 
-def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
+def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh(), *, trajectory=None):
     """Share one evolution across models, with either common or per-case singlets."""
     plan = study.Plan()
     surface = inner.Surface(record, variant)
-    s, norm_error, match_min = nonlinear.spectrum(surface, mesh)
+    transfers = {}
+    if trajectory is None:
+        s, norm_error, match_min = nonlinear.spectrum(surface, mesh)
+    else:
+        s = trajectory
+        norm_error, match_min = s.norm_error, s.match_min
+        transfers[s.radius] = s.transfer
     steps = mesh.steps_for_gap(s.energies_ev[1] - s.energies_ev[0])
     base = dict(
         **inner._identity(record), variant=variant, levels=mesh.levels, dx_a=mesh.dx_a, steps=steps
     )
-    transfers = {}
     if isinstance(singlet, dict):
         if singlet.keys() != boundaries.keys():
             raise ValueError("singlet and quintet cases must match")
@@ -136,9 +141,12 @@ def run_case(record, variant, singlet, boundaries, mesh=nonlinear.Mesh()):
         )
     passive = abs(a) ** 2 @ dynamics.gibbs(s.energies_ev, plan.drive_temperature_k)
     for phase in plan.phases_deg:
-        density = np.empty((mesh.levels, mesh.levels), complex)
-        drive = nuclear._drive(plan, steps, phase)
-        info = dynamics.propagate(s, drive, integrated_density=density).summary()
+        if trajectory is None:
+            density = np.empty((mesh.levels, mesh.levels), complex)
+            drive = nuclear._drive(plan, steps, phase)
+            info = dynamics.propagate(s, drive, integrated_density=density).summary()
+        else:
+            density, info = trajectory.observe(phase)
         duration = info["duration_fs"] * 1e-15
         work = info["positive_work_ev"]
         if abs(np.trace(density) / duration - 1) > 1e-9 or not (work >= info["net_work_ev"] > 0):
@@ -222,7 +230,7 @@ def _summary(rows):
     )
 
 
-def _refine(records, direct, singlet, primary, jobs):
+def _refine(records, direct, singlet, primary, jobs, *, _runner=_job):
     selected = {
         nonlinear._key(r) for r in direct if r["mesh"] == 4 or r["steps"] > nonlinear.Mesh.steps
     }
@@ -234,14 +242,25 @@ def _refine(records, direct, singlet, primary, jobs):
         for rec in records
         if nonlinear._label(rec) in selected
     ]
-    return [row for group in inner._map(_job, tasks, jobs) for row in group[1]]
+    return [row for group in inner._map(_runner, tasks, jobs) for row in group[1]]
 
 
 def _key(r):
     return nonlinear._key(r), r["phase_deg"]
 
 
-def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=False, verify=False):
+def rerun(
+    source,
+    outer,
+    scattering,
+    out,
+    jobs=1,
+    *,
+    singlet=SINGLET,
+    refine=False,
+    verify=False,
+    _runner=_job,
+):
     """A separate singlet file fixes J=0. With singlet=None, read paired responses."""
     out, scattering = Path(out), Path(scattering)
     inputs = [source, outer, scattering]
@@ -271,7 +290,7 @@ def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=Fal
         for rec in records
         for v in inner.VARIANTS
     ]
-    results = inner._map(_job, tasks, jobs)
+    results = inner._map(_runner, tasks, jobs)
     thermal, driven, levels, variations = (
         [row for group in results for row in group[i]] for i in range(4)
     )
@@ -315,7 +334,7 @@ def rerun(source, outer, scattering, out, jobs=1, *, singlet=SINGLET, refine=Fal
     )
     out.mkdir(parents=True, exist_ok=True)
     if refine:
-        fine = _refine(records, direct, singlet, primary, jobs)
+        fine = _refine(records, direct, singlet, primary, jobs, _runner=_runner)
         summary["refined"] = _summary(fine)
         summary["max_abs_log10_refinement"] = max(
             abs(r["log10_gain"] - by_case[_key(r)]) for r in fine

@@ -309,6 +309,20 @@ def save(path, pair):
         or not np.array_equal(a.release, b.release)
     ):
         raise ValueError("incompatible coupled sectors")
+    if hasattr(a, "coefficients") or hasattr(b, "coefficients"):
+        from .shifted import WINDOW, Response
+
+        if not all(isinstance(x, Response) for x in pair):
+            raise ValueError("incompatible response representations")
+        np.savez_compressed(
+            path,
+            radius=a.radius,
+            release=a.release,
+            window_mev=WINDOW,
+            series0=a.coefficients,
+            series2=b.coefficients,
+        )
+        return
     np.savez_compressed(
         path,
         radius=a.radius,
@@ -324,6 +338,14 @@ def save(path, pair):
 
 def load(path):
     with np.load(Path(path), allow_pickle=False) as z:
+        if "series0" in z:
+            from .shifted import WINDOW, Response
+
+            if "window_mev" not in z or not np.array_equal(z["window_mev"], WINDOW):
+                raise ValueError("incompatible energy window")
+            return tuple(
+                Response(j, z["radius"].item(), z["release"], z[f"series{j}"]) for j in (0, 2)
+            )
         return tuple(
             Surface(
                 j,

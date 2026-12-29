@@ -144,7 +144,8 @@ void integrate_one(int nl,const double* a,const double* b,const double* w,const 
 }
 }
 
-extern "C" void wick(int worker,int stride,int n,int types,int start,const double* states,
+extern "C" void wick(int worker,int stride,int n,int types,int start,int compensated,
+                     const double* states,
                      const int* labels,const int* order,const double* params,const double* diff,
                      const double* shifts,const int* edges,const double* weights,const int* active,
                      double* result){
@@ -157,10 +158,23 @@ extern "C" void wick(int worker,int stride,int n,int types,int start,const doubl
             const int k=24*(labels[i]*types+labels[j]);
             auto calc=routines.begin()[order[i]+order[j]];
             auto dst=result+3*(std::size_t(i)*n+j);
+            double low[3]={};
             for(int p=0;p<24;++p,b+=15){
                 if(!active[k+p]) continue;
-                calc(order[i],a,b,weights+std::size_t(k+p)*270,active+k+p,params,diff,shifts,edges,dst);
+                double term[3]={};
+                calc(order[i],a,b,weights+std::size_t(k+p)*270,active+k+p,
+                     params,diff,shifts,edges,compensated?term:dst);
+                if(compensated){
+                    // The antisymmetrizer can nearly annihilate a primitive.
+                    // Retain the low words of each signed addition with TwoSum.
+                    for(int l=0;l<3;++l){
+                        double v=dst[l]+term[l], h=v-dst[l];
+                        low[l]+=(dst[l]-(v-h))+(term[l]-h);
+                        dst[l]=v;
+                    }
+                }
             }
+            if(compensated) for(int l=0;l<3;++l) dst[l]+=low[l];
         }
     }
 }

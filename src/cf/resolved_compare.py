@@ -3,6 +3,7 @@
 import argparse
 import math
 from collections import defaultdict
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
 import matplotlib as mpl
@@ -18,6 +19,11 @@ METRICS = ("gain", "j0_gain", "j2_gain", "events")
 LOGS = tuple(f"log10_{m}" for m in METRICS)
 CHANGES = tuple(f"{m}_change_pct" for m in METRICS)
 WINDOW = 3
+FAMILIES = {
+    "nested": "Scalar cluster projections",
+    "spinors": "S and D cluster waves",
+    "expanded": "Expanded closed channels",
+}
 # Treat a 1% tie within rounding error of the archived log10 values conservatively.
 LIMIT_PCT = 1.0 - 1.0e-11
 
@@ -32,7 +38,7 @@ def _sequence(scattering, cases):
             for r in _read(scattering / "convergence.csv")
         ]
     else:
-        raise ValueError("spinors requires scattering/sequence.csv")
+        raise ValueError(f"{scattering.parent.name} requires scattering/sequence.csv")
     groups = defaultdict(list)
     for row in rows:
         name, case, size = row["series"], row["case"], int(row["size"])
@@ -168,11 +174,21 @@ def assess(folder):
     return tables
 
 
-def _percent(x):
+def _percent(x, *, conservative=False):
     if x == 0:
         return "0%"
     if x < 0.01:
         return "<0.01%"
+    if conservative:
+        # Round the displayed maximum upward without obscuring a passing change.
+        if 0.99 < x < LIMIT_PCT:
+            return "<1%"
+        d = Decimal(str(x))
+        if x >= 1.0e6:
+            quantum = Decimal(1).scaleb(d.adjusted() - 2)
+            return f"{d.quantize(quantum, rounding=ROUND_CEILING):.2e}%"
+        quantum = Decimal("0.01") if x < 100 else Decimal(1)
+        return f"{d.quantize(quantum, rounding=ROUND_CEILING):,f}%"
     if 0.995 <= x < LIMIT_PCT:
         return "<1%"
     if x >= 1.0e6:
@@ -187,7 +203,10 @@ def _figure(summary, steps, traces, out):
     order = sorted(curves, key=lambda k: -curves[k][-1]["log10_gain"])
     top = len(range(0, len(order), 5))
     height = 4.9 + 2.05 * top
-    fig = Figure(figsize=(14, height), facecolor="white")
+    expanded = summary["model"] == "expanded"
+    limit = 10 if expanded else 8
+    wide = max(14, 1.66 * min(len(steps), limit))
+    fig = Figure(figsize=(wide, height), facecolor="white")
 
     def y(inches):
         return inches / height
@@ -195,8 +214,7 @@ def _figure(summary, steps, traces, out):
     def text(x, inch, label, color=INK, size=11, weight="normal", **kwargs):
         fig.text(x, y(inch), label, va="center", color=color, size=size, weight=weight, **kwargs)
 
-    model = {"spinors": "S and D cluster waves", "nested": "Scalar cluster projections"}
-    family = model[summary["model"]]
+    family = FAMILIES[summary["model"]]
     axis = summary["series"].replace("_", " ")
     text(0.045, height - 0.43, "Fusion gain as the nuclear basis grows", size=20, weight="bold")
     text(
@@ -228,14 +246,22 @@ def _figure(summary, steps, traces, out):
         ax.plot(sizes, gain, color=BLUE, lw=1.6, marker="o", markersize=3.7)
         ax.scatter(sizes[-1], gain[-1], color=GREEN, s=39, zorder=3, edgecolor="white")
 
-    note = "Showing the last eight increases. " if len(steps) > 8 else ""
-    steps = steps[-8:]
+    note = ""
+    if len(steps) > limit:
+        note = (
+            "Showing the last ten increases. " if expanded else "Showing the last eight increases. "
+        )
+    steps = steps[-limit:]
     text(0.045, 3.64, "Largest change across all direct drives", size=14, weight="bold")
     text(
         0.045,
         3.28,
         note
-        + "Each column compares a basis with the preceding size. Green cells show changes below 1%.",
+        + (
+            "Changes are rounded up for display. Green cells passed the 1% test before rounding."
+            if expanded
+            else "Each column compares a basis with the preceding size. Green cells show changes below 1%."
+        ),
         MUTED,
         10.8,
     )
@@ -274,7 +300,7 @@ def _figure(summary, steps, traces, out):
             table.text(
                 center,
                 i,
-                _percent(value),
+                _percent(value, conservative=expanded),
                 ha="center",
                 va="center",
                 color=GREEN if ok else ORANGE,
@@ -314,7 +340,8 @@ def render(source, out, series=("nested", "spinors")):
         study.save_csv(out / (name + ".csv"), rows)
 
     summary = max(
-        tables["stability"], key=lambda r: (r["model"] == "spinors", r["series"] == "compact")
+        tables["stability"],
+        key=lambda r: (tuple(FAMILIES).index(r["model"]), r["series"] == "compact"),
     )
 
     def select(name):
@@ -347,7 +374,7 @@ def main(argv=None):
     parser.add_argument(
         "--series",
         nargs="+",
-        choices=("nested", "spinors"),
+        choices=tuple(FAMILIES),
         default=("nested", "spinors"),
         help="model folders to include",
     )

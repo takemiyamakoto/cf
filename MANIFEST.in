@@ -10,3 +10,4 @@ recursive-include results/nuclear *.md *.csv *.npz *.json *.png
 recursive-include results/tensor *.md *.csv *.npz *.json *.png
 recursive-include results/coupled *.md *.csv *.npz *.json *.png
 recursive-include results/resolved *.md *.csv *.npz *.json *.png
+recursive-include results/continuum *.md *.csv *.npz *.json *.png

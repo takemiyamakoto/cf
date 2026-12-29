@@ -78,13 +78,14 @@ def _rates(pair, batch):
 
 
 def _variations(source, paths, reference, files):
-    rows = []
+    # Evaluate every nuclear variation on the same small batch before moving
+    # to the next set of energies. Cases with identical thresholds then reuse
+    # the cached free outgoing waves. Preserve the original case-major order.
+    cases = [(file, coupled.load(file), []) for file in files]
     keys = list(paths)
-    for file in files:
-        pair = coupled.load(file)
-        # Keep each batch of pole denominators small for high-rank matrices.
-        for offset in range(0, len(keys), 6):
-            group = keys[offset : offset + 6]
+    for offset in range(0, len(keys), 6):
+        group = keys[offset : offset + 6]
+        for file, pair, rows in cases:
             rates = _rates(pair, [paths[k] for k in group])
             for key, spectra in zip(group, rates, strict=True):
                 for temp, partial in zip(TEMPERATURES, spectra, strict=True):
@@ -97,7 +98,7 @@ def _variations(source, paths, reference, files):
                         dict(zip(KEY, key, strict=True))
                         | dict(temperature_k=temp, case=file.stem, **values)
                     )
-    return rows
+    return [row for _, _, rows in cases for row in rows]
 
 
 def _steps(rows, sequences):

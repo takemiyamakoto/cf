@@ -1,5 +1,7 @@
 # Scattering with both components of each bound cluster
 
+The [later study](expanded.md) adds virtual breakup, changes the radial matching and tests larger bases with mixed-precision solves. This page describes the original bound-cluster calculation.
+
 The earlier [projected calculation](coupled.md) discarded the internal D waves when forming separated clusters. It then shifted the thresholds to compensate for the missing binding. Here the scattering calculation uses the **whole finite S,D eigenvector** in every incident and product channel. Each cluster has the same intrinsic energy inside the channel products as in its isolated solution. No scalar renormalization or threshold shift is required.
 
 A complete four-body Hilbert space is infinite. This calculation resolves a specific omission from the earlier model. A finite basis still limits each bound state and the internal scattering wave, including virtual cluster excitations. It is a microscopic, effective-Hamiltonian calculation. It cannot establish an exact rate from fundamental interactions.

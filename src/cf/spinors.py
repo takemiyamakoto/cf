@@ -39,7 +39,7 @@ def _kernel():
         lib = ctypes.CDLL(str(binary))
     f = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
     i = np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")
-    lib.wick.argtypes = [ctypes.c_int] * 5 + [f, i, i, f, f, f, i, f, i, f]
+    lib.wick.argtypes = [ctypes.c_int] * 6 + [f, i, i, f, f, f, i, f, i, f]
     lib.wick.restype = None
     return lib
 
@@ -68,7 +68,7 @@ def _coefficients(J, keys, reduce):
     return w, active
 
 
-def elements(rows, J, fit, jobs, *, reduce=True, start=0):
+def elements(rows, J, fit, jobs, *, reduce=True, start=0, compensated=False):
     """Compute the lower triangle of N, H and the unit 2 fm four-body potential."""
     if not rows or not 0 <= start < len(rows) or jobs < 1 or J not in (0, 2):
         raise ValueError("invalid scattering matrix dimensions")
@@ -121,6 +121,7 @@ def elements(rows, J, fit, jobs, *, reduce=True, start=0):
         n,
         len(keys),
         start,
+        int(compensated),
         raw,
         labels,
         order,

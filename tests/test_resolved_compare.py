@@ -14,15 +14,19 @@ def _read(path):
         return list(csv.DictReader(f))
 
 
-def _data(root, name="spinors"):
+def _data(root, name="spinors", *, sizes=None):
     folder = root / name
     scattering = folder / "scattering"
     scattering.mkdir(parents=True)
     # The same endpoint belongs to two axes. Names intentionally sort out of order.
     cases = ("z", "a", "b", "c", "primary")
-    archive = [dict(case=c, compact=10 * i) for i, c in enumerate(cases)]
+    if sizes is None:
+        sizes = range(0, 50, 10)
+    else:
+        cases = (*[f"point{i}" for i in range(len(sizes) - 1)], "primary")
+    archive = [dict(case=c, compact=size) for size, c in zip(sizes, cases, strict=True)]
     save_csv(scattering / "convergence.csv", archive)
-    if name == "spinors":
+    if name in ("spinors", "expanded"):
         sequence = [dict(series="compact", case=r["case"], size=r["compact"]) for r in archive]
         sequence += [dict(series="radial", case=c, size=i + 1) for i, c in enumerate(cases[-3:])]
         save_csv(scattering / "sequence.csv", sequence)
@@ -132,3 +136,44 @@ def test_render_selected_folder(tmp_path):
     assert (out / "stability.png").read_bytes().startswith(b"\x89PNG")
     assert _read(out / "stability.csv")[0]["model"] == "nested"
     assert len(_read(out / "comparison.csv")) == 16
+
+
+def test_expanded_plot_and_default_selection(tmp_path, monkeypatch):
+    sizes = range(256, 2817, 256)
+    _data(tmp_path, "expanded", sizes=sizes)
+    _data(tmp_path, "nested")
+    _data(tmp_path, "spinors")
+    out = tmp_path / "reports"
+    figures = []
+    save = rc.Figure.savefig
+
+    def capture(fig, *args, **kwargs):
+        figures.append(fig)
+        save(fig, *args, **kwargs)
+
+    monkeypatch.setattr(rc.Figure, "savefig", capture)
+    cli = ["--source", str(tmp_path), "--out", str(out)]
+    rc.main([*cli, "--series", "expanded"])
+    summary = _read(out / "stability.csv")
+    assert {r["model"] for r in summary} == {"expanded"}
+    assert summary[0]["increases"] == "10" and summary[0]["series"] == "compact"
+    assert (out / "stability.png").read_bytes().startswith(b"\x89PNG")
+    fig = figures.pop()
+    assert "Expanded closed channels" in fig.texts[1].get_text()
+    headers = [t.get_text() for t in fig.axes[-1].texts if " → " in t.get_text()]
+    assert headers == [f"{a} → {b}" for a, b in zip(sizes, sizes[1:])]
+    # Supplying no --series keeps the earlier two-family replay and plot.
+    rc.main(cli)
+    assert {r["model"] for r in _read(out / "stability.csv")} == {"nested", "spinors"}
+    assert "S and D cluster waves" in figures.pop().texts[1].get_text()
+
+
+def test_conservative_percent_labels():
+    assert rc._percent(0.0, conservative=True) == "0%"
+    assert rc._percent(0.005, conservative=True) == "<0.01%"
+    assert rc._percent(0.5001, conservative=True) == "0.51%"
+    assert rc._percent(0.9901, conservative=True) == "<1%"
+    assert rc._percent(rc.LIMIT_PCT, conservative=True) == "1.00%"
+    assert rc._percent(1.0001, conservative=True) == "1.01%"
+    assert rc._percent(124.05, conservative=True) == "125%"
+    assert rc._percent(1.331e6, conservative=True) == "1.34e+6%"
