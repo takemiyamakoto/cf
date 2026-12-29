@@ -1,0 +1,358 @@
+{
+  "cube_side_a": 9.0,
+  "cutoff_ry": 56,
+  "density_ry": 580,
+  "hydrogen_sha256": "e03cd098d78e3eeb37cc9f790690f5827234cbc019fb621913391689a9ddacf7",
+  "hydrogen_upf": "H.pbe-rrkjus_psl.1.0.0.UPF",
+  "reference_a": 1.5,
+  "samples": [
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": 2.492660151874783,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 4.712525049568668e-07,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -1.9886518807638955,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": 2.565798811071464,
+        "nuclear_ha": 5.291772109027528,
+        "qe_version": "7.6",
+        "scf_error_ha": 1.683255529541169e-12,
+        "steps": 9
+      },
+      "r_a": 0.1
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": 0.8111840624619342,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 1.026555763538325e-06,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -1.2872263823892964,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": 0.8585458100366212,
+        "nuclear_ha": 3.527848072684175,
+        "qe_version": "7.6",
+        "scf_error_ha": 4.005615002858145e-11,
+        "steps": 8
+      },
+      "r_a": 0.15
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": 0.01775914145445112,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 2.52634239432809e-06,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.7851234741950921,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": 0.04666894749057127,
+        "nuclear_ha": 2.645886054512357,
+        "qe_version": "7.6",
+        "scf_error_ha": 2.520322621411349e-11,
+        "steps": 8
+      },
+      "r_a": 0.2
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -0.42253299839916325,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 3.203306992126134e-06,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.4707245897852668,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -0.4051771382578893,
+        "nuclear_ha": 2.116708843609304,
+        "qe_version": "7.6",
+        "scf_error_ha": 1.328156010485059e-11,
+        "steps": 8
+      },
+      "r_a": 0.25
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -0.8587481725983828,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 3.8136740789261706e-06,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.17751357845280527,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -0.8521676183780178,
+        "nuclear_ha": 1.511934888291272,
+        "qe_version": "7.6",
+        "scf_error_ha": 7.035426436105824e-12,
+        "steps": 9
+      },
+      "r_a": 0.35
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -0.9700717379745587,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 4.980394822893209e-06,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.10866163211667874,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -0.9660214461125216,
+        "nuclear_ha": 1.322943027254857,
+        "qe_version": "7.6",
+        "scf_error_ha": 8.138227662841784e-12,
+        "steps": 9
+      },
+      "r_a": 0.4
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.0935176511269258,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 1.436008433022986e-05,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.034002151734201284,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.092211044562932,
+        "nuclear_ha": 1.05835442180513,
+        "qe_version": "7.6",
+        "scf_error_ha": 5.38253282746144e-14,
+        "steps": 9
+      },
+      "r_a": 0.5
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.1465958157431768,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 2.2773886323196335e-05,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.00837035431575553,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.146231160360455,
+        "nuclear_ha": 0.881962018170612,
+        "qe_version": "7.6",
+        "scf_error_ha": 1.026234856834955e-11,
+        "steps": 9
+      },
+      "r_a": 0.6
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.166733598313919,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 3.7644151091658046e-05,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": -0.001976912543724934,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.166603897582689,
+        "nuclear_ha": 0.7055696145361264,
+        "qe_version": "7.6",
+        "scf_error_ha": 2.400214181449715e-11,
+        "steps": 8
+      },
+      "r_a": 0.75
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.1615625550662902,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 5.4376778082097114e-05,
+        "pyscf_version": "2.15.0",
+        "steps": 5
+      },
+      "delta_ev": -0.0011318523833345462,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.161463909723152,
+        "nuclear_ha": 0.6225614245907188,
+        "qe_version": "7.6",
+        "scf_error_ha": 1.813612508573618e-11,
+        "steps": 9
+      },
+      "r_a": 0.85
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.1257474069345461,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 0.0001927860685902757,
+        "pyscf_version": "2.15.0",
+        "steps": 5
+      },
+      "delta_ev": -0.0005994704904223397,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.125668326265111,
+        "nuclear_ha": 0.4810701917290307,
+        "qe_version": "7.6",
+        "scf_error_ha": 2.405198842441949e-11,
+        "steps": 16
+      },
+      "r_a": 1.1
+    },
+    {
+      "all_electron": {
+        "added_s_exponents": [
+          1608.0,
+          6432.0,
+          25728.0
+        ],
+        "basis": "unc-cc-pv5z",
+        "basis_size": 122,
+        "energy_ha": -1.0597456973781247,
+        "grid_level": 5,
+        "libxc_version": "7.1.2",
+        "min_overlap_eigenvalue": 0.002840111000741676,
+        "pyscf_version": "2.15.0",
+        "steps": 6
+      },
+      "delta_ev": 0.0,
+      "plane_wave": {
+        "cube_side_a": 9.0,
+        "cutoff_ry": 56,
+        "density_ry": 580,
+        "energy_ha": -1.059688646842877,
+        "nuclear_ha": 0.352784807260893,
+        "qe_version": "7.6",
+        "scf_error_ha": 2.628925973398853e-11,
+        "steps": 19
+      },
+      "r_a": 1.5
+    }
+  ]
+}

@@ -58,6 +58,7 @@ dev = [
     { name = "ruff" },
 ]
 dft = [
+    { name = "h5py" },
     { name = "pyscf" },
 ]
 
@@ -65,6 +66,7 @@ dft = [
 requires-dist = [
     { name = "ase", specifier = ">=3.24" },
     { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
+    { name = "h5py", marker = "extra == 'dft'", specifier = ">=3.10" },
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pyscf", marker = "extra == 'dft'", specifier = "==2.15.0" },

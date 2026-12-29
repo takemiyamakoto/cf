@@ -1,0 +1,161 @@
+[
+  {
+    "finer_grid": {
+      "added_s_exponents": [
+        1608.0,
+        6432.0,
+        25728.0
+      ],
+      "basis": "unc-cc-pv5z",
+      "basis_size": 122,
+      "energy_ha": 2.4926599689288578,
+      "grid_level": 6,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 4.712525049568668e-07,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    },
+    "higher_cutoff": {
+      "cube_side_a": 9.0,
+      "cutoff_ry": 84,
+      "density_ry": 580,
+      "energy_ha": 2.565575223236794,
+      "nuclear_ha": 5.291772109027528,
+      "qe_version": "7.6",
+      "scf_error_ha": 9.927977348056538e-12,
+      "steps": 10
+    },
+    "larger_box": {
+      "cube_side_a": 10.5,
+      "cutoff_ry": 56,
+      "density_ry": 580,
+      "energy_ha": 2.565798715641809,
+      "nuclear_ha": 5.291772109025648,
+      "qe_version": "7.6",
+      "scf_error_ha": 3.779077348813044e-13,
+      "steps": 9
+    },
+    "r_a": 0.1,
+    "smaller_basis": {
+      "added_s_exponents": [
+        330.56,
+        1322.24,
+        5288.96
+      ],
+      "basis": "unc-cc-pvqz",
+      "basis_size": 70,
+      "energy_ha": 2.493138369493619,
+      "grid_level": 5,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 1.694405543585521e-07,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    }
+  },
+  {
+    "finer_grid": {
+      "added_s_exponents": [
+        1608.0,
+        6432.0,
+        25728.0
+      ],
+      "basis": "unc-cc-pv5z",
+      "basis_size": 122,
+      "energy_ha": 0.017759143653576004,
+      "grid_level": 6,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 2.52634239432809e-06,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    },
+    "higher_cutoff": {
+      "cube_side_a": 9.0,
+      "cutoff_ry": 84,
+      "density_ry": 580,
+      "energy_ha": 0.04658976880216992,
+      "nuclear_ha": 2.645886054512357,
+      "qe_version": "7.6",
+      "scf_error_ha": 1.872116998337615e-12,
+      "steps": 8
+    },
+    "larger_box": {
+      "cube_side_a": 10.5,
+      "cutoff_ry": 56,
+      "density_ry": 580,
+      "energy_ha": 0.0466683254653919,
+      "nuclear_ha": 2.645886054512677,
+      "qe_version": "7.6",
+      "scf_error_ha": 3.188540064569084e-11,
+      "steps": 8
+    },
+    "r_a": 0.2,
+    "smaller_basis": {
+      "added_s_exponents": [
+        330.56,
+        1322.24,
+        5288.96
+      ],
+      "basis": "unc-cc-pvqz",
+      "basis_size": 70,
+      "energy_ha": 0.018217091186152334,
+      "grid_level": 5,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 2.935689021890076e-07,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    }
+  },
+  {
+    "finer_grid": {
+      "added_s_exponents": [
+        1608.0,
+        6432.0,
+        25728.0
+      ],
+      "basis": "unc-cc-pv5z",
+      "basis_size": 122,
+      "energy_ha": -1.0597456975656923,
+      "grid_level": 6,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 0.002840111000741676,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    },
+    "higher_cutoff": {
+      "cube_side_a": 9.0,
+      "cutoff_ry": 84,
+      "density_ry": 580,
+      "energy_ha": -1.059698524297747,
+      "nuclear_ha": 0.352784807260893,
+      "qe_version": "7.6",
+      "scf_error_ha": 2.16433102274847e-11,
+      "steps": 15
+    },
+    "larger_box": {
+      "cube_side_a": 10.5,
+      "cutoff_ry": 56,
+      "density_ry": 580,
+      "energy_ha": -1.059673079757646,
+      "nuclear_ha": 0.352784807259614,
+      "qe_version": "7.6",
+      "scf_error_ha": 3.149455848250266e-11,
+      "steps": 11
+    },
+    "r_a": 1.5,
+    "smaller_basis": {
+      "added_s_exponents": [
+        330.56,
+        1322.24,
+        5288.96
+      ],
+      "basis": "unc-cc-pvqz",
+      "basis_size": 70,
+      "energy_ha": -1.0596197903767477,
+      "grid_level": 5,
+      "libxc_version": "7.1.2",
+      "min_overlap_eigenvalue": 0.010491228676228034,
+      "pyscf_version": "2.15.0",
+      "steps": 6
+    }
+  }
+]

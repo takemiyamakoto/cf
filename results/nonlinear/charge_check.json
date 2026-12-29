@@ -1,0 +1,272 @@
+[
+  {
+    "deformation_max_e_a3": 3.16869974703593e-10,
+    "deformation_rms_e_a3": 5.364878072468283e-12,
+    "density_max_e_a3": 3.3672300503440056e-09,
+    "density_rms_e_a3": 4.238611044866542e-10,
+    "distance_a": 2.856230563382445,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD075_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.2047409170843366e-10,
+    "deformation_rms_e_a3": 5.287041821776202e-12,
+    "density_max_e_a3": 3.3736480276047587e-09,
+    "density_rms_e_a3": 4.1918411797871344e-10,
+    "distance_a": 2.716230563382445,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD075_+0.0000_4-5",
+    "point": 1
+  },
+  {
+    "deformation_max_e_a3": 3.0312219401196216e-10,
+    "deformation_rms_e_a3": 5.297428393671711e-12,
+    "density_max_e_a3": 3.366908529756074e-09,
+    "density_rms_e_a3": 4.2947695360475836e-10,
+    "distance_a": 2.4962305633824453,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD075_+0.0000_4-5",
+    "point": 2
+  },
+  {
+    "deformation_max_e_a3": 3.3447733471803076e-10,
+    "deformation_rms_e_a3": 1.3602951769241024e-11,
+    "density_max_e_a3": 3.373543222551234e-09,
+    "density_rms_e_a3": 4.209497271043872e-10,
+    "distance_a": 0.2,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD075_+0.0000_4-5",
+    "point": 10
+  },
+  {
+    "deformation_max_e_a3": 3.243101343031185e-10,
+    "deformation_rms_e_a3": 5.150971883317921e-12,
+    "density_max_e_a3": 3.3702995949624892e-09,
+    "density_rms_e_a3": 4.311839540739127e-10,
+    "distance_a": 2.8878240943658597,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 1.7875001478984132e-10,
+    "deformation_rms_e_a3": 5.2051494901172794e-12,
+    "density_max_e_a3": 3.369686751852896e-09,
+    "density_rms_e_a3": 4.195006013907386e-10,
+    "distance_a": 2.7478240943658596,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD_+0.0000_4-5",
+    "point": 1
+  },
+  {
+    "deformation_max_e_a3": 5.0046522481750344e-11,
+    "deformation_rms_e_a3": 5.152329724180767e-12,
+    "density_max_e_a3": 3.373463286493461e-09,
+    "density_rms_e_a3": 4.1080708838214237e-10,
+    "distance_a": 2.52782409436586,
+    "grid": [
+      60,
+      60,
+      60
+    ],
+    "offset": 1,
+    "path": "PdD_+0.0000_4-5",
+    "point": 2
+  },
+  {
+    "deformation_max_e_a3": 3.371844470301255e-11,
+    "deformation_rms_e_a3": 6.577462717558355e-12,
+    "density_max_e_a3": 3.36697958402965e-09,
+    "density_rms_e_a3": 2.761057731311601e-10,
+    "distance_a": 2.2199999999999998,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "TiD2_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.374059365235382e-11,
+    "deformation_rms_e_a3": 6.6523006524219455e-12,
+    "density_max_e_a3": 3.369367007621804e-09,
+    "density_rms_e_a3": 2.7282227516086155e-10,
+    "distance_a": 2.0799999999999996,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "TiD2_+0.0000_4-5",
+    "point": 1
+  },
+  {
+    "deformation_max_e_a3": 3.3712255209650266e-11,
+    "deformation_rms_e_a3": 6.5834144790986055e-12,
+    "density_max_e_a3": 3.3663898335589693e-09,
+    "density_rms_e_a3": 2.733967500138683e-10,
+    "distance_a": 1.8599999999999999,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "TiD2_+0.0000_4-5",
+    "point": 2
+  },
+  {
+    "deformation_max_e_a3": 3.3463676274436693e-10,
+    "deformation_rms_e_a3": 1.2585116636662291e-11,
+    "density_max_e_a3": 3.373934021055902e-09,
+    "density_rms_e_a3": 2.796145233558715e-10,
+    "distance_a": 0.2,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "TiD2_+0.0000_4-5",
+    "point": 8
+  },
+  {
+    "deformation_max_e_a3": 3.373554213759178e-11,
+    "deformation_rms_e_a3": 6.699753640148416e-12,
+    "density_max_e_a3": 3.3714684377628146e-09,
+    "density_rms_e_a3": 2.7846997193644583e-10,
+    "distance_a": 2.1949999999999994,
+    "grid": [
+      72,
+      72,
+      64
+    ],
+    "offset": 1,
+    "path": "TiD2_tet_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.374545087808656e-11,
+    "deformation_rms_e_a3": 6.524266751336076e-12,
+    "density_max_e_a3": 3.36851968540941e-09,
+    "density_rms_e_a3": 2.7173024265774934e-10,
+    "distance_a": 2.0549999999999993,
+    "grid": [
+      72,
+      72,
+      64
+    ],
+    "offset": 1,
+    "path": "TiD2_tet_+0.0000_4-5",
+    "point": 1
+  },
+  {
+    "deformation_max_e_a3": 3.366301681850814e-11,
+    "deformation_rms_e_a3": 5.3082793479453424e-12,
+    "density_max_e_a3": 3.37337713318675e-10,
+    "density_rms_e_a3": 7.006922917564848e-11,
+    "distance_a": 2.5995,
+    "grid": [
+      75,
+      75,
+      75
+    ],
+    "offset": 0,
+    "path": "YD2_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.367284229227607e-11,
+    "deformation_rms_e_a3": 5.11516149280028e-12,
+    "density_max_e_a3": 3.3739055993464717e-10,
+    "density_rms_e_a3": 7.962678980445611e-11,
+    "distance_a": 2.3875,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "ZrD15_+0.0000_4-6",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.373762380576295e-11,
+    "deformation_rms_e_a3": 5.184192752779699e-12,
+    "density_max_e_a3": 3.374100998598806e-10,
+    "density_rms_e_a3": 7.861230271193933e-11,
+    "distance_a": 2.2475,
+    "grid": [
+      72,
+      72,
+      72
+    ],
+    "offset": 1,
+    "path": "ZrD15_+0.0000_4-6",
+    "point": 1
+  },
+  {
+    "deformation_max_e_a3": 3.3736138882467515e-11,
+    "deformation_rms_e_a3": 5.957543513269583e-12,
+    "density_max_e_a3": 3.373590296007478e-10,
+    "density_rms_e_a3": 7.950188608710165e-11,
+    "distance_a": 2.2165,
+    "grid": [
+      75,
+      75,
+      72
+    ],
+    "offset": 1,
+    "path": "ZrD2_+0.0000_4-5",
+    "point": 0
+  },
+  {
+    "deformation_max_e_a3": 3.3727687309692556e-11,
+    "deformation_rms_e_a3": 5.923334506448578e-12,
+    "density_max_e_a3": 3.374154289303988e-10,
+    "density_rms_e_a3": 7.91246991125611e-11,
+    "distance_a": 2.0765,
+    "grid": [
+      80,
+      80,
+      72
+    ],
+    "offset": 1,
+    "path": "ZrD2_+0.0000_4-5",
+    "point": 1
+  }
+]

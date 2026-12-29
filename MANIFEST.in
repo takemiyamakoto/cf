@@ -4,3 +4,4 @@ recursive-include examples *.json *.cif
 recursive-include results/reference *.json *.csv *.png *.npz
 recursive-include tests *.py
 recursive-include results/screened *.md *.json *.csv *.png *.in *.npz
+recursive-include results/nonlinear *.md *.json *.csv *.png *.npz *.zip

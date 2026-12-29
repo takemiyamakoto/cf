@@ -64,9 +64,11 @@ def name(crystal, strain):
     return f"{crystal.name}_{strain:+.4f}"
 
 
-def input_text(a, mesh=4, sigma_ev=0.2, cutoff_ry=56, density_ry=580):
+def input_text(a, mesh=4, sigma_ev=0.2, cutoff_ry=56, density_ry=580, *, offset=0, forces=False):
     if not 1 <= mesh <= 80 or not 0.002 <= sigma_ev <= 1 or not 1 < cutoff_ry <= density_ry:
         raise ValueError("invalid pw.x settings")
+    if offset not in (0, 1):
+        raise ValueError("expected a zero or half-step k shift")
     symbols = a.get_chemical_symbols()
     species = sorted(set(symbols))
     nel = sum(ELECTRONS[s] for s in symbols)
@@ -77,7 +79,7 @@ def input_text(a, mesh=4, sigma_ev=0.2, cutoff_ry=56, density_ry=580):
 
     text = f"""&control
  calculation='scf', prefix='cf', outdir='./', pseudo_dir='./pseudo',
- disk_io='low', verbosity='low'
+ {"tprnfor=.true., " if forces else ""}disk_io='low', verbosity='low'
 /
 &system
  ibrav=0, nat={len(a)}, ntyp={len(species)}, nspin=1, nbnd={nb},
@@ -98,7 +100,7 @@ ATOMIC_SPECIES
         + "\nATOMIC_POSITIONS crystal\n"
     )
     text += "".join(f"{s} {vector(r)}\n" for s, r in zip(symbols, a.get_scaled_positions()))
-    return text + f"K_POINTS automatic\n{mesh} {mesh} {mesh} 0 0 0\n"
+    return text + f"K_POINTS automatic\n{mesh} {mesh} {mesh} {offset} {offset} {offset}\n"
 
 
 def prepare(
@@ -197,7 +199,7 @@ def _vec(text):
     return list(map(float, text.split()))
 
 
-def parse_xml(path):
+def parse_xml(path, *, offset=0):
     """Read a spin-degenerate QE XML output in Hartree atomic units."""
     from xml.etree.ElementTree import parse
 
@@ -222,8 +224,10 @@ def parse_xml(path):
     atoms = a.findall("atomic_positions/atom")
     samples = b.findall("ks_energies")
     mesh = b.find("starting_k_points/monkhorst_pack")
-    if any(int(mesh.get("k" + str(i))) for i in (1, 2, 3)):
-        raise ValueError("expected a Gamma-centred mesh")
+    if any(int(mesh.get("k" + str(i))) != offset for i in (1, 2, 3)):
+        raise ValueError(
+            "expected a Gamma-centred mesh" if offset == 0 else "expected a half-shifted mesh"
+        )
     bands = np.array([_vec(k.findtext("eigenvalues")) for k in samples]) * HA_EV
     if bands.shape != (int(b.findtext("nks")), int(b.findtext("nbnd"))):
         raise ValueError("incomplete band table")
