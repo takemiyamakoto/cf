@@ -157,6 +157,8 @@ def _states(
     levels: int,
     dx: float,
     charge: float = _COULOMB,
+    *,
+    gap_floor_ev: float | None = None,
 ) -> Spectrum:
     # The inner wall can at most compress the harmonic states into a half
     # oscillator. Extend past that turning point by eight oscillator lengths.
@@ -181,7 +183,10 @@ def _states(
         energies, residual = _numerov_refine(v, dx, energies, u)
         if residual < 2e-10:
             break
-    if residual > 1e-8 or np.any(np.diff(energies) < 0.1 * quantum):
+    # A symmetric double well can have a tunneling doublet much closer
+    # than the oscillator spacing used to choose the computational grid.
+    gap_floor = 0.1 * quantum if gap_floor_ev is None else gap_floor_ev
+    if residual > 1e-8 or np.any(np.diff(energies) < gap_floor):
         raise ArithmeticError("unresolved eigenpair, reduce dx_a")
     contacts = np.empty(levels)
     for j, energy in enumerate(energies):

@@ -110,10 +110,10 @@ def paths():
 
 
 def datasets():
-    """Higher-resolution PdD at all three strains and unstrained PdD₀.₇₅."""
+    """Include higher-resolution PdD and PdD₀.₇₅ at all three strains."""
     for name, c, strain, bond, count in paths():
         yield "paths", 2, name, c, strain, bond, count
-        if c.name == "PdD" or (strain == 0 and c.name == "PdD075"):
+        if c.name in ("PdD", "PdD075"):
             yield "fine", 4, name, c, strain, bond, count
 
 

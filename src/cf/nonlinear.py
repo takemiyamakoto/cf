@@ -18,6 +18,7 @@ from . import approach, dynamics, pair, study
 
 VARIANTS = ("direct", "molecule", "early_join", "quartic", "soft", "stiff")
 C = pair._COULOMB
+MAX_STEP_FS = 10.0
 
 
 class Surface:
@@ -106,11 +107,30 @@ class Mesh:
     dx_a: float = 0.003
     steps: int = 40
 
+    def steps_for_gap(self, gap_ev):
+        """Resolve long carrier periods while preserving the refinement ratio."""
+        if not math.isfinite(gap_ev) or gap_ev <= 0:
+            raise ValueError("a finite positive transition energy is required")
+        period_fs = 2 * math.pi * dynamics.HBAR / gap_ev
+        if type(self.steps) is not int or not 12 <= self.steps <= 4096:
+            raise ValueError("invalid steps per cycle")
+        steps = self.steps
+        target_fs = MAX_STEP_FS * min(1.0, Mesh.steps / steps)
+        while period_fs > target_fs * steps:
+            steps *= 2
+            if steps > 4096:
+                raise ValueError("transition too slow for the time grid")
+        return steps
+
 
 def spectrum(potential, mesh=Mesh()):
     # This quantum only sets numerical domain and eigenvector initialization.
     # The entire potential and all actual transition energies come from the path.
-    s = pair._states(potential, potential.reference, 0.025, mesh.levels, mesh.dx_a)
+    # Resolve small splittings independently of that domain scale. Require
+    # a gap at least 1,000 times the absolute eigensolver residual limit.
+    s = pair._states(
+        potential, potential.reference, 0.025, mesh.levels, mesh.dx_a, gap_floor_ev=1.0e-5
+    )
     norm_error = float(np.max(np.abs(s.psi @ s.psi.T * s.dx_a - np.eye(mesh.levels))))
     if norm_error > 1e-6 or np.max(np.abs(s.psi[:, -2:])) > 1e-6:
         raise ArithmeticError("check eigenvectors or extend the radial domain")
@@ -127,6 +147,9 @@ def run(record, variant="direct", molecule=None, mesh=Mesh()):
     """At each strain and orbit, retune the carrier to the actual first gap."""
     potential = Surface(record, variant, molecule)
     s, norm_error, match_min = spectrum(potential, mesh)
+    # A nearly degenerate doublet can make a fixed count of samples per
+    # carrier cycle much too coarse for the higher transitions and the bath.
+    steps = mesh.steps_for_gap(s.energies_ev[1] - s.energies_ev[0])
     base = dict(
         material=record["material"],
         strain=record["strain"],
@@ -136,7 +159,7 @@ def run(record, variant="direct", molecule=None, mesh=Mesh()):
         variant=variant,
         levels=mesh.levels,
         dx_a=mesh.dx_a,
-        steps=mesh.steps,
+        steps=steps,
         distance_a=record["reference_a"],
         gap_mev=1000 * (s.energies_ev[1] - s.energies_ev[0]),
         ground_ev=s.energies_ev[0],
@@ -164,7 +187,7 @@ def run(record, variant="direct", molecule=None, mesh=Mesh()):
             temperature_k=plan.drive_temperature_k,
             phase_deg=phase,
             coupling=plan.couplings[0],
-            steps_per_cycle=mesh.steps,
+            steps_per_cycle=steps,
             relaxation_fs=plan.relaxation_fs,
             dephasing_fs=plan.dephasing_fs,
         )
@@ -276,7 +299,10 @@ def _refine(records, driven):
     selected = {
         _key(max(direct, key=lambda r: r[m])) for m in ("log10_gain", "max_edge_contact_fraction")
     }
-    selected.update(_key(r) for r in direct if r["mesh"] == 4)
+    selected.update(_key(r) for r in direct if r["mesh"] == 4 or r["steps"] > Mesh.steps)
+    fine = {_key(d)[:3]: d["mesh"] for d in direct if d["mesh"] > 2}
+    preferred = [d for d in direct if d["mesh"] == fine.get(_key(d)[:3], 2)]
+    selected.add(_key(max(preferred, key=lambda d: d["log10_gain"])))
     rows = []
     for rec in records:
         if _label(rec) not in selected:
@@ -319,6 +345,7 @@ def aggregate(points, thermal, driven, out, refined=()):
         electronic_points=len(points),
         paths=len({_key(d) for d in driven}),
         mesh_settings=asdict(Mesh()),
+        max_step_fs=MAX_STEP_FS,
         variants=table,
         all_rows=_results(driven),
         all_direct=_results([d for d in driven if d["variant"] == "direct"]),

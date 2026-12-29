@@ -105,3 +105,18 @@ def test_wkb_diagnostic_against_coulomb_integral():
     assert edges[0] == 0.2
     expected = np.pi * nl.C / (np.sqrt(energy * pair._KINETIC) * np.log(10))
     assert float(decades.sum()) == pytest.approx(expected, rel=1e-11)
+
+
+def test_long_carrier_periods():
+    # Expanded PdD has an especially narrow doublet on the coarse k mesh.
+    for gap_mev, expected in [(38.0, 40), (6.88, 80), (1.56, 320)]:
+        gap_ev = gap_mev * 1e-3
+        assert nl.Mesh().steps_for_gap(gap_ev) == expected
+        assert nl.Mesh(64, 0.0015, 160).steps_for_gap(gap_ev) == 4 * expected
+        assert 2 * np.pi * nl.dynamics.HBAR / gap_ev / expected <= nl.MAX_STEP_FS
+    assert nl.Mesh(steps=20).steps_for_gap(0.012) == 40
+    with pytest.raises(ValueError):
+        nl.Mesh(steps=0).steps_for_gap(0.025)
+    for invalid in [0.0, -1.0, 1e-8, np.inf, np.nan]:
+        with pytest.raises(ValueError):
+            nl.Mesh().steps_for_gap(invalid)
