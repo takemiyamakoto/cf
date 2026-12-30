@@ -20,14 +20,16 @@ The [historical comparison](nuclear/history.csv) gives **1.124944%** for the old
 
 ## Electronic grids
 
-All 39 bond and strain paths now have 2³ and 4³ momentum grids. The 6³ grid is complete on 34 paths. The archive includes 448 combinations of path, inner quadrature and momentum mesh. We calculated all six reaction channels for 41,216 driven settings and 20,608 thermal settings across 23 nuclear solutions.
+All 39 bond and strain paths now have 2³ and 4³ momentum grids. The 6³ grid is complete on 36 paths. The archive includes 456 combinations of path, inner quadrature and momentum mesh. We calculated all six reaction channels for 41,952 driven settings and 20,976 thermal settings across 23 nuclear solutions.
 
 - **Real-space integration.** All 39 paths passed three successive refinements at fixed Γ sampling. The largest change across the three steps was 0.07776%.
-- **Momentum sampling.** Of the 34 paths tested from 4³ to 6³, 3 changed by less than 1% in every rate for both driven and thermal conditions. No path passed the preceding 2³ to 4³ step. No crystal has three consecutive passes for every bond and strain.
+- **Momentum sampling.** No path passed the 2³ to 4³ step. From 4³ to 6³, 3 of 36 paths passed. A pass requires less than 1% change in every rate for both driven and thermal conditions. No crystal has three consecutive passes for every bond and strain.
 
-The [comparison by bond and strain](momentum.md) shows both steps separately. At 6³ the worst rate change in PdD was 520.48%. Its leading gain is particularly sensitive to the momentum mesh. The unstrained cubic TiD₂ path changed by 12.18%, down from 112.67% on the preceding step.
+The [comparison by bond and strain](momentum.md) shows each step separately. At 6³ the worst rate change in PdD was 520.48%. Its leading gain is particularly sensitive to the momentum mesh. The unstrained cubic TiD₂ path changed by 12.18%, down from 112.67% on the preceding step.
 
-The unstrained YD₂ path changed by up to **35.55%** under the drive and **38.16%** at thermal equilibrium from 4³ to 6³. The archived comparison combines the [previous 444 settings](https://github.com/takemiyamakoto/cf/tree/f71e06b/results/refined) with all four inner grids for the [new surface](outer/k6/YD2_+0.0000_4-5). A disk reserve paused the full replay after 384 settings, including the four new ones. All 380 repeated tables matched their previous values byte for byte after decompression. We checked all 448 saved tables independently by summing the six reaction channels and recalculating the energy return for every pulse.
+The unstrained YD₂ path changed by up to **35.55%** under the drive and **38.16%** at thermal equilibrium from 4³ to 6³. The [earlier snapshot](https://github.com/takemiyamakoto/cf/tree/318e12f/results/refined) records the interruption during the 34-path replay. The resumed scan completed that comparison. We independently summed the six reaction channels and checked the energy return for every pulse in this archive.
+
+The original plane-wave logs reported floating-point exceptions at exit. All 710 archived XML outputs passed the convergence and finiteness checks. A [revised solver and matched controls](../../docs/refined.md#isolating-the-floating-point-signals) reproduced the tested electronic energies and forces without those warnings. We retained the original evidence for the rate comparison.
 
 The table selects the highest gain among the latest available inputs per path for each crystal. Each rate is a pulse average for one pair. Each of the last two columns gives the worst final step across the available paths, both driven and thermal, including every nuclear response. These tests use the same physical settings on each side. They can involve a different path from the maximizing pulse. The [coverage table](coverage.csv) records missing or insufficient levels and the [leader table](leaders.csv) also gives a common-resolution comparison within each material.
 
@@ -42,7 +44,7 @@ The table selects the highest gain among the latest available inputs per path fo
 | TiD₁.₅ · order 3 | 6³ | 2.34 × 10⁻⁹⁸ | 2.72 × 10⁻¹⁰² | 0.00796% | 5.179% |
 | PdD₀.₇₅ | 6³ | 4.60 × 10⁻¹⁰⁰ | 2.09 × 10⁻¹⁰² | 0.000437% | 121.1% |
 | ZrD₁.₅ | 4³ | 1.60 × 10⁻¹⁰² | 2.11 × 10⁻¹⁰⁶ | 0.00713% | 140.3% |
-| YD₂ | 6³ | 6.44 × 10⁻¹⁰⁴ | 3.40 × 10⁻¹⁰⁷ | 0.00128% | 87.71% |
+| YD₂ | 6³ | 6.44 × 10⁻¹⁰⁴ | 3.40 × 10⁻¹⁰⁷ | 0.00128% | 39.65% |
 
 ![Rate changes and provisional energy returns for ten crystals](grids.png)
 

@@ -130,4 +130,42 @@ Once each path has a refined surface, the report also counts the minimum work be
 
 The [storage control](../results/refined/storage-control.zip) compares two runs of the same small periodic two-deuteron cell in Quantum ESPRESSO 7.6. The control used 20/160 Ry cutoffs and a 7 bohr cubic cell. It is excluded from the crystal rankings. Each 10³ calculation started from a separate copy of the same 8³ density. The input decks differ only in the storage mode. The `medium` run produced 110 portable wavefunction files. The `nowf` run produced none. The absolute energy difference was 3.89 × 10⁻¹⁵ Hartree and the maximum force component difference was 1.01 × 10⁻¹⁷ Hartree per bohr.
 
-Both modes reported floating-point flags for invalid operations, division by zero, overflow and underflow at exit. The archive of 34 paths through 6³ and five through 4³ contains 686 plane-wave logs in `outer/`, including repeated equilibrium points. They also reported floating-point flags. All 686 XML records had successful status, finite total energies, forces, Fermi levels, eigenvalues and occupations, and residuals below 5 × 10⁻⁸ Hartree. These checks constrain the reported outputs. They do not identify the operation that raised each flag or establish absolute rate accuracy.
+Both storage modes originally reported invalid operations, division by zero, overflow and underflow at exit. The [36-path comparison](../results/refined/momentum.md) has 710 such logs in `outer/`, including repeated equilibrium points. All 710 XML records had successful status, finite total energies, forces, Fermi levels, eigenvalues and occupations, and residuals below 5 × 10⁻⁸ Hartree. The old logs are preserved. A successful repeat on a subset cannot rule out numerical issues elsewhere.
+
+### Isolating the floating-point signals
+
+The [backend controls](../results/refined/backend-control.zip) contain direct matrix tests, diagnostic call stacks and matched solver outputs. The checks separate several sources of the same flags.
+
+1. [Exact real and complex products](../examples/blas_flags.c) of square all-ones matrices returned the expected integers. At sizes 16 and 64, Apple Accelerate raised all four flags on this Mac. OpenBLAS returned the same answers with none of the four flags. This is consistent with [the Arm SME floating-point status behavior described by NumPy](https://github.com/numpy/numpy/pull/29223). The 1 × 1 products were clean in both libraries.
+2. The tiny shifted 2³ calculation used a separate diagnostic executable for each backend. We enabled hardware exceptions individually before MPI startup. The first invalid and zero-division traps were inside Accelerate's complex triangular solve. The underflow trap was in the LAPACK routine DLAGTS. Switching only the BLAS and LAPACK dependency to OpenBLAS 0.3.34 retained the invalid and zero-division traps in `ztrsv_CUN`, called during the generalized Hermitian eigensolve. The binary evaluated both reciprocal ratios before selecting a result. The [source](https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.34/driver/level2/ztrsv_U.c) uses alternative branches. With a real nonzero diagonal, evaluating the unused ratio can divide by zero.
+3. The revised build keeps OpenBLAS for matrix products and uses nine [reference LAPACK and BLAS routines](https://github.com/Reference-LAPACK/lapack/tree/v3.12.1) for the affected solves and their callers. These were compiled without fast math or multiply-add contraction. The small calculation completed with all four traps enabled simultaneously in the diagnostic build. The production build [checks the four sticky flags](../examples/qe_flags.c) before shutdown and exits unsuccessfully if any are set. It keeps the normal Fortran exit diagnostics. It also checks that OpenBLAS reports one thread.
+
+The archive's `trace/` directory contains selected diagnostic lines. The tags `diagnose`, `openblas` and `strict` denote Accelerate, OpenBLAS alone and OpenBLAS with the reference routines. The suffix is the exception mask, with bits 1, 2, 4 and 8 for invalid, zero division, overflow and underflow. Zero leaves traps off. The absence of a trap in one test cannot establish that every historical signal came from the same operation.
+
+### Matched electronic controls
+
+The new runs used the original input decks and verified starting charge files. The two-deuteron control and the expanded PdD equilibrium geometry exercise the same file formats as the scan. The PdD equilibrium forces vanish by symmetry. The nonzero forces in the small cell provide a separate comparison. The limits for these checks were 5 × 10⁻⁸ Hartree for energy and 10⁻⁶ Hartree per bohr for any force component. The three matched runs passed without warnings.
+
+| System | Grid | Storage | Absolute energy change (Ha) | Largest force component change (Ha/bohr) |
+|---|---:|---|---:|---:|
+| Two deuterons | 10³ | nowf | 1.55 × 10⁻¹⁴ | 3.15 × 10⁻¹⁸ |
+| Two deuterons | 10³ | medium | 1.13 × 10⁻¹⁴ | 7.90 × 10⁻¹⁹ |
+| PdD at +2% strain | 6³ | nowf | 4.66 × 10⁻¹² | 0 |
+
+The comparison checks electronic energies and forces. Those tolerances are separate from the three successive 1% rate tests. The [test suite](../tests/test_qe_controls.py) checks the matched inputs, seed digests, finite output data and differences. The [exception tests](../tests/test_qe_flags.py) inject each flag separately and check the failure status.
+
+### Rebuilding for Apple Silicon
+
+This is a local, single-process build for the conda-forge arm64 QE package `qe-7.6-mpi_mpich_hf18eed4_4` with its original static libraries and modules, OpenBLAS 0.3.34, GNU Fortran 16.2 and Apple clang. It requires Xcode command line tools. Use the original [QE 7.6 main program](https://github.com/QEF/q-e/blob/qe-7.6/PW/src/pwscf.f90). The [build script](../examples/build_pw_openblas.sh) checks the main program and [nine source digests](../examples/reference_lapack.sha256) before compiling. It downloads the individual files from the reference LAPACK release unless `CF_LAPACK_SOURCES` names a directory already containing those files. No third-party solver binaries are distributed here.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+mkdir -p run/checked
+curl -fsSL https://raw.githubusercontent.com/QEF/q-e/qe-7.6/PW/src/pwscf.f90 \
+    -o run/checked/pwscf.f90
+examples/build_pw_openblas.sh "$QE_PREFIX" "$GFORTRAN" \
+    run/checked/pwscf.f90 run/checked/pw.x
+python -m pytest -q tests/test_qe_flags.py tests/test_qe_controls.py
+```
+
+Set `QE_PREFIX` to the QE environment directory and `GFORTRAN` to the compatible compiler path. Pass the new executable as `--pw run/checked/pw.x` to the supervisor. The script creates a separate executable and refuses to overwrite an existing file. The exact matrix test must pass before the build proceeds. To repeat the Accelerate comparison on the same platform, compile `examples/blas_flags.c` with `clang -O2 -std=c11 -framework Accelerate`. The program prints CSV and returns 1 on incorrect entries or any of the four monitored flags. Only this isolated test clears flags immediately before each product.
