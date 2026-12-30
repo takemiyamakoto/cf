@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from cf.learned.makoto import Kamotsu, LearnError, find_binary
 
 from cf.energy import hot
 from cf.energy import plasma_search as ps
+from cf.learned.makoto import Kamotsu, LearnError, find_binary
 
 RESULTS = Path(__file__).resolve().parents[1] / "results/plasma_search"
 
