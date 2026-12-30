@@ -1,0 +1,217 @@
+method,seed,round,architecture,rows,status,max_error,chosen,holdout_error,proposal_error
+learn,0,1,affine,24,ok,12.05,True,,14.191250819795538
+learn,0,1,relu,24,ok,4.31,False,,4.096250819795543
+learn,0,1,polynomial,24,exit 101: thread 'main' (24457017) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,2,affine,28,ok,14.15,False,,8.741436418945034
+learn,0,2,relu,28,ok,4.53,True,,1.8195690287249526
+learn,0,2,polynomial,28,exit 101: thread 'main' (24474788) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,3,affine,32,ok,15.16,False,,3.4160504843102437
+learn,0,3,relu,32,ok,4.86,True,,1.7760504843102431
+learn,0,3,polynomial,32,exit 101: thread 'main' (24495489) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,4,affine,36,ok,15.59,False,,3.515671739485235
+learn,0,4,relu,36,ok,5.17,True,,0.5593282605147607
+learn,0,4,polynomial,36,exit 101: thread 'main' (24519657) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,5,affine,40,ok,15.54,False,,2.465714473229589
+learn,0,5,relu,40,ok,5.19,True,,1.8996688342508214
+learn,0,5,polynomial,40,exit 101: thread 'main' (24545048) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,6,affine,44,ok,15.51,False,,2.934213660623108
+learn,0,6,relu,44,ok,4.87,True,,1.2733825065572972
+learn,0,6,polynomial,44,exit 101: thread 'main' (24573938) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,0,7,affine,48,ok,15.59,False,,3.8688860999314265
+learn,0,7,relu,48,ok,5.11,True,,0.8411139000685779
+learn,0,7,polynomial,48,ok,0.67,False,,5.003886099931421
+learn,0,8,affine,52,ok,15.47,False,,3.7733986088452696
+learn,0,8,relu,52,ok,4.98,True,,0.6391013911547319
+learn,0,8,polynomial,52,ok,1.19,False,,2.6783986088452707
+learn,0,9,affine,56,ok,15.73,False,,6.067183242187234
+learn,0,9,relu,56,ok,4.98,True,,1.0079063111191964
+learn,0,9,polynomial,56,ok,1.12,False,,1.8021832421872332
+learn,0,10,affine,60,ok,15.98,False,,4.665793869799842
+learn,0,10,relu,60,ok,4.91,True,,1.5953566053862893
+learn,0,10,polynomial,60,ok,1.29,False,,1.5580738787681234
+learn,0,11,affine,64,ok,15.59,False,,4.062897633781521
+learn,0,11,relu,64,ok,4.9,True,,1.1386483998636976
+learn,0,11,polynomial,64,ok,1.41,False,,1.4615541048925351
+learn,0,12,affine,68,ok,16.43,False,,3.2694549221215787
+learn,0,12,relu,68,ok,4.9,True,,2.449501436281597
+learn,0,12,polynomial,68,ok,1.58,False,,0.9384960712445825
+learn,1,1,affine,24,ok,12.79,True,,19.14206981948218
+learn,1,1,relu,24,ok,6.95,False,,1.8450691748538883
+learn,1,1,polynomial,24,exit 101: thread 'main' (24463210) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,2,affine,28,ok,17.18,False,,11.572913444715901
+learn,1,2,relu,28,ok,7.19,True,,4.592362465588074
+learn,1,2,polynomial,28,exit 101: thread 'main' (24481205) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,3,affine,32,ok,19.6,False,,7.004203736542998
+learn,1,3,relu,32,ok,7.55,True,,2.1489981255099018
+learn,1,3,polynomial,32,exit 101: thread 'main' (24503058) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,4,affine,36,ok,19.45,False,,11.794926366838778
+learn,1,4,relu,36,ok,7.57,True,,3.0924263668387866
+learn,1,4,polynomial,36,exit 101: thread 'main' (24528810) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,5,affine,40,ok,23.71,False,,10.042000595216834
+learn,1,5,relu,40,ok,7.77,True,,1.0875251789605542
+learn,1,5,polynomial,40,exit 101: thread 'main' (24555033) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,6,affine,44,ok,23.34,False,,5.5808130637502025
+learn,1,6,relu,44,ok,7.67,True,,1.0616869362497958
+learn,1,6,polynomial,44,exit 101: thread 'main' (24585002) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,1,7,affine,48,ok,23.34,False,,5.266358317163409
+learn,1,7,relu,48,ok,8.11,True,,2.401141682836588
+learn,1,7,polynomial,48,ok,1.19,False,,0.7280294868056032
+learn,1,8,affine,52,ok,23.34,False,,11.79173208393225
+learn,1,8,relu,52,ok,7.85,False,,6.701732083932253
+learn,1,8,polynomial,52,ok,1.22,True,,12.010767916067747
+learn,1,9,affine,56,ok,23.42,False,,4.098470602901848
+learn,1,9,relu,56,ok,8.23,True,,0.5380133956163142
+learn,1,9,polynomial,56,ok,1.5,False,,2.0245425141505073
+learn,1,10,affine,60,ok,23.29,False,,9.113884182758753
+learn,1,10,relu,60,ok,8.31,True,,1.0814670317445447
+learn,1,10,polynomial,60,ok,1.47,False,,3.838399285549972
+learn,1,11,affine,64,ok,23.65,False,,8.623253192332346
+learn,1,11,relu,64,ok,8.19,True,,2.2167729772015186
+learn,1,11,polynomial,64,ok,1.79,False,,1.283287173747965
+learn,1,12,affine,68,ok,23.88,False,,5.747857984592947
+learn,1,12,relu,68,ok,8.19,True,,2.070406398457088
+learn,1,12,polynomial,68,ok,1.83,False,,1.4930854238479654
+learn,2,1,affine,24,ok,11.68,True,,8.25134898746568
+learn,2,1,relu,24,ok,6.45,False,,6.049344806724335
+learn,2,1,polynomial,24,exit 101: thread 'main' (25318822) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,2,affine,28,ok,12.34,False,,15.341735545283186
+learn,2,2,relu,28,ok,8.06,True,,7.709235545283187
+learn,2,2,polynomial,28,exit 101: thread 'main' (25338833) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,3,affine,32,ok,15.01,False,,3.218085627490563
+learn,2,3,relu,32,ok,6.97,True,,1.5580856274905628
+learn,2,3,polynomial,32,exit 101: thread 'main' (25382445) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,4,affine,36,ok,15.04,False,31.64,7.519049623502919
+learn,2,4,relu,36,ok,6.78,True,12.35,0.8590496235029157
+learn,2,4,polynomial,36,exit 101: thread 'main' (25490680) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,5,affine,40,ok,15.04,False,14.74,7.447253383005233
+learn,2,5,relu,40,ok,6.73,True,3.32,0.12848420257115123
+learn,2,5,polynomial,40,exit 101: thread 'main' (25524621) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,6,affine,44,ok,15.04,False,19.67,7.300478096267334
+learn,2,6,relu,44,ok,6.73,True,9.39,1.4710564569884461
+learn,2,6,polynomial,44,exit 101: thread 'main' (25561962) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,2,7,affine,48,ok,16.29,False,18.65,1.596382683042389
+learn,2,7,relu,48,ok,6.75,True,6.79,2.076117316957607
+learn,2,7,polynomial,48,ok,0.37,False,0.37,1.6810861679660078
+learn,2,8,affine,52,ok,16.52,False,16.16,9.745621562756245
+learn,2,8,relu,52,ok,6.63,False,9.09,2.250621562756244
+learn,2,8,polynomial,52,ok,0.65,True,0.59,7.649378437243756
+learn,2,9,affine,56,ok,18.32,False,30.5,3.4850694454560625
+learn,2,9,relu,56,ok,7.04,True,12.77,0.869307231272682
+learn,2,9,polynomial,56,ok,1.25,False,0.78,1.3724305545439428
+learn,2,10,affine,60,ok,18.29,False,31.09,6.513245897059257
+learn,2,10,relu,60,ok,6.95,True,14.18,2.199224875324898
+learn,2,10,polynomial,60,ok,1.35,False,0.61,0.6442541029407458
+learn,2,11,affine,64,ok,17.35,False,22.06,2.1991373859328647
+learn,2,11,relu,64,ok,7.23,False,8.31,0.9925111445571417
+learn,2,11,polynomial,64,ok,1.41,True,0.54,2.4008626140671403
+learn,2,12,affine,68,ok,17.35,False,13.98,4.141260591468118
+learn,2,12,relu,68,ok,7.12,False,8.75,4.723760591468114
+learn,2,12,polynomial,68,ok,1.54,True,0.51,5.289970430950545
+learn,3,1,affine,24,ok,9.86,True,24.41,7.050108410409804
+learn,3,1,relu,24,ok,3.51,False,22.14,1.7987945159078507
+learn,3,1,polynomial,24,exit 101: thread 'main' (25503054) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,2,affine,28,ok,9.03,False,14.31,4.9878488147969335
+learn,3,2,relu,28,ok,3.54,True,4.12,3.6216753905161063
+learn,3,2,polynomial,28,exit 101: thread 'main' (25532601) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,3,affine,32,ok,9.2,False,15.88,3.566200235124743
+learn,3,3,relu,32,ok,4.74,True,10.08,2.3816544583526493
+learn,3,3,polynomial,32,exit 101: thread 'main' (25577364) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,4,affine,36,ok,9.47,False,7.93,4.73854347310008
+learn,3,4,relu,36,ok,5.05,True,3.49,2.478013698808496
+learn,3,4,polynomial,36,exit 101: thread 'main' (25597524) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,5,affine,40,ok,9.86,False,11.1,8.732883228005242
+learn,3,5,relu,40,ok,4.55,True,6.33,0.7964725130444918
+learn,3,5,polynomial,40,exit 101: thread 'main' (25618313) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,6,affine,44,ok,9.85,False,14.01,1.3422636051079202
+learn,3,6,relu,44,ok,5.36,True,10.09,1.2267313575670329
+learn,3,6,polynomial,44,exit 101: thread 'main' (25637304) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,3,7,affine,48,ok,9.83,False,11.44,2.3034238368726285
+learn,3,7,relu,48,ok,4.55,True,3.18,1.7962076186224785
+learn,3,7,polynomial,48,ok,0.98,False,0.3,3.9109238368726267
+learn,3,8,affine,52,ok,9.85,False,8.01,1.0032993151929652
+learn,3,8,relu,52,ok,4.55,True,4.38,1.5607993151929662
+learn,3,8,polynomial,52,ok,1.1,False,1.07,0.3582932338494018
+learn,3,9,affine,56,ok,9.85,True,10.39,3.1650751351016595
+learn,3,9,relu,56,ok,4.55,False,4.11,2.2755865818259657
+learn,3,9,polynomial,56,ok,1.1,False,1.07,1.4423846127423658
+learn,3,10,affine,60,ok,9.92,False,13.29,3.1196668224269395
+learn,3,10,relu,60,ok,5.22,False,3.18,4.347572982585515
+learn,3,10,polynomial,60,ok,1.28,True,0.91,5.239927017414486
+learn,3,11,affine,64,ok,10.11,True,12.69,2.326234120656423
+learn,3,11,relu,64,ok,5.36,False,6.16,1.3475406097289415
+learn,3,11,polynomial,64,ok,1.72,False,1.12,1.0906403894460261
+learn,3,12,affine,68,ok,9.92,True,11.9,3.7896772600033284
+learn,3,12,relu,68,ok,5.57,False,5.6,0.8728962535941847
+learn,3,12,polynomial,68,ok,1.69,False,0.91,0.3901101435984877
+learn,4,1,affine,24,ok,13.05,True,15.11,8.724669072156471
+learn,4,1,relu,24,ok,5.99,False,11.64,7.319669072156472
+learn,4,1,polynomial,24,exit 101: thread 'main' (26492597) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,2,affine,28,ok,14.47,False,21.09,13.380904384044502
+learn,4,2,relu,28,ok,9.29,True,12.44,3.9284043840444998
+learn,4,2,polynomial,28,exit 101: thread 'main' (26526937) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,3,affine,32,ok,16.68,False,9.29,4.119517390170358
+learn,4,3,relu,32,ok,9.52,True,18.73,4.392017390170356
+learn,4,3,polynomial,32,exit 101: thread 'main' (26550019) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,4,affine,36,ok,16.54,False,27.1,8.01901208461818
+learn,4,4,relu,36,ok,8.46,True,19.08,2.3065120846181806
+learn,4,4,polynomial,36,exit 101: thread 'main' (26572391) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,5,affine,40,ok,18.24,False,5.95,1.4716141843592219
+learn,4,5,relu,40,ok,8.46,True,8.71,1.6271533589410794
+learn,4,5,polynomial,40,exit 101: thread 'main' (26598123) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,6,affine,44,ok,18.24,False,13.39,2.0952403999483806
+learn,4,6,relu,44,ok,8.46,True,18.22,4.779131935693194
+learn,4,6,polynomial,44,exit 101: thread 'main' (26647059) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,4,7,affine,48,ok,17.98,True,31.42,8.232073409392587
+learn,4,7,relu,48,ok,8.46,False,17.0,2.7068930466205536
+learn,4,7,polynomial,48,ok,0.66,False,0.56,2.2948673307750767
+learn,4,8,affine,52,ok,18.54,False,11.87,2.7307603764873463
+learn,4,8,relu,52,ok,8.94,False,7.82,3.5094382618508497
+learn,4,8,polynomial,52,ok,1.25,True,0.86,11.28173962351265
+learn,4,9,affine,56,ok,18.68,False,11.36,1.4956410668368179
+learn,4,9,relu,56,ok,9.31,True,8.03,0.9831410668368221
+learn,4,9,polynomial,56,ok,1.22,False,1.01,1.0608836048575512
+learn,4,10,affine,60,ok,18.54,True,24.43,6.236905718071416
+learn,4,10,relu,60,ok,10.08,False,22.74,4.071905718071417
+learn,4,10,polynomial,60,ok,1.21,False,1.09,2.038625179102752
+learn,4,11,affine,64,ok,18.92,False,18.04,6.274189263414868
+learn,4,11,relu,64,ok,7.93,False,10.54,3.112505588787407
+learn,4,11,polynomial,64,ok,1.35,True,0.77,4.370127405638874
+learn,4,12,affine,68,ok,20.88,False,38.21,10.627638166335892
+learn,4,12,relu,68,ok,10.06,False,18.9,4.6608753169047965
+learn,4,12,polynomial,68,ok,1.64,True,1.23,4.579861833664104
+learn,5,1,affine,24,ok,9.77,True,11.83,13.105641630340871
+learn,5,1,relu,24,ok,5.16,False,12.78,3.3561379471725097
+learn,5,1,polynomial,24,exit 101: thread 'main' (26521781) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,2,affine,28,ok,14.09,False,18.43,4.5054162533545625
+learn,5,2,relu,28,ok,6.49,True,7.86,2.3460072193516925
+learn,5,2,polynomial,28,exit 101: thread 'main' (26538452) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,3,affine,32,ok,15.48,False,24.37,7.068182225150931
+learn,5,3,relu,32,ok,6.32,True,11.95,3.6131822251509327
+learn,5,3,polynomial,32,exit 101: thread 'main' (26558712) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,4,affine,36,ok,16.83,False,20.47,5.774621119610817
+learn,5,4,relu,36,ok,6.75,True,7.37,3.5496245867262566
+learn,5,4,polynomial,36,exit 101: thread 'main' (26592217) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,5,affine,40,ok,17.76,False,8.93,3.1122015544682213
+learn,5,5,relu,40,ok,7.8,True,4.66,4.436052498332378
+learn,5,5,polynomial,40,exit 101: thread 'main' (26653395) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,6,affine,44,ok,17.89,False,11.99,5.52030042057212
+learn,5,6,relu,44,ok,7.99,True,16.45,1.4744257573329662
+learn,5,6,polynomial,44,exit 101: thread 'main' (26693646) panicked at crates/kamotsu/src/commands/learn/exact/explore.rs:464:46:,,False,,
+learn,5,7,affine,48,ok,18.62,False,7.89,6.139267719031221
+learn,5,7,relu,48,ok,7.68,True,5.33,1.3226913364577833
+learn,5,7,polynomial,48,ok,0.49,False,0.48,7.068506382440667
+learn,5,8,affine,52,ok,18.74,False,17.85,3.0316781642358848
+learn,5,8,relu,52,ok,7.68,True,7.41,1.1596930032435004
+learn,5,8,polynomial,52,ok,0.75,False,0.23,1.2422702753195374
+learn,5,9,affine,56,ok,18.44,False,15.53,2.577154907801841
+learn,5,9,relu,56,ok,7.68,True,5.38,2.5260365721684863
+learn,5,9,polynomial,56,ok,0.71,False,0.33,2.011256150838946
+learn,5,10,affine,60,ok,18.44,False,19.71,7.6596486285768925
+learn,5,10,relu,60,ok,7.8,False,7.77,2.21714862857689
+learn,5,10,polynomial,60,ok,0.91,True,0.74,13.242851371423109
+learn,5,11,affine,64,ok,17.97,False,22.71,2.689869656810565
+learn,5,11,relu,64,ok,7.8,True,5.18,0.8723696568105694
+learn,5,11,polynomial,64,ok,1.24,False,1.15,1.4682788400856737
+learn,5,12,affine,68,ok,17.97,False,13.01,1.9422605456670574
+learn,5,12,relu,68,ok,7.8,True,8.52,1.273882414350723
+learn,5,12,polynomial,68,ok,1.5,False,1.14,1.6505494549076118
