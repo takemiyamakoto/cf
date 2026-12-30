@@ -1,0 +1,13 @@
+element,beam,n_tau_s_m3,limit_per_hydrogen
+Ti,True,3e+19,0.01798
+Ti,True,1e+20,0.04955
+Ti,False,3e+19,0.01591
+Ti,False,1e+20,0.04882
+Zr,True,3e+19,0.008252
+Zr,True,1e+20,0.01994
+Zr,False,3e+19,0.007376
+Zr,False,1e+20,0.01968
+Pd,True,3e+19,0.006083
+Pd,True,1e+20,0.01527
+Pd,False,3e+19,0.005499
+Pd,False,1e+20,0.01504

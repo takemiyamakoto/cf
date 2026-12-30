@@ -22,6 +22,16 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 ![Electronic grid sensitivity and energy return for ten crystals](results/refined/grids.png)
 
+## What would it take to break even?
+
+**No crystal route we tested comes close.** The [break-even study](docs/breakeven.md) compares ten routes and shows what closes the gap.
+
+- **Lighter pairs.** Replacing one deuteron with a proton raises the gain by 13 to 15 powers of ten. The best is an upper estimate of [1.8 × 10⁻⁸⁶](docs/isotopes.md).
+- **Harder drives.** The strongest drive tried reaches about 2 × 10⁻⁶⁷ in D–D pairs. It puts far more energy into each pair than the model can describe.
+- **Hot D–T plasma.** A clean, well confined plasma can reach a gain of 1 [after paying for its hot electrons](docs/hot_dt.md). The metal in these crystals rules them out as that fuel, even with unlimited confinement.
+
+![Gain of ten routes on a logarithmic scale, with break-even marked](results/breakeven/gap.png)
+
 ## How accurate are the numbers?
 
 The 1% tests measure numerical stability. They say nothing about errors shared by every run, and several of those are much larger than 1%.

@@ -1,0 +1,13 @@
+element,ion_model,limit_per_hydrogen_any_confinement,limit_per_electron_any_confinement,limit_per_hydrogen_with_ideal_beam,crystal,crystal_per_hydrogen,crystal_over_limit,crystal_best_gain_any_confinement,at_te_kev,at_ti_kev,crystal_beam_gain_free_electrons_10_kev
+Ti,"bremsstrahlung only, fully stripped",0.1367,0.03411,0.1404,TiD2,0.5,3.657,0.08052,18.05,36.84,0.1596
+Ti,"bremsstrahlung only, ten bound electrons",0.3481,0.06724,0.3588,TiD2,0.5,1.436,0.4723,24.01,49,0.3791
+Ti,"with line radiation, fully stripped",0.08831,0.03001,0.08868,TiD2,0.5,5.662,0.03667,27.7,65.18,0.1596
+Ti,"with line radiation, ten bound electrons",0.1116,0.0477,0.1119,TiD2,0.5,4.482,0.06326,27.7,65.18,0.3791
+Zr,"bremsstrahlung only, fully stripped",0.05659,0.01734,0.05842,ZrD2,0.5,8.836,0.01592,15.65,42.49,0.0933
+Zr,"bremsstrahlung only, ten bound electrons",0.08874,0.02423,0.09173,ZrD2,0.5,5.635,0.03724,15.65,42.49,0.1454
+Zr,"with line radiation, fully stripped",0.03016,0.01367,0.03067,ZrD2,0.5,16.58,0.005321,15.65,65.18,0.0933
+Zr,"with line radiation, ten bound electrons",0.03333,0.01667,0.03381,ZrD2,0.5,15,0.006987,15.65,65.18,0.1454
+Pd,"bremsstrahlung only, fully stripped",0.04599,0.01476,0.04755,PdD,1,21.74,0.002809,15.65,49,0.04189
+Pd,"bremsstrahlung only, ten bound electrons",0.06757,0.01968,0.06992,PdD,1,14.8,0.005826,15.65,49,0.06183
+Pd,"with line radiation, fully stripped",0.02366,0.01133,0.02384,PdD,1,42.27,0.0008835,27.7,65.18,0.04189
+Pd,"with line radiation, ten bound electrons",0.02569,0.01335,0.02587,PdD,1,38.93,0.001123,27.7,65.18,0.06183

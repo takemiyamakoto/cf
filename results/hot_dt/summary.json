@@ -1,0 +1,45 @@
+{
+  "ideal_ignition_kev": 4.331,
+  "thermal_gain_1_n_t_tau_kev_s_m3": 4.651e+20,
+  "thermal_gain_1_at_kev": 13.69,
+  "thermal_ignition_n_t_tau_kev_s_m3": 2.947e+21,
+  "thermal_ignition_at_kev": 14.29,
+  "least_n_tau_for_gain_1": {
+    "thermal, equal temperatures": {
+      "n_tau_s_m3": 2.508e+19,
+      "te_kev": 25.69,
+      "ti_kev": 25.69,
+      "beam_kev": null
+    },
+    "thermal, free temperatures": {
+      "n_tau_s_m3": 1.75e+19,
+      "te_kev": 10.99,
+      "ti_kev": 28.03,
+      "beam_kev": null
+    },
+    "beam, one confinement time": {
+      "n_tau_s_m3": 1.582e+19,
+      "te_kev": 10.46,
+      "ti_kev": 19.22,
+      "beam_kev": 129.3
+    },
+    "beam, no fast-ion loss": {
+      "n_tau_s_m3": 3.083e+18,
+      "te_kev": 5.77,
+      "ti_kev": 4.799,
+      "beam_kev": 243.4
+    }
+  },
+  "electricity_at_gain_1": {
+    "electricity_in": 2.5,
+    "electricity_out": 0.8,
+    "ratio": 0.32,
+    "gain_to_break_even": 5.25
+  },
+  "least_n_tau_for_electric_break_even": {
+    "thermal, equal temperatures": 7.809e+19,
+    "thermal, free temperatures": 6.786e+19,
+    "beam, one confinement time": 6.645e+19,
+    "beam, no fast-ion loss": 5.795e+19
+  }
+}

@@ -1,0 +1,4 @@
+shot,te_kev,ti_kev,gain,central_n_tau_s_m3,model_least_n_tau_same_gain,measured_over_model,model_least_n_tau_gain_1
+TFTR 76778,11.5,44,0.28,1.615e+19,3.684e+18,4.383,1.604e+19
+TFTR 80539,13,36,0.27,1.734e+19,3.768e+18,4.602,1.66e+19
+JET 42976,14,28,0.63,2.091e+19,1.114e+19,1.878,1.698e+19
