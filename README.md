@@ -6,9 +6,9 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 ## See it in 3D
 
-[![A pair of deuterons in a palladium crystal, with pulse and separation graphs](docs/viewer.png)](https://takemiyamakoto.github.io/cf/viewer.html)
+[![A glowing pair of deuterons between palladium atoms and their electron shells](docs/viewer.png)](https://takemiyamakoto.github.io/cf/viewer.html)
 
-**[Open the 3D viewer](https://takemiyamakoto.github.io/cf/viewer.html)** in your browser. You can rotate each crystal, play the calculated motion and switch between all 39 crystal paths and four pulse phases. The [viewer notes](docs/viewer.md) explain what is calculated and what is only drawn. To use it offline, download [docs/viewer.html](docs/viewer.html) and open the file.
+**[Open the 3D viewer](https://takemiyamakoto.github.io/cf/viewer.html)** in your browser. The deuteron pair follows its calculated motion. Every other atom vibrates as calculated at room temperature, inside its calculated electron shells. You can rotate each crystal and switch between all 39 crystal paths and four pulse phases. Below the picture, the page explains how the idea is meant to make power and why it does not. The [viewer notes](docs/viewer.md) explain what is calculated and what is only drawn. To use it offline, download [docs/viewer.html](docs/viewer.html) and open the file.
 
 ## Current result
 

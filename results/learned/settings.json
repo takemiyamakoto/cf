@@ -1,0 +1,56 @@
+{
+  "architectures": [
+    "affine",
+    "relu",
+    "polynomial"
+  ],
+  "bounds": {
+    "coupling": [
+      1,
+      250
+    ],
+    "detuning": [
+      -300,
+      300
+    ],
+    "distance_a": [
+      1600,
+      2900
+    ],
+    "phase_deg": [
+      0,
+      359
+    ],
+    "quantum_mev": [
+      250,
+      1600
+    ],
+    "screening_a": [
+      200,
+      600
+    ],
+    "temperature_k": [
+      1,
+      600
+    ]
+  },
+  "box_widths": [
+    1.0,
+    0.5,
+    0.25,
+    0.125
+  ],
+  "grid_steps_per_unit": {
+    "coupling": 1000,
+    "detuning": 1000,
+    "distance_a": 1000,
+    "phase_deg": 1,
+    "quantum_mev": 10,
+    "screening_a": 1000,
+    "temperature_k": 1
+  },
+  "initial": 24,
+  "kamotsu_sha256": "4f1dee6da5b706b4a67b45da1f34c0fa94bdf20589ae8951f554bb2a48043899",
+  "probes": 256,
+  "score_version": "ecc89f0de491"
+}
