@@ -1,0 +1,50 @@
+[
+ {
+  "label": "turned",
+  "host": "Pd",
+  "spacing_a": 0.35,
+  "energy_ev": -3546.63653895376
+ },
+ {
+  "label": "turned",
+  "host": "Ti",
+  "spacing_a": 0.35,
+  "energy_ev": -1649.2650102573473
+ },
+ {
+  "label": "turned",
+  "host": "Zr",
+  "spacing_a": 0.35,
+  "energy_ev": -1373.4338664461525
+ },
+ {
+  "label": "turned",
+  "host": "Y",
+  "spacing_a": 0.35,
+  "energy_ev": -1157.6350749176574
+ },
+ {
+  "label": "turned",
+  "host": "Pd",
+  "spacing_a": 0.75,
+  "energy_ev": -3556.274763797933
+ },
+ {
+  "label": "turned",
+  "host": "Ti",
+  "spacing_a": 0.75,
+  "energy_ev": -1657.1440672809276
+ },
+ {
+  "label": "turned",
+  "host": "Zr",
+  "spacing_a": 0.75,
+  "energy_ev": -1382.0770695365845
+ },
+ {
+  "label": "turned",
+  "host": "Y",
+  "spacing_a": 0.75,
+  "energy_ev": -1164.6748725161915
+ }
+]

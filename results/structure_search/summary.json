@@ -1,0 +1,30 @@
+{
+ "structures_calculated": 2597,
+ "rate_needed_per_pair_s": 5.824034599691255e-11,
+ "energy_needed_free_ev": 266.5,
+ "closest_approach_needed_a": 0.046,
+ "best_0gpa": {
+  "structure": "deuterium alone",
+  "best_metal": "YD2",
+  "best_metal_saves_ev": -1.68,
+  "saved_ev": 0.01,
+  "energy_needed_ev": 266.5,
+  "log10_rate_at_energy_ev": {
+   "1": -61.1,
+   "10": -48.6,
+   "100": -21.9
+  }
+ },
+ "best_200gpa": {
+  "structure": "deuterium alone",
+  "best_metal": "TiD2",
+  "best_metal_saves_ev": -0.46,
+  "saved_ev": 0.47,
+  "energy_needed_ev": 266.1,
+  "log10_rate_at_energy_ev": {
+   "1": -59.9,
+   "10": -48.2,
+   "100": -21.8
+  }
+ }
+}

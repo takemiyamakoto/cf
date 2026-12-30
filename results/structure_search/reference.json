@@ -1,0 +1,292 @@
+[
+ {
+  "label": "D2",
+  "x": 0.15,
+  "energy_ev": 23.554928
+ },
+ {
+  "label": "D2",
+  "x": 0.2,
+  "energy_ev": 1.44358
+ },
+ {
+  "label": "D2",
+  "x": 0.25,
+  "energy_ev": -10.877272
+ },
+ {
+  "label": "D2",
+  "x": 0.35,
+  "energy_ev": -23.093534
+ },
+ {
+  "label": "D2",
+  "x": 0.5,
+  "energy_ev": -29.661383
+ },
+ {
+  "label": "D2",
+  "x": 0.75,
+  "energy_ev": -31.697752
+ },
+ {
+  "label": "Pd metal",
+  "x": 5.145,
+  "energy_ev": -3493.199306
+ },
+ {
+  "label": "Pd metal",
+  "x": 5.88,
+  "energy_ev": -3504.018975
+ },
+ {
+  "label": "Pd metal",
+  "x": 7.35,
+  "energy_ev": -3515.976977
+ },
+ {
+  "label": "Pd metal",
+  "x": 8.82,
+  "energy_ev": -3521.34424
+ },
+ {
+  "label": "Pd metal",
+  "x": 10.29,
+  "energy_ev": -3523.752147
+ },
+ {
+  "label": "Pd metal",
+  "x": 11.76,
+  "energy_ev": -3525.028478
+ },
+ {
+  "label": "Pd metal",
+  "x": 13.818,
+  "energy_ev": -3525.769396
+ },
+ {
+  "label": "Pd metal",
+  "x": 14.7,
+  "energy_ev": -3525.912372
+ },
+ {
+  "label": "Pd metal",
+  "x": 15.582,
+  "energy_ev": -3525.931111
+ },
+ {
+  "label": "Pd metal",
+  "x": 16.464,
+  "energy_ev": -3525.898028
+ },
+ {
+  "label": "Ti metal",
+  "x": 6.16,
+  "energy_ev": -1618.944549
+ },
+ {
+  "label": "Ti metal",
+  "x": 7.04,
+  "energy_ev": -1621.54262
+ },
+ {
+  "label": "Ti metal",
+  "x": 8.8,
+  "energy_ev": -1624.672036
+ },
+ {
+  "label": "Ti metal",
+  "x": 10.56,
+  "energy_ev": -1626.541184
+ },
+ {
+  "label": "Ti metal",
+  "x": 12.32,
+  "energy_ev": -1627.653443
+ },
+ {
+  "label": "Ti metal",
+  "x": 14.08,
+  "energy_ev": -1628.227911
+ },
+ {
+  "label": "Ti metal",
+  "x": 16.544,
+  "energy_ev": -1628.466464
+ },
+ {
+  "label": "Ti metal",
+  "x": 17.6,
+  "energy_ev": -1628.481831
+ },
+ {
+  "label": "Ti metal",
+  "x": 18.656,
+  "energy_ev": -1628.470664
+ },
+ {
+  "label": "Ti metal",
+  "x": 19.712,
+  "energy_ev": -1628.427991
+ },
+ {
+  "label": "Zr metal",
+  "x": 8.155,
+  "energy_ev": -1340.27953
+ },
+ {
+  "label": "Zr metal",
+  "x": 9.32,
+  "energy_ev": -1343.873335
+ },
+ {
+  "label": "Zr metal",
+  "x": 11.65,
+  "energy_ev": -1348.026145
+ },
+ {
+  "label": "Zr metal",
+  "x": 13.98,
+  "energy_ev": -1350.159627
+ },
+ {
+  "label": "Zr metal",
+  "x": 16.31,
+  "energy_ev": -1351.30981
+ },
+ {
+  "label": "Zr metal",
+  "x": 18.64,
+  "energy_ev": -1351.93298
+ },
+ {
+  "label": "Zr metal",
+  "x": 21.902,
+  "energy_ev": -1352.297288
+ },
+ {
+  "label": "Zr metal",
+  "x": 23.3,
+  "energy_ev": -1352.333992
+ },
+ {
+  "label": "Zr metal",
+  "x": 24.698,
+  "energy_ev": -1352.320188
+ },
+ {
+  "label": "Zr metal",
+  "x": 26.096,
+  "energy_ev": -1352.26561
+ },
+ {
+  "label": "Y metal",
+  "x": 11.55,
+  "energy_ev": -1129.875395
+ },
+ {
+  "label": "Y metal",
+  "x": 13.2,
+  "energy_ev": -1131.636108
+ },
+ {
+  "label": "Y metal",
+  "x": 16.5,
+  "energy_ev": -1133.743314
+ },
+ {
+  "label": "Y metal",
+  "x": 19.8,
+  "energy_ev": -1134.892772
+ },
+ {
+  "label": "Y metal",
+  "x": 23.1,
+  "energy_ev": -1135.540405
+ },
+ {
+  "label": "Y metal",
+  "x": 26.4,
+  "energy_ev": -1135.888831
+ },
+ {
+  "label": "Y metal",
+  "x": 31.02,
+  "energy_ev": -1136.083682
+ },
+ {
+  "label": "Y metal",
+  "x": 33.0,
+  "energy_ev": -1136.100509
+ },
+ {
+  "label": "Y metal",
+  "x": 34.98,
+  "energy_ev": -1136.089115
+ },
+ {
+  "label": "Y metal",
+  "x": 36.96,
+  "energy_ev": -1136.056373
+ },
+ {
+  "label": "Ti hydride",
+  "x": 20.56917,
+  "energy_ev": -1661.718853
+ },
+ {
+  "label": "Ti hydride",
+  "x": 21.882096,
+  "energy_ev": -1661.774033
+ },
+ {
+  "label": "Ti hydride",
+  "x": 23.195022,
+  "energy_ev": -1661.737404
+ },
+ {
+  "label": "Ti hydride",
+  "x": 24.507948,
+  "energy_ev": -1661.636262
+ },
+ {
+  "label": "Zr hydride",
+  "x": 26.033458,
+  "energy_ev": -1385.560709
+ },
+ {
+  "label": "Zr hydride",
+  "x": 27.695169,
+  "energy_ev": -1385.615686
+ },
+ {
+  "label": "Zr hydride",
+  "x": 29.356879,
+  "energy_ev": -1385.59098
+ },
+ {
+  "label": "Zr hydride",
+  "x": 31.018589,
+  "energy_ev": -1385.504967
+ },
+ {
+  "label": "Y hydride",
+  "x": 33.02382,
+  "energy_ev": -1169.876674
+ },
+ {
+  "label": "Y hydride",
+  "x": 35.131724,
+  "energy_ev": -1169.918854
+ },
+ {
+  "label": "Y hydride",
+  "x": 37.239627,
+  "energy_ev": -1169.897257
+ },
+ {
+  "label": "Y hydride",
+  "x": 39.347531,
+  "energy_ev": -1169.826087
+ }
+]

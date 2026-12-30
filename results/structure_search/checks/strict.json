@@ -1,0 +1,86 @@
+[
+ {
+  "label": "strict",
+  "host": "Pd",
+  "spacing_a": 0.35,
+  "energy_ev": -3551.2273218583687
+ },
+ {
+  "label": "strict",
+  "host": "Ti",
+  "spacing_a": 0.35,
+  "energy_ev": -1650.0685155535498
+ },
+ {
+  "label": "strict",
+  "host": "Zr",
+  "spacing_a": 0.35,
+  "energy_ev": -1373.2316677507729
+ },
+ {
+  "label": "strict",
+  "host": "Y",
+  "spacing_a": 0.35,
+  "energy_ev": -1157.584075337555
+ },
+ {
+  "label": "strict",
+  "host": "",
+  "spacing_a": 0.35,
+  "energy_ev": -23.18862456636756
+ },
+ {
+  "label": "strict",
+  "host": "Pd",
+  "spacing_a": 0.75,
+  "energy_ev": -3560.6688799459293
+ },
+ {
+  "label": "strict",
+  "host": "Ti",
+  "spacing_a": 0.75,
+  "energy_ev": -1659.9404668854909
+ },
+ {
+  "label": "strict",
+  "host": "Zr",
+  "spacing_a": 0.75,
+  "energy_ev": -1383.3971462652958
+ },
+ {
+  "label": "strict",
+  "host": "Y",
+  "spacing_a": 0.75,
+  "energy_ev": -1167.4541824177936
+ },
+ {
+  "label": "strict",
+  "host": "",
+  "spacing_a": 0.75,
+  "energy_ev": -31.745157758923053
+ },
+ {
+  "label": "strict metal",
+  "host": "Pd",
+  "spacing_a": 0.0,
+  "energy_ev": -3530.4272080128367
+ },
+ {
+  "label": "strict metal",
+  "host": "Ti",
+  "spacing_a": 0.0,
+  "energy_ev": -1629.1952421273547
+ },
+ {
+  "label": "strict metal",
+  "host": "Zr",
+  "spacing_a": 0.0,
+  "energy_ev": -1352.5054439755665
+ },
+ {
+  "label": "strict metal",
+  "host": "Y",
+  "spacing_a": 0.0,
+  "energy_ev": -1136.1394482439475
+ }
+]

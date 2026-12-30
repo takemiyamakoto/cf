@@ -28,6 +28,7 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 - **Lighter pairs.** Replacing one deuteron with a proton raises the gain by 13 to 15 powers of ten. The best is an upper estimate of [1.8 × 10⁻⁸⁶](docs/isotopes.md).
 - **Harder drives.** The strongest drive tried reaches about 2 × 10⁻⁶⁷ in D–D pairs. It puts far more energy into each pair than the model can describe.
+- **Better structures.** [A search of 2,597 small cells](results/structure_search/README.md) with Pd, Ti, Zr, Y or deuterium alone saved at most 0.5 eV of the 266 eV a pair needs. No metal did better than deuterium alone.
 - **Hot D–T plasma.** A clean, well confined plasma can reach a gain of 1 [after paying for its hot electrons](docs/hot_dt.md). The metal in these crystals rules them out as that fuel, even with unlimited confinement.
 
 ![Gain of ten routes on a logarithmic scale, with break-even marked](results/breakeven/gap.png)

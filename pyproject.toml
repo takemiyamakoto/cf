@@ -34,6 +34,7 @@ where = ["src"]
 cf = ["*.json", "*.cpp", "*.hpp"]
 "cf.viewer" = ["*.html"]
 "cf.hydrides" = ["*.json"]
+"cf.search" = ["*.rs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

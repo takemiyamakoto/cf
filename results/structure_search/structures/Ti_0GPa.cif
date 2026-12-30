@@ -1,0 +1,28 @@
+data_image0
+_chemical_formula_structural       TiH2
+_chemical_formula_sum              "Ti1 H2"
+_cell_length_a       3.280605424259581
+_cell_length_b       3.280605424259581
+_cell_length_c       3.280605424259581
+_cell_angle_alpha    123.29151229971961
+_cell_angle_beta     123.29151229971961
+_cell_angle_gamma    84.38761679081682
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ti  Ti1       1.0  0.0  0.0  0.0  1.0000
+  H   H1        1.0  0.4639995577572097  0.3039995577572095  0.84  1.0000
+  H   H2        1.0  0.5360004422427905  0.3760004422427903  0.84  1.0000
