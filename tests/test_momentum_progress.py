@@ -19,6 +19,23 @@ def test_published_steps():
     assert len(report.progress(data)) == 39
 
 
+def test_large_falls_are_not_capped_at_one_hundred_percent(tmp_path):
+    cols = "material path mesh quadrature case temperature_k "
+    for mode, extra in (("driven", ("0",)), ("thermal", ())):
+        rows = [
+            ("PdD", "test", mesh, "finest", "n", 300, *extra, log)
+            for mesh, log in ((2, -90.0), (4, -97.0), (6, -96.5))
+        ]
+        _write(tmp_path, f"{mode}.csv", cols + "phase_deg " * len(extra) + "log10_rate_s", rows)
+    fall, rise = 100 * (1 - 1e-7), 100 * (10**0.5 - 1)
+    key = "PdD", "test"
+    result = report.factors(tmp_path, [(key, 6, {4: fall, 6: rise}, 0)])[key]
+    assert result == pytest.approx({4: -7.0, 6: 0.5})
+    assert [report._ratio(v) for v in result.values()] == ["÷ 1.0 × 10⁷", "× 3.162"]
+    with pytest.raises(ValueError, match="disagree"):
+        report.factors(tmp_path, [(key, 4, {4: 50.0}, 0)])
+
+
 def test_minimum_work_deduplicates_equilibria_and_skips_stable_paths(tmp_path):
     rows = [
         (("A", "first"), 6, {}, 1),

@@ -48,6 +48,33 @@ The [plane-wave driver](../src/cf/refined_queue.py) increases the half-shifted $
 
 For the two extended displacements related to compressed sites, [symmetry checks](../src/cf/refined_pw.py) require a space-group mapping of all sites and the moving pair, the shifted mesh and the dense and smooth FFT grids. If a half-cell translation falls between FFT nodes we require independent solutions. The earlier [90 controls](../results/refined/symmetry.csv) test both choices against independently solved points. This procedure requires 406 direct path entries at the first new level. Nine share identical equilibrium input decks with another bond, leaving 397 distinct SCFs. Derived points are explicitly labeled. Only direct SCFs have XML. The digest in `seed.json` identifies the starting charge file. Independent verification of that exact byte stream requires the original binary restart.
 
+The published scan stops at 6³ for every path. Finer grids could reorder the crystals. We do not expect them to change the energy conclusion, because the [conditional ceiling](../results/refined/ceilings.csv) stays below 3 × 10⁻⁵¹ on every grid tested, including the coarsest. Errors shared by all grids are also much larger than the 1% target. The next section gives their size.
+
+## Errors that finer grids cannot remove
+
+The grid tests compare runs that share the same pseudopotential, nuclear forces and simplified motion. A stable rate can still be wrong by more than its last step.
+
+**Hydrogen pseudopotential.** The outer curve uses an ultrasoft hydrogen potential down to 0.20 Å. The [isolated D₂ comparison](hydrogen_check.md) places it 0.785 eV above an all-electron calculation there, relative to 1.50 Å. The inner curve gives the moving pair bare Coulomb attraction but joins the outer curve by value, so it inherits the offset. The [sensitivity script](../examples/pseudopotential_sensitivity.py) adds the molecular shift to the latest surface of each path and repeats the rates.
+
+```sh
+python examples/pseudopotential_sensitivity.py --out run/pseudopotential.csv --jobs 3
+```
+
+Across the 39 paths the best gain rises by a factor of 2.04 to 2.12. The largest shifted gain is 6.81 × 10⁻¹⁰⁰. The [table](../results/refined/pseudopotential.csv) lists every path. An isolated molecule lacks the crystal's electrons and neighbors, so this is a scale for the error. The published gains do not include it.
+
+**Nuclear forces.** The same scattering solutions give zero-energy S factors for a free, unpolarized beam. No D–D reaction data enter the fitted forces, so this comparison is independent.
+
+| Source | Proton S(0), keV b | Neutron S(0), keV b |
+|---|---:|---:|
+| Largest nuclear basis | 56.4 | 61.9 |
+| Range over all 23 solutions | 56.2–56.4 | 61.7–62.0 |
+| [Bosch–Hale fit](beam.md#nuclear-reactions) to measurements, at zero energy | 55.6 | 53.7 |
+| [Viviani et al.](chiral.md), chiral forces | 50.8 ± 1.9 | 51.0 ± 1.4 |
+
+The neutron branch is 15% above the fit to measurements and the proton branch 1% above. Against the chiral calculation the excesses are 21% and 11%. The spread over nuclear bases is below 1%, which points to the forces and the channels kept in the model as the source of the difference.
+
+**Motion.** The surrounding lattice is held rigid and only one relative coordinate moves. We have not estimated the size of this error.
+
 ## Rate test and energy
 
 The [replay](../src/cf/refined_replay.py) rebuilds the electronic potential, 40-level spectrum, exterior transfer, thermal populations, time-integrated coherent density and positive work when an electronic grid changes. Identical exterior inputs share a content-keyed trajectory. As before, the pulse duration and numerical step count follow the vibrational gap. The same phase and temperature are compared across grids, even when the duration changes. The drive deposits work on a single pair. The calculation excludes the cost of producing and maintaining the sample.
@@ -90,6 +117,8 @@ python -m cf.refined_scan --root "$d" --cache run/exteriors --work run/qe-grid \
     --disk-gib 30 --max-mesh 12 --verify
 ```
 
+Use `--max-mesh 6` to stop where the published scan stopped.
+
 `--cold` reproduces missing starting densities. To use existing matching restart trees, pass `--nls` and `--nlf` for the original 2³ and Pd 4³ directories. `--integrals` accepts an optional local directory of `matrix.npz` and `fit.npy` files per path. The default recomputes the inner integrals. The first run of the electronic solver is substantially costlier than a rate replay. The outer queue checks the space remaining, reserves an estimated aggregate worker budget, samples worker resident memory and observes macOS memory pressure. A sampled budget overrun stops the children and preserves completed SCFs. The estimate and polling cannot prevent a short transient peak. A `jobs` file in the work directory can lower the worker limit. Zero pauses new launches. A `finish` file lets active SCFs finish and stops new ones. Remove it to resume. Avoid concurrent writers to one work tree. Exit status 2 from the scan means that the configured levels or resources did not establish convergence.
 
 To extend only selected paths, use `python -m cf.inner_quadrature --out "$d/inner" --name PATH` and `python -m cf.refined_queue --work run/qe-grid --pw pw.x --pseudo run/pseudo --cold --name PATH`. Include `--mesh M` to request a specific even outer mesh. Add `--work run/qe-grid` to the rate replay to archive complete new surfaces before the calculation. Repeat `cf.refined_compare` afterward.
@@ -130,7 +159,7 @@ Once each path has a refined surface, the report also counts the minimum work be
 
 The [storage control](../results/refined/storage-control.zip) compares two runs of the same small periodic two-deuteron cell in Quantum ESPRESSO 7.6. The control used 20/160 Ry cutoffs and a 7 bohr cubic cell. It is excluded from the crystal rankings. Each 10³ calculation started from a separate copy of the same 8³ density. The input decks differ only in the storage mode. The `medium` run produced 110 portable wavefunction files. The `nowf` run produced none. The absolute energy difference was 3.89 × 10⁻¹⁵ Hartree and the maximum force component difference was 1.01 × 10⁻¹⁷ Hartree per bohr.
 
-Both storage modes originally reported invalid operations, division by zero, overflow and underflow at exit. The [37-path comparison](../results/refined/momentum.md) has 722 logs in `outer/`, including repeated equilibrium points. The original executable produced 714 logs with the four flags. Eight new production points used the corrected build and reported all four flags clear. All 722 XML records had successful status, finite total energies, forces, Fermi levels, eigenvalues and occupations, and residuals below 5 × 10⁻⁸ Hartree. The old logs are preserved. A successful repeat on a subset cannot rule out numerical issues elsewhere.
+Both storage modes originally reported invalid operations, division by zero, overflow and underflow at exit. The [39-path comparison](../results/refined/momentum.md) has 746 logs in `outer/`, including repeated equilibrium points. The original executable produced 714 logs with the four flags. The other 32 used the corrected build and reported all four flags clear. All 746 XML records had successful status, finite total energies, forces, Fermi levels, eigenvalues and occupations, and residuals below 5 × 10⁻⁸ Hartree. The old logs are preserved. A successful repeat on a subset cannot rule out numerical issues elsewhere.
 
 ### Isolating the floating-point signals
 
@@ -138,21 +167,37 @@ The [backend controls](../results/refined/backend-control.zip) contain direct ma
 
 1. [Exact real and complex products](../examples/blas_flags.c) of square all-ones matrices returned the expected integers. At sizes 16 and 64, Apple Accelerate raised all four flags on this Mac. OpenBLAS returned the same answers with none of the four flags. This is consistent with [the Arm SME floating-point status behavior described by NumPy](https://github.com/numpy/numpy/pull/29223). The 1 × 1 products were clean in both libraries.
 2. The tiny shifted 2³ calculation used a separate diagnostic executable for each backend. We enabled hardware exceptions individually before MPI startup. The first invalid and zero-division traps were inside Accelerate's complex triangular solve. The underflow trap was in the LAPACK routine DLAGTS. Switching only the BLAS and LAPACK dependency to OpenBLAS 0.3.34 retained the invalid and zero-division traps in `ztrsv_CUN`, called during the generalized Hermitian eigensolve. The binary evaluated both reciprocal ratios before selecting a result. The [source](https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.34/driver/level2/ztrsv_U.c) uses alternative branches. With a real nonzero diagonal, evaluating the unused ratio can divide by zero.
-3. The revised build keeps OpenBLAS for matrix products and uses nine [reference LAPACK and BLAS routines](https://github.com/Reference-LAPACK/lapack/tree/v3.12.1) for the affected solves and their callers. These were compiled without fast math or multiply-add contraction. The small calculation completed with all four traps enabled simultaneously in the diagnostic build. The production build [checks the four sticky flags](../examples/qe_flags.c) before shutdown and exits unsuccessfully if any are set. It keeps the normal Fortran exit diagnostics. It also checks that OpenBLAS reports one thread.
+3. The revised build keeps OpenBLAS for matrix products and uses nine [reference LAPACK and BLAS routines](https://github.com/Reference-LAPACK/lapack/tree/v3.12.1) for the affected solves and their callers. These were compiled without fast math or multiply-add contraction. The small calculation completed with all four traps enabled simultaneously in the diagnostic build. The production build [checks the four sticky flags](../examples/qe_flags.c) before shutdown and logs them. It exits unsuccessfully after an invalid operation, a division by zero or an overflow. Underflow does not stop the run. It keeps the normal Fortran exit diagnostics. It also checks that OpenBLAS reports one thread.
 
 The archive's `trace/` directory contains selected diagnostic lines. The tags `diagnose`, `openblas` and `strict` denote Accelerate, OpenBLAS alone and OpenBLAS with the reference routines. The suffix is the exception mask, with bits 1, 2, 4 and 8 for invalid, zero division, overflow and underflow. Zero leaves traps off. The absence of a trap in one test cannot establish that every historical signal came from the same operation.
 
 ### Matched electronic controls
 
-The new runs used the original input decks and verified starting charge files. The two-deuteron control and the expanded PdD equilibrium geometry exercise the same file formats as the scan. The PdD equilibrium forces vanish by symmetry. The nonzero forces in the small cell provide a separate comparison. The limits for these checks were 5 × 10⁻⁸ Hartree for energy and 10⁻⁶ Hartree per bohr for any force component. The three matched runs passed without warnings.
+The new runs used the original input decks and verified starting charge files. The two-deuteron control and the expanded PdD equilibrium geometry exercise the same file formats as the scan. The PdD equilibrium forces vanish by symmetry. The nonzero forces in the small cell provide a separate comparison. The limits for these checks were 5 × 10⁻⁸ Hartree for energy and 10⁻⁶ Hartree per bohr for any force component. The first three matched runs passed without warnings. The fourth compares the published ZrD₂ point with the original executable. Two other runs of that point recorded [underflow](#an-intermittent-underflow-flag).
 
 | System | Grid | Storage | Absolute energy change (Ha) | Largest force component change (Ha/bohr) |
 |---|---:|---|---:|---:|
 | Two deuterons | 10³ | nowf | 1.55 × 10⁻¹⁴ | 3.15 × 10⁻¹⁸ |
 | Two deuterons | 10³ | medium | 1.13 × 10⁻¹⁴ | 7.90 × 10⁻¹⁹ |
 | PdD at +2% strain | 6³ | nowf | 4.66 × 10⁻¹² | 0 |
+| ZrD₂ at +2% strain | 6³ | nowf | 1.99 × 10⁻¹³ | 3.46 × 10⁻¹⁵ |
 
-The comparison checks electronic energies and forces. Those tolerances are separate from the three successive 1% rate tests. The [test suite](../tests/test_qe_controls.py) checks the matched inputs, seed digests, finite output data and differences. The [exception tests](../tests/test_qe_flags.py) inject each flag separately and check the failure status.
+The comparison checks electronic energies and forces. Those tolerances are separate from the three successive 1% rate tests. The [test suite](../tests/test_qe_controls.py) checks the matched inputs, seed digests, finite output data and differences. The [exception tests](../tests/test_qe_flags.py) inject each flag separately. They check that the first three stop the run and that underflow is recorded without stopping it.
+
+### An intermittent underflow flag
+
+An earlier version of the check stopped the run on any flag. It ended the scan at the equilibrium point of ZrD₂ at +2% strain, after the electronic solution had converged. Only underflow was set. That flag means a result too small for normal double precision was rounded. It does not mark an invalid value.
+
+We ran the point four times from the same input deck and starting density. The energies agree within 2.84 × 10⁻¹³ Hartree and the forces within 3.46 × 10⁻¹⁵ Hartree per bohr.
+
+| Run | Executable | Underflow flag |
+|---|---|---|
+| Stopped scan | Corrected build, stops on any flag | Set |
+| Repeat | Corrected build, logs underflow | Set |
+| Published point | Same executable as the repeat | Clear |
+| Control | Original Accelerate build | Set, with the other three |
+
+The second and third rows used identical inputs and the same program, so the flag does not depend on the calculation alone. A diagnostic run with the underflow trap enabled finished without a trap, and we have not located the source. The [control archive](../results/refined/underflow-control.zip) holds the three unpublished runs. Every point must still converge, with finite forces and charge density, before the queue accepts it.
 
 ### Rebuilding for Apple Silicon
 

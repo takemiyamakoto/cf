@@ -28,10 +28,11 @@ def check(tmp_path_factory):
         void cf_blas_check_(void);
         int main(int argc, char **argv) {
             int flags[] = {FE_INEXACT, FE_INVALID, FE_DIVBYZERO, FE_OVERFLOW, FE_UNDERFLOW};
-            if (argc != 3 || feclearexcept(FE_ALL_EXCEPT)) return 2;
+            if (argc < 3 || feclearexcept(FE_ALL_EXCEPT)) return 2;
             threads = atoi(argv[1]);
             cf_blas_start_();
-            if (feraiseexcept(flags[atoi(argv[2])])) return 3;
+            for (int i = 2; i < argc; ++i)
+                if (feraiseexcept(flags[atoi(argv[i])])) return 3;
             cf_blas_check_();
             return fetestexcept(FE_INEXACT) ? 0 : 4;
         }
@@ -45,13 +46,21 @@ def check(tmp_path_factory):
     return exe
 
 
-@pytest.mark.parametrize("flag", FLAGS)
+def raised(check, *flags):
+    codes = [str(1 + FLAGS.index(flag)) for flag in flags]
+    status = subprocess.run([check, "1", *codes], capture_output=True, text=True)
+    assert all(f"{flag}={int(flag in flags)}" in status.stderr for flag in FLAGS)
+    return status.returncode
+
+
+@pytest.mark.parametrize("flag", FLAGS[:3])
 def test_failure_visible(check, flag):
-    status = subprocess.run(
-        [check, "1", str(1 + FLAGS.index(flag))], capture_output=True, text=True
-    )
-    assert status.returncode == 79
-    assert f"{flag}=1" in status.stderr
+    assert raised(check, flag) == 79
+    assert raised(check, flag, "underflow") == 79
+
+
+def test_underflow_recorded_without_stopping(check):
+    assert raised(check, "underflow") == 0
 
 
 def test_inexact_preserved_and_parallel_launch_rejected(check):

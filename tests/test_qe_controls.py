@@ -103,3 +103,24 @@ def test_first_production_path_across_backend_change():
                 assert b"CF BLAS threads=1 OpenBLAS" in log
                 assert b"CF FP invalid=0 divide_by_zero=0 overflow=0 underflow=0" in log
                 assert b"IEEE_" not in log and b"floating-point exceptions" not in log
+
+
+def test_intermittent_underflow_leaves_the_electronic_result_unchanged():
+    """Repeats of one point from the same density. Only two recorded underflow."""
+    clear = b"CF FP invalid=0 divide_by_zero=0 overflow=0 underflow="
+    path = ROOT / "outer/k6/ZrD2_+0.0200_4-5/pw.zip"
+    with ZipFile(ROOT / "underflow-control.zip") as z, ZipFile(path) as production:
+        meta = json.loads(z.read("metadata.json"))
+        seed = json.loads(production.read("00/seed.json"))
+        assert seed == {"mesh": 4, "sha256": meta["seed_charge_sha256"]}
+        assert production.read("00/pw.log").count(clear + b"0") == 1
+        energy, force, _ = values(production.read("00/cf.xml"))
+        assert b"IEEE_INVALID_FLAG" in z.read("original/pw.log")
+        for name in ("original", "stopped", "repeat"):
+            log = z.read(name + "/pw.log")
+            assert log.count(clear + b"1") == (name != "original")
+            assert log.count(b"JOB DONE.") == (name != "stopped")
+            assert z.read(name + "/pw.in") == production.read("00/pw.in")
+            e, f, _ = values(z.read(name + "/cf.xml"))
+            assert abs(e - energy) < 1e-11
+            assert max(abs(a - b) for a, b in zip(f, force, strict=True)) < 1e-13

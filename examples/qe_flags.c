@@ -1,5 +1,8 @@
 /* Called from the standalone pwscf entry point in the serial macOS build.
  * Read sticky status, including initialization. Never change the FP environment.
+ * Report all four flags. Invalid operations, division by zero and overflow stop
+ * the run. Underflow only means that a tiny result was rounded, so it is logged
+ * and the queue's convergence and finiteness checks still decide.
  */
 #include <fenv.h>
 #include <stdio.h>
@@ -19,9 +22,10 @@ void cf_blas_start_(void) {
 }
 
 void cf_blas_check_(void) {
-    const int flags = fetestexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW);
+    const int fatal = FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW;
+    const int flags = fetestexcept(fatal | FE_UNDERFLOW);
     fprintf(stderr, "CF FP invalid=%d divide_by_zero=%d overflow=%d underflow=%d\n",
             !!(flags & FE_INVALID), !!(flags & FE_DIVBYZERO),
             !!(flags & FE_OVERFLOW), !!(flags & FE_UNDERFLOW));
-    if (flags) exit(79);
+    if (flags & fatal) exit(79);
 }

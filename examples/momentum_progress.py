@@ -72,6 +72,45 @@ def progress(root):
     return result
 
 
+def factors(root, rows):
+    """Signed log10 of the largest ratio on each step, checked against the percentages.
+
+    A percentage relative to the coarser grid cannot show a fall beyond 100%.
+    """
+    rates = defaultdict(lambda: defaultdict(dict))
+    for mode in MODES:
+        for row in _rows(root, f"{mode}.csv"):
+            if row["quadrature"] == "finest":
+                setting = mode, row["case"], row["temperature_k"], row.get("phase_deg")
+                rates[row["material"], row["path"]][int(row["mesh"])][setting] = [
+                    float(v) for c, v in row.items() if c.startswith("log10_") and c.endswith("_s")
+                ]
+    result = {}
+    for key, _, changes, _ in rows:
+        result[key] = {}
+        for k, percent in changes.items():
+            old, new = rates[key][k - 2], rates[key][k]
+            if not old or old.keys() != new.keys():
+                raise ValueError(f"unmatched rates for {key} at {k}")
+            logs = [b - a for s in old for a, b in zip(old[s], new[s], strict=True)]
+            if not math.isclose(max(abs(10**d - 1) for d in logs) * 100, percent, rel_tol=1e-6):
+                raise ValueError(f"rates disagree with steps for {key} at {k}")
+            result[key][k] = max(logs, key=abs)
+    return result
+
+
+def _ratio(log):
+    """Write a rise as × and a fall as ÷."""
+    value = 10 ** abs(log)
+    text = f"{value:.4g}"
+    if value >= 1000:
+        digits, power = f"{value:.1e}".split("e")
+        text = f"{digits} × 10" + str(int(power)).translate(
+            str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+        )
+    return ("÷ " if log < 0 else "× ") + text
+
+
 def minimum_work(root, rows):
     """Count direct SCFs outside the completed surfaces if every next step passes.
 
@@ -110,6 +149,7 @@ def render(root):
     initial = marker.stat().st_mtime_ns if marker.exists() else None
     rows = progress(root)
     work = minimum_work(root, rows)
+    ratios = factors(root, rows)
     status = list(_rows(root, "coverage.csv"))
     best = max(
         (r for r in _rows(root, "leaders.csv") if r["selection"] == "latest"),
@@ -139,6 +179,10 @@ def render(root):
         "over both modes and every nuclear solution at the finest inner grid. "
         "A dash means the comparison is unavailable. Bold values are below 1%. "
         "Each path requires three consecutive passes. A larger change resets the count.",
+        "",
+        "Percentages are relative to the coarser grid, so a fall can never exceed 100%. "
+        "The factor beside each one gives the largest ratio on the same step, "
+        "with × for a rise and ÷ for a fall.",
         "",
         "| Mesh | Complete paths | Paths passing this step | Paths with three consecutive passes |",
         "|---|---:|---:|---:|",
@@ -175,19 +219,21 @@ def render(root):
             "It is a lower bound on the work still needed, with no guarantee of convergence.",
             "",
             "| Path | "
-            + " | ".join(f"{k - 2}³ → {k}³" for k in levels)
+            + " | ".join(f"{k - 2}³ → {k}³ | Factor" for k in levels)
             + " | Consecutive passes | Earliest passing mesh |",
-            "|---|" + "---:|" * (len(levels) + 2),
+            "|---|" + "---:|" * (2 * len(levels) + 2),
         ]
     )
-    for (_, name), mesh, changes, streak in rows:
+    for key, mesh, changes, streak in rows:
+        name = key[1]
         cells = []
         for k in levels:
             if k not in changes:
-                cells.append("—")
+                cells += ["—", "—"]
             else:
                 v = changes[k]
                 cells.append(f"**{v:.5g}%**" if v < LIMIT else f"{v:.5g}%")
+                cells.append(_ratio(ratios[key][k]))
         target = f"{mesh + 2 * (REQUIRED - streak)}³" if streak < REQUIRED else "Passed"
         lines.append(f"| `{name}` | " + " | ".join(cells) + f" | {streak} | {target} |")
     return "\n".join(lines)
