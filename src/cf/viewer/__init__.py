@@ -3,6 +3,7 @@
 The page plays back archived physics and contains no model of its own. Each pair
 follows the density matrix on its latest electronic surface. Rates and gains come
 from the refined archive, and a trajectory that disagrees with it is an error.
+The motion of all other atoms and the electron density come from `cf.viewer.lattice`.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import base64
 import csv
 import json
 import math
+import zlib
 from importlib.resources import files
 from pathlib import Path
 
@@ -30,6 +32,7 @@ from .. import (
     refined_replay,
     study,
 )
+from . import lattice
 
 FRAMES_PER_CYCLE = 20
 # Evenly spaced standard-normal scores. A near-Gaussian density has nearly
@@ -103,6 +106,36 @@ def _pack(values, dtype):
     return {"scale": scale, "data": base64.b64encode(raw.tobytes()).decode("ascii")}
 
 
+def _deflate(raw):
+    return base64.b64encode(zlib.compress(raw.tobytes(), 9)).decode("ascii")
+
+
+def lattice_record(job):
+    """Sampled vibrations and electron density of one crystal, and the blur of its pairs."""
+    name, c, forces, density = job
+    with threadpool_limits(limits=1):
+        v = lattice.vibrations(c, forces)
+    # One byte per number, scaled to the largest movement in each mode.
+    moves = np.stack((v["moves"].real, v["moves"].imag), axis=-1)
+    sizes = abs(moves).max(axis=(2, 3, 4))
+    raw = np.rint(127 * moves / sizes[:, :, None, None, None]).astype(np.int8)
+    record = {
+        "name": name,
+        "energy_mev": (1000 * v["energies_ev"]).round(3).tolist(),
+        "size_a": sizes.round(7).tolist(),
+        "moves": base64.b64encode(raw.tobytes()).decode("ascii"),
+        "density": _deflate(lattice.density_bytes(c, density)),
+        "spread_metal_a": round(v["spread_metal_a"], 5),
+        "spread_d_a": round(v["spread_d_a"], 5),
+    }
+    pairs = [bond for bond, _ in approach.orbits(c)]
+    blur = {
+        f"{name}_{i}-{j}": np.round(lattice.pair_blur(c, (i, j), v["covariance"]), 5).tolist()
+        for i, j in pairs
+    }
+    return record, blur
+
+
 def path_record(job):
     """All four pulse phases on one electronic surface, checked against the archive."""
     name, record, rows = job
@@ -148,6 +181,7 @@ def path_record(job):
                     "work_ev": float(row["positive_work_ev"]),
                     "log10_rate_s": float(row["log10_rate_s"]),
                     "log10_gain": float(row["log10_gain"]),
+                    "log10_events": float(row["log10_events"]),
                     "closest_a": float(np.min(np.array(frames)[:, 0])),
                 }
             )
@@ -212,7 +246,12 @@ def latest(root):
     return [(name, *best[name]) for name in order]
 
 
-def collect(root="results/refined", waves="results/reference/waves.json", jobs=1):
+def collect(
+    root="results/refined",
+    waves="results/reference/waves.json",
+    source="results/lattice",
+    jobs=1,
+):
     root = Path(root)
     chosen = latest(root)
     wanted = {name: (str(m), refined_replay.GRIDS[g]) for name, (m, g), _ in chosen}
@@ -226,13 +265,25 @@ def collect(root="results/refined", waves="results/reference/waves.json", jobs=1
                 rows[row["path"]][float(row["phase_deg"])] = row
     jobs_list = [(name, record, rows[name]) for name, _, record in chosen]
     meshes = sorted({m for _, (m, _), _ in chosen})
+    solids = inner._map(lattice_record, list(lattice.load(source)), jobs)
+    blur = {name: value for _, pairs in solids for name, value in pairs.items()}
+    trajectories = inner._map(path_record, jobs_list, jobs)
+    for record in trajectories:
+        record["blur_a"] = blur[record["name"]]
     return {
         "scores": SCORES.tolist(),
         "frames_per_cycle": FRAMES_PER_CYCLE,
         "meshes": meshes,
         "nuclear_radius_a": extended_replay.RADIUS * 1e-5,
+        "fusion_ev": dynamics.FUSION_EV,
         "structures": structures(waves),
-        "paths": inner._map(path_record, jobs_list, jobs),
+        "lattice": {
+            "q": lattice.PAGE_Q.tolist(),
+            "grid": lattice.GRID,
+            "density_range": lattice.DENSITY_RANGE,
+            "crystals": [record for record, _ in solids],
+        },
+        "paths": trajectories,
     }
 
 
@@ -248,10 +299,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m cf.viewer", description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("results/refined"))
     parser.add_argument("--waves", type=Path, default=Path("results/reference/waves.json"))
+    parser.add_argument("--lattice", type=Path, default=Path("results/lattice"))
     parser.add_argument("--out", type=Path, default=Path("run/viewer.html"))
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args(argv)
-    page = render(collect(args.root, args.waves, args.jobs))
+    page = render(collect(args.root, args.waves, args.lattice, args.jobs))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")
     print(f"{args.out}  {len(page.encode()) / 1e6:.2f} MB")

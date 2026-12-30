@@ -3,39 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>Deuterium crystal simulation</title>
-<meta name="claude:search" content="Interactive 3D view of a quantum simulation: a pair of deuterium nuclei inside metal crystals, pushed by two timed pulses. Rotate and zoom the lattice, play or scrub the motion, choose the crystal, strain and pulse timing, and compare the calculated energy return. Also called a molecular viewer, crystal structure viewer or atomistic simulation.">
+<meta name="claude:search" content="Interactive 3D view of a quantum simulation: a pair of deuterium nuclei inside metal crystals, pushed by two timed pulses. Shows calculated electron density and room-temperature vibrations of every atom. Rotate and zoom the lattice, play or scrub the motion, choose the crystal, strain and pulse timing, and compare the calculated energy return. Also called a molecular viewer, crystal structure viewer or atomistic simulation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#131517);--ink:light-dark(#15181b,#f1f2f3);--soft:light-dark(#565d64,#a9afb5);
---line:light-dark(#d9dcdf,#33383d);--field:light-dark(#f0f1f2,#1f2327);
---hot:light-dark(#d9270f,#ff5a3d);--on:light-dark(#ffffff,#131517);--metal:light-dark(#7d8791,#8d98a3);--deut:light-dark(#e9b9a9,#b98676)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#06080b;--ink:#eef2f5;--soft:#a3afba;--line:#2a323b;--field:#171d24;--panel:rgba(9,12,16,.8);--hot:#ff7a45;--on:#140803;--cool:#62bdf5}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{height:100%}
+html{height:100%;background:var(--bg)}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(30px,3.4vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.1vw,42px);line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}
 p{margin:0;max-width:66ch}
 sub,sup{font-size:.68em;line-height:0}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 356px;min-height:100svh}
-.left{display:grid;grid-template-rows:auto minmax(220px,1fr) auto auto;padding:22px 0 14px max(24px,3vw);height:100svh;min-height:600px;position:sticky;top:0}
-.head p{color:var(--soft);margin-top:8px;max-width:none}
-.stage{position:relative;overflow:hidden}
+.app{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 352px;height:100svh;min-height:680px;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 canvas:active{cursor:grabbing}
-canvas:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
-.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:14px;line-height:1.2;font-weight:600;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
-#gap{font-size:18px;color:var(--hot)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:8px}
-.scale{flex:1 1 260px;font-size:14px;line-height:1.35;color:var(--soft)}
+canvas:focus-visible{outline:2px solid var(--hot);outline-offset:-3px}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;font-size:14px;line-height:1.2;font-weight:600;white-space:nowrap;text-shadow:0 0 4px #000,0 0 10px #000}
+#gap{font-size:19px;color:#ffd9c4;font-variant-numeric:tabular-nums}
+.left{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:26px 28px 18px clamp(20px,3vw,44px);pointer-events:none}
+.left::before,.left::after{content:"";position:absolute;z-index:-1;left:0;right:0}
+.left::before{top:0;height:210px;background:linear-gradient(rgba(5,7,10,.88) 20%,rgba(5,7,10,.62) 55%,transparent)}
+.left::after{bottom:0;height:290px;background:linear-gradient(transparent,rgba(5,7,10,.82) 30%,rgba(5,7,10,.94))}
+.left button,.left input,.left svg{pointer-events:auto}
+.left.short::after{height:130px}
+.head p{color:var(--soft);margin-top:8px;max-width:none;text-shadow:0 0 8px #000}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;padding-top:8px}
+.scale{flex:1 1 260px;font-size:14px;line-height:1.4;color:var(--soft)}
 .view{display:flex;gap:6px}
-.nogl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--soft)}
+.nogl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px 380px 24px 24px;color:var(--soft)}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--field);font-weight:500;cursor:pointer}
 button:hover{background:var(--line)}
-button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+button[aria-pressed=true]{background:var(--ink);color:#0a0d10}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .view button{padding:0;width:44px;font-size:20px;line-height:1}
 .view #home,.view #near{width:auto;padding:0 14px;font-size:15px}
@@ -46,54 +47,91 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .row{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:center;gap:16px}
 .row b{display:block;font-weight:500;font-size:15px;line-height:1.25}
 .row span{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
-.row svg{display:block;width:100%;height:50px;cursor:ew-resize;touch-action:pan-y}
+.row svg{display:block;width:100%;height:46px;cursor:ew-resize;touch-action:pan-y}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
-.side{padding:24px max(20px,2vw) 22px 28px;display:flex;flex-direction:column;gap:18px}
+.side{position:relative;background:var(--panel);border-left:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:15px;overflow-y:auto}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 .seg button{padding:0 6px;font-size:15px}
 .set>label,.set>div:first-child{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
 .set small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
 select{width:100%;min-height:44px;border:0;border-radius:8px;background:var(--field);padding:0 12px;font-size:16px}
-.result{margin-top:auto;border-top:2px solid var(--ink);padding-top:14px}
-.big{font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.result{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.big{font-size:42px;line-height:1.05;font-weight:600;letter-spacing:-.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 .result p{font-size:15px;line-height:1.45;color:var(--soft)}
-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:14px 0 0;font-size:15px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:12px 0 0;font-size:15px;line-height:1.35}
 dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.more{border-top:1px solid var(--line);padding:44px max(24px,3vw) 60px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.head a{display:inline-block;pointer-events:auto;margin-top:2px;padding:7px 0;color:#ffd9c4;font-size:15px;line-height:1.45;text-underline-offset:3px;text-shadow:0 0 8px #000}
+a:focus-visible{outline:2px solid var(--hot);outline-offset:3px;border-radius:2px}
+.how{border-top:1px solid var(--line);padding:48px clamp(20px,3vw,44px) 56px}
+.how h2{font-size:30px}
+.how p{color:#cfd7de}
+.how .lead{font-size:19px;line-height:1.5;color:var(--ink)}
+h3{font-size:18px;line-height:1.3;font-weight:600;margin:0 0 6px}
+.steps{list-style:none;counter-reset:s;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-size:28px;line-height:1;font-weight:600;color:var(--hot);margin-bottom:10px}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:44px}
+.why .reach{grid-column:1/-1}
+.ruler{position:relative;height:118px;margin:14px 0 14px}
+.ruler>*{position:absolute}
+.ruler .axis{left:0;right:0;top:66px;height:1px;background:#55616d}
+.ruler .tick{top:66px;transform:translateX(-50%);padding-top:12px;font-size:14px;line-height:1.3;color:var(--soft);white-space:nowrap}
+.ruler .tick::before{content:"";position:absolute;left:50%;top:0;height:7px;border-left:1px solid #55616d}
+.ruler .tick.start{transform:none}.ruler .tick.start::before{left:0}
+.ruler .tick.end{transform:translateX(-100%)}.ruler .tick.end::before{left:100%}
+.ruler .mark{top:60px;height:13px;border-radius:7px;background:var(--hot)}
+.ruler .zone{top:60px;width:13px;height:13px;border-radius:7px;margin-left:-6px;background:var(--ink)}
+.ruler .name{top:4px;font-size:15px;line-height:1.35;color:var(--ink)}
+.ruler .name span{display:block;color:var(--soft)}
+.ruler .name.l{margin-left:-6px}.ruler .name.r{text-align:right}
+.more{border-top:1px solid var(--line);padding:48px clamp(20px,3vw,44px) 64px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
 .more p+p{margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-th{font-weight:500;color:var(--soft);text-align:right;padding:0 0 8px 12px;vertical-align:bottom;line-height:1.25}
-td{padding:0 0 0 12px;text-align:right;border-top:1px solid var(--line);height:46px}
+.more p{color:#cfd7de}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);text-align:right;padding:6px 0 8px 12px;font-size:14px;line-height:1.3;vertical-align:bottom}
+td{border-top:1px solid var(--line);padding:0 0 0 12px;text-align:right}
 th:first-child,td:first-child{text-align:left;padding-left:0}
-td button{background:none;padding:0;text-align:left;font-weight:600;line-height:1.25;border-radius:4px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-td button:hover{background:none;text-decoration-color:var(--hot)}
-td small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-@media(max-width:960px){
-.app{grid-template-columns:minmax(0,1fr)}
-.left{height:auto;min-height:0;position:static;padding:20px 20px 12px;grid-template-rows:auto clamp(340px,52svh,540px) auto auto}
-.side{padding:12px 20px 32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+td button{background:none;padding:8px 0;min-height:48px;text-align:left;line-height:1.3;width:100%}
+td button:hover{background:none;color:var(--hot)}
+td small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+@media(max-width:980px){
+.app{display:block;height:auto;min-height:0;overflow:visible}
+canvas,.tags{height:min(74svh,720px);bottom:auto}
+canvas{touch-action:pan-y}
+.tags{background:linear-gradient(transparent calc(100% - 90px),var(--bg))}
+.nogl{height:min(74svh,720px);padding:24px}
+.left{padding:20px 20px 0;grid-template-rows:auto auto auto auto}
+.left::after{display:none}.left::before{height:290px}
+#stage{height:calc(min(74svh,720px) - 168px)}
+.side{position:static;background:none;border:0;padding:20px 20px 32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start;overflow:visible}
 .side .wide,.result{grid-column:1/-1;margin-top:0}
-.more{grid-template-columns:minmax(0,1fr);padding:32px 20px 48px;gap:36px}}
+.more{grid-template-columns:minmax(0,1fr);padding:32px 20px 48px;gap:36px}
+.how{padding:32px 20px 40px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
 .side{grid-template-columns:minmax(0,1fr)}
 .row{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}.row b{display:inline;margin-right:8px}
-.row svg{height:48px}.time{grid-template-columns:minmax(0,1fr)}
+.time{grid-template-columns:minmax(0,1fr)}
+#stage{height:calc(min(74svh,720px) - 206px)}
+.steps,.why{grid-template-columns:minmax(0,1fr)}
+.ruler .odd span{display:none}.ruler .name.l{left:0!important;margin:0}
+.view #home,.view #near{padding:0 10px;font-size:14px;white-space:nowrap}
 table{font-size:14px}.wideonly{display:none}}
 </style>
 </head>
 <body>
 <main>
-<div class="app">
-<section class="left" aria-label="Simulation">
+<div class="app" id="app">
+<canvas id="gl" tabindex="0" role="img" aria-label="3D crystal. Drag or use the arrow keys to rotate. Scroll, pinch or use plus and minus to zoom."></canvas>
+<div class="tags"><div class="tag" id="gap"></div><div class="tag" id="tagM"></div><div class="tag" id="tagD"></div></div>
+<div class="nogl" id="nogl" hidden>This browser cannot draw the 3D view because WebGL 2 is unavailable. The controls, graphs and results still work.</div>
+<section class="left" id="left" aria-label="Simulation">
 <div class="head">
 <h1>Two deuterons inside a crystal</h1>
 <p id="lede"></p>
+<a href="#how">How would this make power?</a>
 </div>
-<div class="stage" id="stage">
-<canvas id="gl" tabindex="0" role="img" aria-label="3D crystal. Drag or use the arrow keys to rotate. Scroll, pinch or use plus and minus to zoom."></canvas>
-<div class="tag" id="gap"></div><div class="tag" id="tagM"></div><div class="tag" id="tagD"></div>
-<div class="nogl" id="nogl" hidden>This browser cannot draw the 3D view because WebGL 2 is unavailable. The controls, graphs and results still work.</div>
-</div>
+<div id="stage"></div>
 <div class="bar"><div class="scale" id="scale"></div><div class="view"><button id="near"></button><button id="home">Reset view</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div></div>
 <div class="time">
 <div class="run"><button id="play">Pause</button><output id="now" for="t"></output></div>
@@ -109,18 +147,37 @@ table{font-size:14px}.wideonly{display:none}}
 <div class="set wide"><label for="crystal">Crystal</label><select id="crystal"></select><small id="about"></small></div>
 <div class="set" id="sStrain"><div id="lStrain">Crystal stretch</div><div class="seg" id="strain" role="group" aria-labelledby="lStrain"></div></div>
 <div class="set" id="sBond"><div id="lBond">Which pair</div><div class="seg" id="bond" role="group" aria-labelledby="lBond"></div></div>
-<div class="set" id="sPhase"><div id="lPhase">Second pulse phase</div><div class="seg" id="phase" role="group" aria-labelledby="lPhase"></div><small id="phaseNote"></small></div>
-<div class="set" id="sBoost"><div id="lBoost">Movement drawn at</div><div class="seg" id="boost" role="group" aria-labelledby="lBoost"></div></div>
+<div class="set" id="sPhase"><div id="lPhase">Second pulse phase</div><div class="seg" id="phase" role="group" aria-labelledby="lPhase"></div></div>
+<div class="set" id="sBoost"><div id="lBoost">Pulse movement drawn at</div><div class="seg" id="boost" role="group" aria-labelledby="lBoost"></div></div>
+<div class="set" id="sLayers"><div id="lLayers">Also show</div><div class="seg" id="layers" role="group" aria-labelledby="lLayers"></div></div>
 <div class="result" id="result"></div>
 </aside>
 </div>
+<section class="how" id="how">
+<h2>How would this crystal make power?</h2>
+<p class="lead">It would not. The idea is to fuse deuterium nuclei inside a metal and collect the heat. In every crystal tested here, the pulses use far more energy than fusion gives back. This is how it is meant to work.</p>
+<ol class="steps">
+<li><h3>The metal holds the fuel</h3><p>The fuel is deuterium, a heavy form of hydrogen. Its atoms sit in the gaps between the metal atoms. The pair selected above is <span id="hMean"></span> apart on average. One Å is a ten-billionth of a meter.</p></li>
+<li><h3>Pulses shake each pair</h3><p>Two timed pulses push neighboring nuclei together and apart at their natural vibration rate. The phase setting decides whether the second pulse pushes with the motion or against it.</p></li>
+<li><h3>A few pairs might fuse</h3><p>Both nuclei have a positive charge, so they repel each other. Quantum mechanics still leaves a tiny chance of finding them close enough to fuse.</p></li>
+<li><h3>Fusion would release heat</h3><p>Two deuterium nuclei become helium-3 and a neutron, or tritium and a proton. The fast products would heat the metal, and that heat could run a generator. The simulation does not include the heat or the generator.</p></li>
+</ol>
+<div class="why">
+<div class="reach"><h3>Why it fails: the nuclei stay too far apart</h3>
+<div class="ruler" id="ruler" role="img"></div>
+<p id="hReach"></p></div>
+<div><h3>The energy falls short</h3><p id="hEnergy"></p></div>
+<div><h3>What would have to change</h3><p>The nuclei would have to collide with thousands of electronvolts of energy. The usual way is to heat deuterium and tritium to more than 100 million degrees Celsius. The runs on this page cover ten crystals and one family of pulses, so they cannot rule out every material.</p></div>
+</div>
+</section>
 <section class="more">
 <div>
 <h2>How to read the picture</h2>
-<p>A deuteron is a hydrogen nucleus with one extra neutron. Quantum mechanics gives it no exact position, so each red cloud shows where it is likely to be. Dots crowd together where it is found most often.</p>
-<p>The model follows one distance: how far apart the pair is. The clouds therefore stretch only along the line joining them. Their thickness is drawn so you can see them and carries no information. Every other atom is held still. In the close view, atoms that would block the pair shrink out of the way.</p>
-<p>In the group pattern, every deuteron moves at once. That view shows which directions can work together in the crystal. Its speed and size are chosen for the drawing because the calculation gives neither.</p>
-<p>Results come from a reduced model at 300 K. Its electronic grids have not fully converged, so the order of the crystals could change. The study does not expect finer grids to change the conclusion about energy.</p>
+<p>A deuteron is a hydrogen nucleus with one extra neutron. Quantum mechanics gives it no exact position, so each orange cloud shows where it is likely to be. The cloud is brightest where the deuteron is found most often. The dots drift to keep the cloud visible, and their paths carry no information.</p>
+<p>Every other atom moves as well. A second calculation finds the forces between the atoms, then the vibrations they allow at 300 K, including the motion that remains at absolute zero. <span id="spread"></span> The picture shows one example of that motion at the same slowed-down speed as the pulses.</p>
+<p>The blue shells join points with the same calculated density of electrons. The palest shell holds the most. They are calculated with the atoms at rest and drawn following the atoms.</p>
+<p>Some things are only drawn. Real nuclei are tens of thousands of times smaller than these balls. Atoms in front of the pair are cut away. The arrows show the direction and relative strength of the push. The group pattern has no calculated speed or size.</p>
+<p>Results come from a reduced model at 300 K, and the vibrations of the other atoms do not change its rates. Its electronic grids have not fully converged, so the order of the crystals could change. The study does not expect finer grids to change the conclusion about energy.</p>
 </div>
 <div>
 <h2>No crystal came close to break-even</h2>
@@ -134,25 +191,31 @@ table{font-size:14px}.wideonly{display:none}}
 {
 const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent);
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-const unpack=(p,T)=>{const s=atob(p.data),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return{k:p.scale,v:new T(b.buffer)}};
+const bytes=text=>{const s=atob(text),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
+const unpack=(p,T)=>({k:p.scale,v:new T(bytes(p.data).buffer)});
 for(const p of D.paths){p.shift=unpack(p.shift,Int8Array);p.mean=unpack(p.mean,Int16Array);p.force=unpack(p.force,Int16Array)}
 const byName=Object.fromEntries(D.structures.map(s=>[s.name,s])), Q=D.scores.length;
+const solids=Object.fromEntries(D.lattice.crystals.map(c=>[c.name,c]));
+const strained=(name,x)=>solids[name+'_'+(x<0?'-':'+')+Math.abs(x).toFixed(4)];
 
 /* ---------- small vector and formatting helpers ---------- */
 const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const len=a=>Math.hypot(...a), unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
+const len=a=>Math.hypot(a[0],a[1],a[2]), unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const cart=(f,A)=>[0,1,2].map(k=>f[0]*A[0][k]+f[1]*A[1][k]+f[2]*A[2][k]);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const SUB='₀₁₂₃₄₅₆₇₈₉', sub=s=>s.replace(/\d/g,d=>SUB[d]);
 const power=x=>{let e=Math.floor(x),m=10**(x-e);if(m>=9.995){m/=10;e++}return m.toFixed(2)+' × 10<sup>'+String(e).replace('-','−')+'</sup>'};
 const signed=(x,n)=>(Math.abs(x)<.5*10**-n?'':x<0?'−':'+')+Math.abs(x).toFixed(n);
 const best=p=>p.runs.reduce((a,b)=>b.log10_gain>a.log10_gain?b:a);
+const HBAR=.6582119569; /* eV fs, here with energies in eV */
 
 /* ---------- state ---------- */
 const lead=D.paths.reduce((a,b)=>best(b).log10_gain>best(a).log10_gain?b:a);
-const S={mode:'pair',crystal:lead.material,strain:lead.strain,bond:lead.pair.join('-'),phase:best(lead).phase,boost:5,zoom:'near',t:0,play:!still.matches};
-let path,run,ri,struct,A,dirty=true;
+const S={mode:'pair',crystal:lead.material,strain:lead.strain,bond:lead.pair.join('-'),phase:best(lead).phase,boost:1,zoom:'near',electrons:true,vibration:true,t:0,play:!still.matches};
+let path,run,ri,struct,solid,A,dirty=true;
 const paths=()=>D.paths.filter(p=>p.material===S.crystal&&p.strain===S.strain);
+const CYCLE_S=1.3, cycleFs=()=>run.duration_fs*D.frames_per_cycle/(path.frames-1);
 
 /* ---------- trajectory lookup, linear between calculated times ---------- */
 const at=()=>{const x=S.t*(path.frames-1),i=Math.min(path.frames-2,Math.floor(x));return[i,x-i]};
@@ -163,46 +226,80 @@ function separations(){
   return r}
 
 /* ---------- scene ---------- */
+const NEAR=9.2, WARP=18;
 let scene={atoms:[],sticks:[],pair:null};
 function build(){
   const near=S.mode==='pair'&&S.zoom==='near',cells=S.mode==='pair'?1:2, frac=struct.frac, metal=struct.symbols[0], eps=1e-6;
-  const atoms=[], index=new Map(), hub=path.pair.map(i=>cart(frac[i],A)).reduce((a,b)=>add(a,b)).map(x=>x/2), reach=Math.max(1.3*path.mean_a,3.75);
+  const atoms=[], index=new Map(), hub=path.pair.map(i=>cart(frac[i],A)).reduce((a,b)=>add(a,b)).map(x=>x/2), span=near?3:1;
   struct.symbols.forEach((s,i)=>{
-    for(let a=-1;a<=cells;a++)for(let b=-1;b<=cells;b++)for(let c=-1;c<=cells;c++){
-      const g=[frac[i][0]+a,frac[i][1]+b,frac[i][2]+c];
-      if(near?len(add(cart(g,A),hub,-1))>reach:g.some(x=>x<-eps||x>cells+eps))continue;
+    for(let a=-span;a<=cells+span-1;a++)for(let b=-span;b<=cells+span-1;b++)for(let c=-span;c<=cells+span-1;c++){
+      const g=[frac[i][0]+a,frac[i][1]+b,frac[i][2]+c], p=cart(g,A);
+      if(near?len(add(p,hub,-1))>NEAR:g.some(x=>x<-eps||x>cells+eps))continue;
       const active=S.mode==='pair'&&!a&&!b&&!c&&path.pair.includes(i);
       index.set([i,a,b,c].join(),atoms.length);
-      atoms.push({i,n:[a,b,c],s,p:cart(g,A),active})}});
+      atoms.push({i,n:[a,b,c],s,p,x:p.slice(),active})}});
   const corner=(x,y,z)=>cart([x*cells,y*cells,z*cells],A), edges=[];
   if(!near)for(const[x,y]of[[0,0],[0,1],[1,0],[1,1]])edges.push([corner(x,y,0),corner(x,y,1)],[corner(x,0,y),corner(x,1,y)],[corner(0,x,y),corner(1,x,y)]);
   const sticks=[], links=[];
   if(S.mode==='pair'){
     const M=atoms.filter(a=>a.s===metal), H=atoms.filter(a=>a.s==='D');let m=9;
-    for(const h of H)for(const k of M)m=Math.min(m,len(add(h.p,k.p,-1)));
-    for(const h of H)if(!h.active)for(const k of M)if(len(add(h.p,k.p,-1))<1.12*m)sticks.push([h,k]);
+    for(const h of H.slice(0,40))for(const k of M)m=Math.min(m,len(add(h.p,k.p,-1)));
+    for(const h of H)if(!h.active&&(!near||len(add(h.p,hub,-1))<6.5))for(const k of M)if(len(add(h.p,k.p,-1))<1.12*m)sticks.push([h,k]);
   }else for(const[i,j,x,y,z]of struct.links)for(let a=-1;a<=cells;a++)for(let b=-1;b<=cells;b++)for(let c=-1;c<=cells;c++){
     const p=index.get([i,a,b,c].join()),q=index.get([j,a+x,b+y,c+z].join());
     if(p!==undefined&&q!==undefined)links.push([atoms[p],atoms[q],len(add(atoms[p].p,atoms[q].p,-1))])}
   const mid=cart([cells/2,cells/2,cells/2],A);let pair=null;
   if(S.mode==='pair'){
-    const[i,j]=path.pair,a=cart(frac[i],A),b=cart(frac[j],A),v=unit(add(b,a,-1));
-    const s=unit(cross(v,Math.abs(v[2])<.8?[0,0,1]:[1,0,0]));
-    pair={mid:add(a,b).map(x=>x/2),v,s,u:cross(v,s)}}
-  scene={atoms,edges,sticks,links,pair,mid,size:len(corner(1,1,1))/2+.35,metal};
+    const[i,j]=path.pair,a=cart(frac[i],A),b=cart(frac[j],A);
+    pair={mid:add(a,b).map(x=>x/2),v:unit(add(b,a,-1))}}
+  scene={atoms,edges,sticks,links,pair,mid,size:len(corner(1,1,1))/2+.35,metal,cells};
+  if(pair){vibrate();follow(near)}
   tagAtoms=null}
 
-/* Fixed random draws. Each dot keeps its probability rank, so clouds move without flicker. */
-const DOTS=2600, dots=[];{
-  let seed=20260;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return(seed+.5)/4294967296};
-  const normal=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd());
-  while(dots.length<DOTS){const z=normal();if(Math.abs(z)<3.7)dots.push([z,normal()*.045,normal()*.045])}}
+/* Every mode keeps its calculated size and gets a fixed random phase. Summed, they
+   give each atom the calculated spread at 300 K. Opposite wave vectors are independent.
+   A cosine has half the variance of its amplitude squared, so shake() restores it with √2. */
+let motion=null;
+function vibrate(){
+  const L=D.lattice, n=struct.symbols.length, M=3*n, K=L.q.length*M, raw=new Int8Array(bytes(solid.moves).buffer), list=scene.atoms.filter(a=>!a.active);
+  let seed=71993;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return(seed+.5)/4294967296*2*Math.PI};
+  const phase=Float64Array.from({length:2*K},rnd), omega=new Float64Array(K), C=new Float32Array(list.length*6*K);
+  for(let q=0;q<L.q.length;q++)for(let m=0;m<M;m++)omega[q*M+m]=solid.energy_mev[q][m]/1000/HBAR;
+  list.forEach((a,k)=>{let o=k*6*K;
+    for(let q=0;q<L.q.length;q++){const h=2*Math.PI*dot(L.q[q],a.n),c=Math.cos(h),s=Math.sin(h);
+      for(let m=0;m<M;m++){const size=solid.size_a[q][m]/127,r=((q*M+m)*n+a.i)*6;
+        for(let d=0;d<3;d++){const x=raw[r+2*d]*size,y=raw[r+2*d+1]*size;C[o++]=x*c-y*s;C[o++]=x*s+y*c}}}});
+  motion={list,phase,omega,C,K,re:new Float32Array(K),im:new Float32Array(K)}}
+function shake(fs){
+  const{list,phase,omega,C,K,re,im}=motion;
+  if(!S.vibration){for(const a of list)for(let d=0;d<3;d++)a.x[d]=a.p[d];return}
+  for(let k=0;k<K;k++){const w=omega[k]*fs,a=phase[2*k]-w,b=phase[2*k+1]-w;re[k]=Math.SQRT2*(Math.cos(a)+Math.cos(b));im[k]=Math.SQRT2*(Math.sin(a)-Math.sin(b))}
+  let o=0;for(const a of list){let x=0,y=0,z=0;
+    for(let k=0;k<K;k++,o+=6){const r=re[k],i=im[k];x+=C[o]*r-C[o+1]*i;y+=C[o+2]*r-C[o+3]*i;z+=C[o+4]*r-C[o+5]*i}
+    a.x[0]=a.p[0]+x;a.x[1]=a.p[1]+y;a.x[2]=a.p[2]+z}}
+/* Carry the electron shells with the nearest atoms. */
+let warp=null;
+function follow(near){
+  const half=near?5.2:Math.max(...[0,1,2].map(k=>len(A[k])))/2+.3, c=near?scene.pair.mid:scene.mid, lo=c.map(x=>x-half), N=WARP, who=new Uint16Array(N**3*4), how=new Float32Array(N**3*4);
+  const all=scene.atoms.map((a,k)=>[a.p,k]).filter(([p])=>p.every((x,d)=>Math.abs(x-c[d])<half+2.5));let o=0;
+  for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const g=[x,y,z].map((i,d)=>lo[d]+2*half*(i+.5)/N),near4=[[1e9],[1e9],[1e9],[1e9]];
+    for(const[p,k]of all){const d=(p[0]-g[0])**2+(p[1]-g[1])**2+(p[2]-g[2])**2;if(d<near4[3][0]){near4[3]=[d,k];near4.sort((a,b)=>a[0]-b[0])}}
+    const w=near4.map(([d])=>1/(d+.02)**2.5),t=w.reduce((a,b)=>a+b);
+    near4.forEach(([,k],i)=>{who[o]=k||0;how[o++]=k===undefined?0:w[i]/t})}
+  warp={lo,side:2*half,who,how,data:new Uint8Array(N**3*4)}}
+const REACH=1.1; /* Å, largest shift the warp texture can hold */
+function bend(){
+  const{who,how,data}=warp,a=scene.atoms;
+  for(let v=0;v<who.length;v+=4){let x=0,y=0,z=0;
+    for(let i=v;i<v+4;i++){const q=a[who[i]],w=how[i];x+=w*(q.x[0]-q.p[0]);y+=w*(q.x[1]-q.p[1]);z+=w*(q.x[2]-q.p[2])}
+    data[v]=127.5+127.5*clamp(x/REACH,-1);data[v+1]=127.5+127.5*clamp(y/REACH,-1);data[v+2]=127.5+127.5*clamp(z/REACH,-1)}}
 
 /* ---------- camera ---------- */
-const cam={yaw:0,pitch:.3,dist:10,sway:true}, FOV=.5;let target=[0,0,0],V,P,W=1,H=1;
+const cam={yaw:0,pitch:.3,dist:10,sway:true}, FOV=.5;let target=[0,0,0],V,P,W=1,H=1,box={x:0,y:0,w:1,h:1},cx=0,cy=0;
 const backward=(y,p)=>[Math.cos(p)*Math.cos(y),Math.cos(p)*Math.sin(y),Math.sin(p)];
 function clearAngle(near){
-  const{mid,v}=scene.pair,ends=[-1,0,1].map(k=>add(mid,v,k*path.mean_a/2)),others=scene.atoms.filter(a=>!a.active);
+  const{mid,v}=scene.pair,ends=[-1,0,1].map(k=>add(mid,v,k*path.mean_a/2)),others=scene.atoms.filter(a=>!a.active&&len(add(a.p,mid,-1))<6);
   const hidden=b=>{let n=0;for(const a of others){if(near&&dot(add(a.p,mid,-1),b)>1.5)continue;const R=(a.s==='D'?.2:.42)+.22;
     for(const e of ends){const d=add(a.p,e,-1),z=dot(d,b);if(len(add(d,b,-z))<R)n+=z>0?1:.12}}return n};
   let top=-1e9,pick=[.4,.3];
@@ -213,119 +310,241 @@ function clearAngle(near){
 function frameView(){
   const near=S.mode==='pair'&&S.zoom==='near';
   target=near?scene.pair.mid:scene.mid;
-  const r=near?path.mean_a*.86:scene.size;
-  cam.dist=r/Math.sin(FOV/2)/Math.min(1,W/H*(near?.95:1.02));
+  const r=near?path.mean_a*.86:scene.size*.9;
+  cam.dist=r/Math.sin(FOV/2)/Math.min(1,box.w/box.h*(near?.95:1.02));
   cam.yaw=.38;cam.pitch=.26;if(scene.pair)[cam.yaw,cam.pitch]=clearAngle(near);tagAtoms=null;dirty=true}
+let eye=[0,0,1];
 function matrices(now){
   const y=cam.yaw+(cam.sway&&!still.matches&&S.play?.22*Math.sin(now/3800):0);
   const back=backward(y,cam.pitch),right=unit(cross([0,0,1],back)),up=cross(back,right);
-  const eye=add(target,back,cam.dist);
+  eye=add(target,back,cam.dist);
   V=[right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,-dot(right,eye),-dot(up,eye),-dot(back,eye),1];
-  const f=1/Math.tan(FOV/2),n=.1,z=cam.dist+60;
-  P=[f*H/W,0,0,0,0,f,0,0,0,0,-(z+n)/(z-n),-1,0,0,-2*z*n/(z-n),0]}
+  /* The picture is centred on the free area beside the panel, not on the whole canvas. */
+  cx=2*(box.x+box.w/2)/W-1;cy=1-2*(box.y+box.h/2)/H;
+  const f=1/Math.tan(FOV/2)*box.h/H,n=.5,z=cam.dist+40;
+  P=[f*H/W,0,0,0,0,f,0,0,-cx,-cy,-(z+n)/(z-n),-1,0,0,-2*z*n/(z-n),0]}
 const toView=p=>[0,1,2].map(k=>V[k]*p[0]+V[4+k]*p[1]+V[8+k]*p[2]+V[12+k]);
-const project=p=>{const v=toView(p);return[W*(.5-P[0]*v[0]/v[2]/2),H*(.5+P[5]*v[1]/v[2]/2),-v[2]]};
+const project=p=>{const v=toView(p);return[W*(.5+.5*(cx-P[0]*v[0]/v[2])),H*(.5-.5*(cy-P[5]*v[1]/v[2])),-v[2]]};
 
 /* ---------- WebGL ---------- */
-const canvas=$('gl'), gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
-let colour={}, draw3d=()=>{};
-function theme(){
-  const probe=document.createElement('i');document.body.append(probe);
-  for(const k of['bg','ink','hot','metal','deut','line']){
-    probe.style.color=`var(--${k})`;colour[k]=getComputedStyle(probe).color.match(/[\d.]+/g).slice(0,3).map(x=>x/255)}
-  probe.remove();dirty=true;graphs()}
+/* Light is computed in linear units, then blurred by depth, bloomed and tone mapped. */
+const HOT=[1,.2,.045], IVORY=[.80,.55,.42], TINT={Pd:[.70,.71,.74],Ti:[.66,.61,.55],Zr:[.56,.66,.68],Y:[.70,.62,.76]};
+const mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
+/* Fixed random draws. Each dot keeps normal scores, so the cloud always has the calculated shape. */
+const DOTS=9000, scores=new Float32Array(DOTS*8);{
+  let seed=20260;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return(seed+.5)/4294967296};
+  for(let i=0;i<scores.length;i++)scores[i]=Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd())}
+const canvas=$('gl'), gl=canvas.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+let draw3d=()=>{}, loadDensity=()=>{}, resize=()=>{};
+const quality={pixels:2,slow:0};
 if(!gl){$('nogl').hidden=false;canvas.hidden=true}else{
-  const LIGHT=`vec3 lit(vec3 c,vec3 n,vec3 p){vec3 l=normalize(vec3(-.45,.75,.6)),v=normalize(-p);
-    float d=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),48.);return c*(.5+.24*(.5+.5*n.y)+.42*d)+.22*s;}
-    uniform vec3 uBg;uniform vec3 uFog;
-    vec4 finish(vec3 c,vec3 p,float a){return vec4(mix(c,uBg,smoothstep(uFog.x,uFog.y,-p.z)*uFog.z),a);}`;
+  const HDR=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+  const COLOR=HDR?gl.RGBA16F:gl.RGBA8, TYPE=HDR?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;
+  const SKY=`uniform vec2 uRes,uC;
+    vec3 backdrop(){vec2 d=(gl_FragCoord.xy/uRes-uC)*vec2(uRes.x/uRes.y,1.);float r=length(d);
+      return mix(vec3(.0125,.019,.029),vec3(.0016,.0021,.0032),smoothstep(0.,.95,r));}`;
+  const LIGHT=SKY+`uniform vec3 uFog,uLamp[2],uMid;uniform float uGlow,uReach;
+    float soft(vec3 d,vec3 l,float size,float w){return smoothstep(cos(size+w),cos(max(size-w,0.)),dot(d,l));}
+    vec3 studio(vec3 d,float w){vec3 c=mix(vec3(.010,.014,.020),vec3(.10,.135,.18),smoothstep(-.7,1.,d.y));
+      c+=vec3(3.1,2.95,2.7)*soft(d,normalize(vec3(-.55,.72,.42)),.34,w)/(1.+3.5*w);
+      c+=vec3(.45,.95,1.6)*soft(d,normalize(vec3(.95,.16,-.28)),.30,w)/(1.+2.*w);
+      return c+vec3(.35,.5,.7)*soft(d,normalize(vec3(-.5,-.75,-.2)),.25,w)/(1.+2.*w);}
+    vec3 lit(vec3 c,float kind,vec3 n,vec3 p){
+      if(kind>1.5)return c;
+      vec3 v=normalize(-p),r=reflect(-v,n);float nv=max(dot(n,v),0.),edge=pow(1.-nv,5.);
+      vec3 lamp=vec3(0.);for(int i=0;i<2;i++){vec3 l=uLamp[i]-p;float q=dot(l,l);l/=sqrt(q);lamp+=vec3(1.,.27,.07)*uGlow*(max(dot(n,l),0.)+.6*kind*pow(max(dot(r,l),0.),18.))/(.35+q);}
+      if(kind>.5)return (c+(1.-c)*edge)*studio(r,.16)+c*studio(n,1.2)*.35+c*lamp;
+      return c*(studio(n,1.1)*1.15+.02+lamp)+(.045+.9*edge)*studio(r,.10)+c*vec3(1.,.7,.5)*.05*pow(1.-nv,2.);}
+    vec4 finish(vec3 c,vec3 p,float a){float f=max(smoothstep(uFog.x,uFog.y,-p.z)*uFog.z,smoothstep(uReach*.30,uReach*.92,distance(p,uMid)));return vec4(mix(c,backdrop(),f),a);}`;
+  const NAMES=['V','P','uRes','uC','uFog','uLamp','uMid','uGlow','uReach','uCut','uPx','uR','uL0','uL1','uAxis','uTurn','uHot','uDim','uScene','uDepth','uBloom','uVolume','uRho','uWarp','uEye','uInv','uUnproject','uWarpLo','uWarpSide','uWindow','uFront','uBox','uStep','uFocus','uBlur','uUp','uTime','uFrac'];
   const program=(vs,fs)=>{const p=gl.createProgram();
-    for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(h);
-      if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+    for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp sampler3D;precision highp int;\n'+s);gl.compileShader(h);
+      if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h)+s.slice(0,200));gl.attachShader(p,h)}
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
-    const u={};for(const k of['V','P','uBg','uFog','uCut','uHot','uPx','uDim'])u[k]=gl.getUniformLocation(p,k);return{p,u}};
+    const u={};for(const k of NAMES)u[k]=gl.getUniformLocation(p,k);return{p,u}};
   /* Ray-traced sphere on a camera-facing square, with true depth. */
-  const ball=program(`layout(location=0)in vec2 q;layout(location=1)in vec4 c;layout(location=2)in vec3 k;uniform mat4 V,P;uniform float uCut;
-    out vec3 vp;flat out vec3 vc,vk;flat out float vr;
+  const ball=program(`layout(location=0)in vec2 q;layout(location=1)in vec4 c;layout(location=2)in vec4 k;uniform mat4 V,P;uniform float uCut;
+    out vec3 vp;flat out vec3 vc;flat out vec4 vk;flat out float vr;
     void main(){vc=(V*vec4(c.xyz,1.)).xyz;vr=c.w*smoothstep(uCut-.7,uCut,-vc.z);vk=k;float d=length(vc);vec3 n=vc/d,r=normalize(cross(n,vec3(0.,1.,0.))),u=cross(r,n);
     float s=1.06*vr*d/sqrt(max(d*d-vr*vr,1e-4));vp=vc+(r*q.x+u*q.y)*s;gl_Position=P*vec4(vp,1.);}`,
-    `in vec3 vp;flat in vec3 vc,vk;flat in float vr;uniform mat4 P;out vec4 o;${LIGHT}
+    `in vec3 vp;flat in vec3 vc;flat in vec4 vk;flat in float vr;uniform mat4 P;out vec4 o;${LIGHT}
     void main(){vec3 d=normalize(vp);float b=dot(d,vc),m=sqrt(max(dot(vc,vc)-b*b,0.)),e=fwidth(m),a=clamp((vr-m)/max(e,1e-6)+.5,0.,1.);
     if(a<=0.)discard;vec3 p=d*(b-sqrt(max(vr*vr-m*m,0.))),n=normalize(p-vc);vec4 h=P*vec4(p,1.);gl_FragDepth=.5*h.z/h.w+.5;
-    o=finish(lit(vk,n,p),p,a);if(o.a<.02)discard;}`);
-  const tube=program(`layout(location=0)in vec3 q;layout(location=1)in vec3 a;layout(location=2)in vec4 b;layout(location=3)in vec3 k;uniform mat4 V,P;
-    out vec3 vp,vn;flat out vec3 vk;uniform float uCut;
-    void main(){float t0=smoothstep(uCut-.7,uCut,-max((V*vec4(a,1.)).z,(V*vec4(b.xyz,1.)).z));t0*=step(.2,t0);vec3 w=normalize(b.xyz-a),s=normalize(cross(w,abs(w.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.))),t=cross(w,s),n=s*q.x+t*q.y;
-    vec4 e=V*vec4(mix(a,b.xyz,q.z)+n*b.w*t0,1.);vp=e.xyz;vn=mat3(V)*n;vk=k;gl_Position=P*e;}`,
-    `in vec3 vp,vn;flat in vec3 vk;out vec4 o;${LIGHT}void main(){o=finish(lit(vk,normalize(vn),vp),vp,1.);}`);
-  const dust=program(`layout(location=0)in vec3 c;uniform mat4 V,P;uniform float uPx;void main(){vec4 e=V*vec4(c,1.);gl_Position=P*e;gl_PointSize=clamp(uPx/-e.z,1.6,9.);}`,
-    `uniform vec3 uHot;uniform float uDim;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;o=vec4(uHot,uDim*(1.-smoothstep(.55,1.,r)));}`);
+    o=finish(lit(vk.rgb,vk.a,n,p),p,a);if(o.a<.02)discard;}`);
+  const tube=program(`layout(location=0)in vec3 q;layout(location=1)in vec4 a;layout(location=2)in vec4 b;layout(location=3)in vec4 k;uniform mat4 V,P;
+    out vec3 vp,vn;flat out vec4 vk;uniform float uCut;
+    void main(){float t0=smoothstep(uCut-.7,uCut,-max((V*vec4(a.xyz,1.)).z,(V*vec4(b.xyz,1.)).z));t0*=step(.2,t0);vec3 w=normalize(b.xyz-a.xyz),s=normalize(cross(w,abs(w.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.))),t=cross(w,s),n=s*q.x+t*q.y;
+    vec4 e=V*vec4(mix(a.xyz,b.xyz,q.z)+n*mix(a.w,b.w,q.z)*t0,1.);vp=e.xyz;vn=mat3(V)*n;vk=k;gl_Position=P*e;}`,
+    `in vec3 vp,vn;flat in vec4 vk;out vec4 o;${LIGHT}void main(){o=finish(lit(vk.rgb,vk.a,normalize(vn),vp),vp,1.);}`);
+  /* Dots turn slowly between two sets of normal scores, which leaves the distribution unchanged. */
+  const dust=program(`layout(location=0)in vec4 g;layout(location=1)in vec4 h;uniform mat4 V,P;uniform float uPx,uR[17],uTurn;uniform vec3 uMid,uAxis;uniform mat3 uL0,uL1;out float heat;
+    void main(){float w=uTurn*(1.+.35*sin(float(gl_VertexID)*2.399)),side=gl_InstanceID==0?-1.:1.;vec4 s=g*cos(w)+h*sin(w);
+    float x=clamp((s.x+3.72)/7.44*16.,0.,15.999);int i=int(x);float r=mix(uR[i],uR[i+1],fract(x))*.5;
+    vec3 c=uMid+side*r*uAxis+(gl_InstanceID==0?uL0:uL1)*s.yzw;heat=exp(-dot(s,s)*.22);vec4 e=V*vec4(c,1.);gl_Position=P*e;gl_PointSize=clamp(uPx/-e.z,1.5,14.);}`,
+    `in float heat;uniform float uDim;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;o=vec4(mix(vec3(1.,.10,.015),vec3(1.,.34,.075),heat)*uDim*exp(-3.5*r*r)*smoothstep(1.,.8,r),0.);}`);
+  const QUAD='void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+  const sky=program(QUAD,`out vec4 o;${SKY}void main(){o=vec4(backdrop(),1.);}`);
+  /* Surfaces of equal electron density, found by stepping along each line of sight. */
+  const volume=program(QUAD,`uniform vec2 uRes;uniform mat4 P;uniform vec4 uUnproject;uniform mat3 uInv,uFrac;uniform vec3 uEye,uMid,uWarpLo,uBox;uniform float uWarpSide,uFront;uniform vec2 uWindow;
+    uniform sampler2D uDepth;uniform sampler3D uRho,uWarp;out vec4 o;
+    float rho(vec3 p){vec3 u=(texture(uWarp,(p-uWarpLo)/uWarpSide).xyz-.5)*${(2*REACH).toFixed(2)};return texture(uRho,uFrac*(p-u)+.5/float(${2*D.lattice.grid})).r;}
+    void main(){vec2 n=gl_FragCoord.xy/uRes*2.-1.;vec3 d=vec3(n*uUnproject.xy+uUnproject.zw,-1.);float z=texture(uDepth,gl_FragCoord.xy/uRes).r*2.-1.;
+    float far=P[3].z/(z+P[2].z),l=length(d);vec3 w=uInv*d;/* w advances one Å of depth */
+    vec2 t;if(uBox.x>0.){vec3 a=-uEye/w,b=(uBox-uEye)/w,lo=min(a,b),hi=max(a,b);t=vec2(max(max(lo.x,lo.y),lo.z),min(min(hi.x,hi.y),hi.z));}
+    else{vec3 e=uEye-uMid;float A=dot(w,w),B=dot(e,w),C=dot(e,e)-uWindow.y*uWindow.y,q=B*B-A*C;if(q<0.){o=vec4(0.);return;}q=sqrt(q);t=vec2(-B-q,-B+q)/A;}
+    t.x=max(t.x,uFront);t.y=min(t.y,far);if(t.y<=t.x){o=vec4(0.);return;}
+    int N=int(ceil((t.y-t.x)*l/.105));N=min(N,120);float h=(t.y-t.x)/float(N);vec3 sum=vec3(0.);float open=1.;
+    float s0=rho(uEye+w*t.x);vec3 view=normalize(w);
+    for(int i=1;i<=N;i++){float s1=rho(uEye+w*(t.x+h*float(i)));
+      for(int k=0;k<3;k++){float L=k==0?LEVEL0:k==1?LEVEL1:LEVEL2;
+        if((s0-L)*(s1-L)<0.){vec3 p=uEye+w*(t.x+h*(float(i-1)+(L-s0)/(s1-s0)));const float e=.09;
+          vec3 g=vec3(rho(p+vec3(e,0,0))-rho(p-vec3(e,0,0)),rho(p+vec3(0,e,0))-rho(p-vec3(0,e,0)),rho(p+vec3(0,0,e))-rho(p-vec3(0,0,e)));
+          float f=abs(dot(normalize(g+1e-7),view)),rim=pow(1.-f,2.6),shine=pow(f,60.);
+          float keep=uBox.x>0.?1.:pow(smoothstep(uWindow.y,uWindow.x,distance(p,uMid)),1.5);keep*=smoothstep(0.,1.1,dot(p-uEye,w)/dot(w,w)-uFront);
+          vec3 c=k==0?vec3(.05,.17,.62):k==1?vec3(.07,.42,.85):vec3(.42,.80,1.);
+          float a=keep*smoothstep(.02,.20,f)*(k==0?.015+.20*rim:k==1?.03+.36*rim:.045+.44*rim);
+          sum+=open*a*c*(.22+1.15*rim)+open*keep*c*.05*shine;open*=1.-a;}}
+      s0=s1;if(open<.03)break;}
+    o=vec4(sum,1.-open);}`.replace(/LEVEL(\d)/g,(_,k)=>{const[a,b]=D.lattice.density_range.map(Math.log);return((Math.log([.24,.50,1.15][k])-a)/(b-a)).toFixed(5)}));
+  /* Lens blur: gather neighbours whose own blur reaches this pixel. */
+  const lens=program(QUAD,`uniform vec2 uRes;uniform mat4 P;uniform sampler2D uScene,uDepth,uVolume;uniform float uFocus,uBlur;out vec4 o;
+    float deep(vec2 u){return P[3].z/(texture(uDepth,u).r*2.-1.+P[2].z);}
+    float coc(float z){return clamp(abs(z-uFocus)-1.,0.,9.)/z*uBlur;}
+    void main(){vec2 u=gl_FragCoord.xy/uRes;float z=deep(u),r0=coc(z),R=uBlur*.55;vec3 c=texture(uScene,u).rgb;float t=1.;
+    if(uBlur>0.)for(int i=0;i<28;i++){float q=sqrt((float(i)+.5)/28.)*R,a=float(i)*2.39996;vec2 s=u+vec2(cos(a),sin(a))*q/uRes;float zs=deep(s),r=coc(zs);if(zs>z)r=min(r,r0*2.);
+      float w=smoothstep(q-1.,q+1.,r);c+=min(texture(uScene,s).rgb,vec3(4.))*w;t+=w;}
+    c/=t;
+    /* Smooth the half-size electron layer without crossing the edge of a nearer atom. */
+    ivec2 size=textureSize(uVolume,0);vec2 g=u*vec2(size)-.5,f=fract(g);ivec2 b=ivec2(floor(g));vec4 e=vec4(0.);float k=0.;
+    for(int i=0;i<4;i++){ivec2 q=ivec2(i&1,i>>1),p=clamp(b+q,ivec2(0),size-1);float w=(q.x==1?f.x:1.-f.x)*(q.y==1?f.y:1.-f.y);
+      w*=1./(.25+abs(deep((vec2(p)+.5)/vec2(size))-z))+1e-4;e+=w*texelFetch(uVolume,p,0);k+=w;}
+    e/=max(k,1e-6);o=vec4(c*(1.-e.a)+e.rgb,1.);}`);
+  const down=program(QUAD,`uniform sampler2D uScene;uniform vec2 uRes;uniform float uUp;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/uRes,h=1./vec2(textureSize(uScene,0));vec3 c=vec3(0.);
+    if(uUp>.5){for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)c+=texture(uScene,u+vec2(x,y)*h).rgb*float((2-abs(x))*(2-abs(y)))/16.;}
+    else for(int x=0;x<2;x++)for(int y=0;y<2;y++){vec3 s=texture(uScene,u+(vec2(x,y)*2.-1.)*h).rgb;c+=s*.25/(1.+.15*max(s.r,max(s.g,s.b)));}
+    o=vec4(c,1.);}`);
+  const last=program(QUAD,`uniform sampler2D uScene,uBloom;uniform vec2 uRes,uC;uniform float uTime;out vec4 o;
+    void main(){vec2 u=gl_FragCoord.xy/uRes;vec3 c=texture(uScene,u).rgb+texture(uBloom,u).rgb*.11;vec2 d=(u-uC)*vec2(uRes.x/uRes.y,1.);c*=1.-.42*smoothstep(.35,1.25,length(d));
+    c*=1.12;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));
+    float n=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5453);o=vec4(c+(n-.5)*.014,1.);}`);
+
   const buffer=(data,use)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);if(data)gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),use);return b};
   const layout=(shape,sizes)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);buffer(shape,gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,sizes[0],gl.FLOAT,false,0,0);
     const b=buffer(),n=sizes.slice(1).reduce((x,y)=>x+y,0);let o=0;
     sizes.slice(1).forEach((s,i)=>{gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,s,gl.FLOAT,false,n*4,o*4);gl.vertexAttribDivisor(i+1,1);o+=s});return{v,b,n}};
-  const ring=[],N=14;for(let i=0;i<N;i++){const a=2*Math.PI*i/N,b=2*Math.PI*(i+1)/N,c=[Math.cos(a),Math.sin(a)],d=[Math.cos(b),Math.sin(b)];ring.push(...c,0,...d,0,...d,1,...c,0,...d,1,...c,1)}
-  const balls=layout([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2,4,3]), tubes=layout(ring,[3,3,4,3]);
-  const cloud={v:gl.createVertexArray()};gl.bindVertexArray(cloud.v);cloud.b=buffer();gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-  const use=(g,cut,fog)=>{gl.useProgram(g.p);gl.uniformMatrix4fv(g.u.V,false,V);gl.uniformMatrix4fv(g.u.P,false,P);gl.uniform3fv(g.u.uBg,colour.bg);gl.uniform3fv(g.u.uFog,fog);gl.uniform1f(g.u.uCut,cut)};
-  const instanced=(g,set,data,count,cut,fog)=>{if(!data.length)return;use(g,cut,fog);gl.bindVertexArray(set.v);gl.bindBuffer(gl.ARRAY_BUFFER,set.b);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,count,data.length/set.n)};
-  draw3d=(balls0,tubes0,balls1,tubes1,points)=>{
-    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...colour.bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.disable(gl.BLEND);gl.depthMask(true);
-    const near=S.mode==='pair'&&S.zoom==='near',cut=near?cam.dist-1:-99,fog=near?[cam.dist+.2,cam.dist+4.5,.78]:[cam.dist-scene.size*.4,cam.dist+scene.size*1.15,.72];
-    instanced(tube,tubes,tubes0,N*6,cut,fog);instanced(ball,balls,balls0,6,cut,fog);
-    instanced(tube,tubes,tubes1,N*6,-99,[0,1,0]);instanced(ball,balls,balls1,6,-99,[0,1,0]);
-    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    if(points){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.useProgram(dust.p);
-      gl.uniformMatrix4fv(dust.u.V,false,V);gl.uniformMatrix4fv(dust.u.P,false,P);gl.uniform3fv(dust.u.uHot,colour.hot);gl.uniform1f(dust.u.uPx,.0135*P[5]*canvas.height);gl.uniform1f(dust.u.uDim,S.zoom==='near'?.34:.22);
-      gl.bindVertexArray(cloud.v);gl.bindBuffer(gl.ARRAY_BUFFER,cloud.b);gl.bufferData(gl.ARRAY_BUFFER,points,gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,points.length/3);gl.depthMask(true)}};
+  const ring=[],N=12;for(let i=0;i<N;i++){const a=2*Math.PI*i/N,b=2*Math.PI*(i+1)/N,c=[Math.cos(a),Math.sin(a)],d=[Math.cos(b),Math.sin(b)];ring.push(...c,0,...d,0,...d,1,...c,0,...d,1,...c,1)}
+  const balls=layout([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2,4,4]), tubes=layout(ring,[3,4,4,4]);
+  const cloud=gl.createVertexArray(), empty=gl.createVertexArray();gl.bindVertexArray(cloud);buffer(scores,gl.STATIC_DRAW);
+  for(const k of[0,1]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,4,gl.FLOAT,false,32,16*k)}
+
+  const texture=(target,filter,wrap)=>{const t=gl.createTexture();gl.bindTexture(target,t);gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,filter);
+    for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,wrap);return t};
+  const rhoTex=texture(gl.TEXTURE_3D,gl.LINEAR,gl.REPEAT), warpTex=texture(gl.TEXTURE_3D,gl.LINEAR,gl.CLAMP_TO_EDGE);
+  gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,WARP,WARP,WARP,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  let ready=null;const cache=new Map();
+  loadDensity=async s=>{
+    try{
+      if(!cache.has(s.name))cache.set(s.name,new Response(new Blob([bytes(s.density)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(b=>new Uint8Array(b)));
+      const flat=await cache.get(s.name),n=D.lattice.grid;if(s!==solid)return;
+      /* Stored with z running fastest. Textures want x fastest. Double each axis with a
+         smooth periodic cubic so the shells do not show the corners of the grid. */
+      const m=2*n;let t=new Float32Array(n**3);for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++)t[(z*n+y)*n+x]=flat[(x*n+y)*n+z]/255;
+      const grow=(a,inner,outer)=>{const b=new Float32Array(2*a.length);
+        for(let o=0;o<outer;o++)for(let k=0;k<n;k++)for(let i=0;i<inner;i++){const at=j=>a[(o*n+(k+j+n)%n)*inner+i];
+          b[(o*m+2*k)*inner+i]=at(0);b[(o*m+2*k+1)*inner+i]=(9*(at(0)+at(1))-at(-1)-at(2))/16}return b};
+      t=grow(grow(grow(t,1,n*n),m,n),m*m,1);
+      gl.bindTexture(gl.TEXTURE_3D,rhoTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage3D(gl.TEXTURE_3D,0,gl.R16F,m,m,m,0,gl.RED,gl.FLOAT,t);ready=s.name;dirty=true;
+    }catch(e){console.warn('Electron density unavailable',e)}};
+
+  let T={};const free=()=>{for(const k of Object.values(T).flat()){if(k?.t)gl.deleteTexture(k.t);if(k?.f)gl.deleteFramebuffer(k.f);if(k?.r)gl.deleteRenderbuffer(k.r)}T={}};
+  const surface=(w,h,format,type,internal,filter)=>{const t=texture(gl.TEXTURE_2D,filter,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,internal,w,h,0,format,type,null);return{t,w,h}};
+  const frameOf=(c,depth)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);if(c)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,c.t,0);if(depth)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth.t,0);return f};
+  const color=(w,h)=>{const c=surface(w,h,gl.RGBA,TYPE,COLOR,gl.LINEAR);c.f=frameOf(c);return c};
+  resize=()=>{free();const w=canvas.width,h=canvas.height,samples=Math.min(4,...gl.getInternalformatParameter(gl.RENDERBUFFER,COLOR,gl.SAMPLES).slice(0,1));
+    T.depth=surface(w,h,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_COMPONENT24,gl.NEAREST);
+    T.a=color(w,h);T.plain={f:frameOf(T.a,T.depth)};T.b=color(w,h);T.lit={f:frameOf(T.b,T.depth)};
+    const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+    T.many=[[COLOR,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]].map(([i,a])=>{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,i,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,r);return{r}});
+    T.sharp={f};const v=Math.min(1,Math.max(.5,W/w));T.volume=color(Math.ceil(w*v),Math.ceil(h*v));
+    T.bloom=[];for(let k=1;k<7;k++)T.bloom.push(color(Math.max(2,w>>k),Math.max(2,h>>k)))};
+  const use=g=>{gl.useProgram(g.p);return g.u}, tex=(slot,where,t,kind=gl.TEXTURE_2D)=>{gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(kind,t);gl.uniform1i(where,slot)};
+  const into=(t,f=t.f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,t.w,t.h)}, full=()=>{gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3)};
+  const instanced=(g,set,data,count,x)=>{if(!data.length)return;const u=use(g),near=x.near;
+    gl.uniformMatrix4fv(u.V,false,V);gl.uniformMatrix4fv(u.P,false,P);gl.uniform2f(u.uRes,canvas.width,canvas.height);gl.uniform2f(u.uC,.5+cx/2,.5+cy/2);
+    gl.uniform1f(u.uCut,x.cut);gl.uniform3fv(u.uFog,x.fog);gl.uniform1f(u.uReach,x.reach);gl.uniform3fv(u.uMid,x.mid);gl.uniform3fv(u.uLamp,x.lamps);gl.uniform1f(u.uGlow,x.glow);
+    gl.bindVertexArray(set.v);gl.bindBuffer(gl.ARRAY_BUFFER,set.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,count,data.length/set.n)};
+  draw3d=(b0,t0,t1,quantum,now)=>{
+    if(!T.a)return;const near=S.mode==='pair'&&S.zoom==='near',w=canvas.width,h=canvas.height,size={w,h},mid=toView(quantum?quantum.mid:scene.mid);
+    const x={near,cut:near?cam.dist-1:-99,fog:near?[cam.dist+.4,cam.dist+6.5,.96]:[cam.dist-scene.size*.2,cam.dist+scene.size*1.5,.75],reach:near?NEAR:99,mid,
+      lamps:quantum?[...toView(quantum.ends[0]),...toView(quantum.ends[1])]:[0,0,0,0,0,0],glow:quantum?.62:0};
+    into(size,T.sharp.f);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    let u=use(sky);gl.uniform2f(u.uRes,w,h);gl.uniform2f(u.uC,.5+cx/2,.5+cy/2);full();
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    instanced(tube,tubes,t0,N*6,x);instanced(ball,balls,b0,6,x);instanced(tube,tubes,t1,N*6,{...x,cut:-99,fog:[0,1,0],reach:99});
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.sharp.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.plain.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+    into(T.volume);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    if(S.electrons&&quantum&&ready===solid.name){
+      bend();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,warpTex);gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,0,WARP,WARP,WARP,gl.RGBA,gl.UNSIGNED_BYTE,warp.data);
+      u=use(volume);tex(0,u.uWarp,warpTex,gl.TEXTURE_3D);tex(1,u.uRho,rhoTex,gl.TEXTURE_3D);tex(2,u.uDepth,T.depth.t);gl.uniform2f(u.uRes,T.volume.w,T.volume.h);gl.uniformMatrix4fv(u.P,false,P);
+      gl.uniform4f(u.uUnproject,1/P[0],1/P[5],-cx/P[0],-cy/P[5]);gl.uniformMatrix3fv(u.uInv,false,[V[0],V[4],V[8],V[1],V[5],V[9],V[2],V[6],V[10]]);
+      const a=A[0],b=A[1],c=A[2],v=dot(a,cross(b,c)),r=[cross(b,c),cross(c,a),cross(a,b)].map(q=>q.map(y=>y/v));gl.uniformMatrix3fv(u.uFrac,false,[r[0][0],r[1][0],r[2][0],r[0][1],r[1][1],r[2][1],r[0][2],r[1][2],r[2][2]]);
+      gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uMid,quantum.mid);gl.uniform3fv(u.uWarpLo,warp.lo);gl.uniform1f(u.uWarpSide,warp.side);gl.uniform2f(u.uWindow,1.9,4.7);
+      gl.uniform1f(u.uFront,near?cam.dist-1.9:0);gl.uniform3fv(u.uBox,near?[0,0,0]:[a[0],b[1],c[2]]);full()}
+    into(T.b);u=use(lens);tex(0,u.uScene,T.a.t);tex(1,u.uDepth,T.depth.t);tex(2,u.uVolume,T.volume.t);gl.uniform2f(u.uRes,w,h);gl.uniformMatrix4fv(u.P,false,P);gl.uniform1f(u.uFocus,cam.dist);gl.uniform1f(u.uBlur,near?h*.034:0);full();
+    if(quantum){into(size,T.lit.f);gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(dust);
+      gl.uniformMatrix4fv(u.V,false,V);gl.uniformMatrix4fv(u.P,false,P);gl.uniform1fv(u.uR,quantum.r);gl.uniform3fv(u.uMid,quantum.mid);gl.uniform3fv(u.uAxis,quantum.v);gl.uniformMatrix3fv(u.uL0,false,path.blur_a[0].flat());gl.uniformMatrix3fv(u.uL1,false,path.blur_a[1].flat());
+      gl.uniform1f(u.uTurn,quantum.turn);gl.uniform1f(u.uPx,.034*P[5]*h);gl.uniform1f(u.uDim,near?.036:.03);gl.bindVertexArray(cloud);gl.drawArraysInstanced(gl.POINTS,0,DOTS,2);
+      gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)}
+    u=use(down);gl.uniform1f(u.uUp,0);let from=T.b;for(const t of T.bloom){into(t);tex(0,u.uScene,from.t);gl.uniform2f(u.uRes,t.w,t.h);full();from=t}
+    gl.uniform1f(u.uUp,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let k=T.bloom.length-2;k>=0;k--){const t=T.bloom[k];into(t);tex(0,u.uScene,T.bloom[k+1].t);gl.uniform2f(u.uRes,t.w,t.h);full()}gl.disable(gl.BLEND);
+    into(size,null);u=use(last);tex(0,u.uScene,T.b.t);tex(1,u.uBloom,T.bloom[0].t);gl.uniform2f(u.uRes,w,h);gl.uniform2f(u.uC,.5+cx/2,.5+cy/2);gl.uniform1f(u.uTime,still.matches?0:now/1000);full()};
 }
 
 /* ---------- one picture ---------- */
-const TINT={Pd:[1,1,1],Ti:[1.06,1.05,1.02],Zr:[.86,1.02,1.03],Y:[1.02,.95,1.1]};
-const mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
-let tagAtoms=null,clock=0;
-function place(el,p,text,dx=0,dy=0){if(!p){el.hidden=true;return}const q=project(p);el.hidden=q[2]<=0;if(el.textContent!==text)el.textContent=text;
+let tagAtoms=null,clock=0,fs=0,turn=0;
+function place(el,p,text,dx=0,dy=0){if(!p){el.hidden=true;return}const q=project(p);el.hidden=q[2]<=0||q[0]>box.x+box.w+10;if(el.textContent!==text)el.textContent=text;
   el.style.transform=`translate(${(q[0]+dx).toFixed(1)}px,${(q[1]+dy).toFixed(1)}px) translate(-50%,-50%)`}
 function picture(now){
   matrices(now);
-  const b0=[],t0=[],b1=[],t1=[];let points=null;
-  const metal=colour.metal.map((x,i)=>Math.min(1,x*TINT[scene.metal][i]));
-  for(const e of scene.edges)t0.push(...e[0],...e[1],.012,...colour.line);
+  const b0=[],t0=[],t1=[],metal=TINT[scene.metal];let quantum=null;
+  for(const e of scene.edges)t0.push(...e[0],.011,...e[1],.011,.10,.16,.22,2);
   if(scene.pair){
-    for(const a of scene.atoms)if(!a.active)b0.push(...a.p,a.s==='D'?.19:.42,...(a.s==='D'?colour.deut:metal));
-    for(const[h,k]of scene.sticks)t0.push(...h.p,...k.p,.035,...mix(metal,colour.bg,.45));
-    const{mid,v,s,u}=scene.pair,r=separations(),z0=D.scores[0],dz=D.scores[1]-z0;points=new Float32Array(DOTS*6);let o=0;
-    for(const[z,x,y]of dots){const g=(z-z0)/dz,n=Math.min(Q-2,Math.floor(g)),h=(r[n]+(g-n)*(r[n+1]-r[n]))/2;
-      for(const w of[-h,h]){for(let k=0;k<3;k++)points[o++]=mid[k]+w*v[k]+x*s[k]+y*u[k]}}
-    const[i,f]=at(),m=(path.mean_a+S.boost*series(path.mean,i,f))/2,p=add(mid,v,-m),q=add(mid,v,m);
-    t1.push(...p,...q,.018,...colour.hot);b1.push(...p,.085,...colour.hot,...q,.085,...colour.hot);
+    const{mid,v}=scene.pair,[i,f]=at(),shift=series(path.mean,i,f),m=(path.mean_a+S.boost*shift)/2,p=add(mid,v,-m),q=add(mid,v,m),near=S.zoom==='near';
+    shake(fs);
+    for(const a of scene.atoms)if(a.active){const to=a.i===path.pair[0]?-1:1;for(let d=0;d<3;d++)a.x[d]=a.p[d]+to*v[d]*S.boost*shift/2}
+      else b0.push(a.x[0],a.x[1],a.x[2],a.s==='D'?.17:.40,...(a.s==='D'?IVORY:metal),a.s==='D'?0:1);
+    for(const[h,k]of scene.sticks)t0.push(...h.x,.022,...k.x,.022,.20,.23,.27,1);
+    t1.push(...p,.011,...q,.011,1.5,.42,.13,2);
+    /* Arrows beside the clouds: outward when the pulse pulls the pair apart. */
+    const top=path.top_force||(path.top_force=path.force.k*path.force.v.reduce((a,b)=>Math.max(a,Math.abs(b)),0)),F=series(path.force,i,f)/top,L=.85*Math.abs(F);
+    if(L>.03)for(const[c,s]of[[p,-1],[q,1]]){const o=s*Math.sign(F),from=add(c,v,s*.62+(F<0?s*L:0)),neck=add(from,v,o*L*.55),tip=add(from,v,o*L),g=[2.1,1.25,.72,2];
+      t1.push(...from,.018,...neck,.018,...g,...neck,.018+.05*Math.min(1,L*3),...tip,.001,...g)}
+    quantum={mid,v,ends:[p,q],r:separations(),turn};
     const e0=project(p),e1=project(q),l=Math.hypot(e1[0]-e0[0],e1[1]-e0[1])||1,side=e1[0]>=e0[0]?1:-1;
-    place($('gap'),mid,(path.mean_a+series(path.mean,i,f)).toFixed(2)+' Å',side*(e1[1]-e0[1])/l*38,-side*(e1[0]-e0[0])/l*22);
+    place($('gap'),mid,(path.mean_a+shift).toFixed(2)+' Å',side*(e1[1]-e0[1])/l*40,-side*(e1[0]-e0[0])/l*24);
   }else{
     const w=struct.wave,row=Object.fromEntries(w.sites.map((s,i)=>[s,i])),c=2*Math.PI*clock;
-    for(const a of scene.atoms){a.x=a.p;
-      if(a.s==='D'){const k=row[a.i],h=2*Math.PI*dot(w.q,a.n)-c,C=Math.cos(h)*.3,T=Math.sin(h)*.3;a.x=[0,1,2].map(j=>a.p[j]+w.re[k][j]*C-w.im[k][j]*T)}
-      b0.push(...a.x,a.s==='D'?.25:.4,...(a.s==='D'?mix(colour.deut,colour.hot,.35):metal))}
-    for(const[a,b,l]of scene.links){const e=(l-len(add(a.x,b.x,-1)))/.6;t0.push(...a.x,...b.x,.03+.05*Math.max(0,Math.min(1,e)),...mix(mix(metal,colour.bg,.5),colour.hot,Math.max(0,Math.min(1,1.6*e))))}
+    for(const a of scene.atoms){
+      if(a.s==='D'){const k=row[a.i],h=2*Math.PI*dot(w.q,a.n)-c,C=Math.cos(h)*.3,T=Math.sin(h)*.3;for(let j=0;j<3;j++)a.x[j]=a.p[j]+w.re[k][j]*C-w.im[k][j]*T}
+      b0.push(...a.x,a.s==='D'?.24:.40,...(a.s==='D'?mix(IVORY,HOT,.35):metal),a.s==='D'?0:1)}
+    for(const[a,b,l]of scene.links){const e=clamp((l-len(add(a.x,b.x,-1)))/.6),r=.022+.05*e,g=clamp(1.6*e);t0.push(...a.x,r,...b.x,r,...mix([.05,.07,.09],[1.5,.27,.06],g),2)}
     $('gap').hidden=true}
-  draw3d(b0,t0,b1,t1,points);
+  draw3d(b0,t0,t1,quantum,now);
   if(!tagAtoms){ /* name one visible atom of each kind, away from the pair and each other */
-    const all=scene.atoms.filter(a=>!a.active).map(a=>({a,q:project(a.p)})),px=P[5]*H/2,ends=scene.pair?[-1,0,1].map(k=>project(add(scene.pair.mid,scene.pair.v,k*path.mean_a/2))):[];
-    const cut=scene.pair&&S.zoom==='near'?cam.dist-.7:0,clear=({a,q})=>q[2]>cut&&q[0]>40&&q[0]<W-60&&q[1]>40&&q[1]<H-80&&!ends.some(e=>Math.hypot(e[0]-q[0],e[1]-q[1])<60)
-      &&!all.some(o=>o.a!==a&&o.q[2]<q[2]&&o.q[2]>cut&&Math.hypot(o.q[0]-q[0],o.q[1]-q[1])<(o.a.s==='D'?.25:.45)*px/o.q[2]+8);
-    const c=all.filter(clear);
-    const ok=c.sort((x,y)=>x.q[2]-y.q[2]);
+    const near=scene.pair&&S.zoom==='near',cut=near?cam.dist-.7:0,px=P[5]*H/2,ends=scene.pair?[-1,0,1].map(k=>project(add(scene.pair.mid,scene.pair.v,k*path.mean_a/2))):[];
+    const all=scene.atoms.filter(a=>!a.active).map(a=>({a,q:project(a.p)})).filter(({q})=>q[2]>cut&&q[2]<cam.dist+(near?2.6:99));
+    const clear=({a,q})=>q[0]>box.x+40&&q[0]<box.x+box.w-60&&q[1]>box.y+30&&q[1]<box.y+box.h-40&&!ends.some(e=>Math.hypot(e[0]-q[0],e[1]-q[1])<70)
+      &&!all.some(o=>o.a!==a&&o.q[2]<q[2]&&Math.hypot(o.q[0]-q[0],o.q[1]-q[1])<(o.a.s==='D'?.25:.45)*px/o.q[2]+8);
+    const ok=all.filter(clear).sort((x,y)=>x.q[2]-y.q[2]);
     const m=ok.find(({a})=>a.s!=='D'),h=ok.find(({a,q})=>a.s==='D'&&(!m||Math.hypot(q[0]-m.q[0],q[1]-m.q[1])>46));
     tagAtoms=[m&&m.a,h&&h.a]}
-  const[m,h]=tagAtoms;place($('tagM'),m&&(m.x||m.p),scene.metal);place($('tagD'),h&&(h.x||h.p),'D')}
+  const[m,h]=tagAtoms;place($('tagM'),m&&m.x,scene.metal);place($('tagD'),h&&h.x,'D')}
 
 /* ---------- graphs under the picture ---------- */
-const NS='http://www.w3.org/2000/svg';
 function graph(svg,q,base){
-  const w=svg.clientWidth||600,h=svg.clientHeight||58,n=path.frames,o=ri*n;let top=0;for(let i=0;i<q.v.length;i++)top=Math.max(top,Math.abs(q.v[i]));
+  const w=svg.clientWidth||600,h=svg.clientHeight||46,n=path.frames,o=ri*n;let top=0;for(let i=0;i<q.v.length;i++)top=Math.max(top,Math.abs(q.v[i]));
   let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+(i/(n-1)*w).toFixed(1)+' '+(h/2-q.v[o+i]/top*(h/2-4)).toFixed(1);
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   svg.innerHTML=`<path d="M0 ${h/2}H${w}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(${base})" stroke-width="2" stroke-linejoin="round"/><path class="at" stroke="var(--ink)"/><circle class="at2" r="4.5" fill="var(${base})" stroke="var(--bg)" stroke-width="2"/>`;
@@ -336,67 +555,94 @@ function readout(){
   const[i,f]=at(),F=series(path.force,i,f),m=series(path.mean,i,f);
   $('gF')._(F);$('gM')._(m);$('t').value=Math.round(S.t*1000);
   $('vF').textContent=signed(1000*F,1)+' meV/Å';$('vM').textContent=(path.mean_a+m).toFixed(3)+' Å';
-  const fs=(S.t*run.duration_fs).toFixed(0)+' fs';$('now').textContent=fs;$('t').setAttribute('aria-valuetext',fs)}
+  const text=(S.t*run.duration_fs).toFixed(0)+' fs';$('now').textContent=text;$('t').setAttribute('aria-valuetext',text)}
+
+/* ---------- explanation, with the numbers of the selected run ---------- */
+const round2=x=>Number(x.toPrecision(2)), large=x=>x>=1e9?round2(x/1e9)+' billion':round2(x/1e6)+' million';
+function explain(){
+  const zone=D.nuclear_radius_a,mean=path.mean_a,near=run.closest_a,o=ri*path.frames,name=sub(struct.formula);
+  let moved=0;for(let i=0;i<path.frames;i++)moved=Math.max(moved,Math.abs(path.mean.v[o+i])*path.mean.k);
+  const x=r=>(Math.log10(r)+4)/5*100, closer=round2(mean/zone).toLocaleString('en-US'), repay=D.fusion_ev/run.work_ev;
+  $('hMean').textContent=mean.toFixed(2)+' Å';
+  $('ruler').innerHTML='<div class="axis"></div>'+[-4,-3,-2,-1,0,1].map((e,i)=>`<div class="tick${i%2?' odd':''}${['',' start',' end'][!i?1:i===5?2:0]}" style="left:${20*i}%"><span>${e<0?(10**e).toFixed(-e):10**e} Å</span></div>`).join('')
+    +`<div class="zone" style="left:${x(zone)}%"></div><div class="mark" style="left:${x(near)}%;width:${x(mean)-x(near)}%"></div>
+    <div class="name l" style="left:${x(zone)}%">Close enough to fuse<span>within ${zone} Å</span></div><div class="name r" style="right:${100-x(mean)}%">Where the pair is<span>${near.toFixed(2)} to ${mean.toFixed(2)} Å</span></div>`;
+  $('ruler').setAttribute('aria-label',`Distance scale in steps of ten. Fusion needs a separation within ${zone} Å. The pair ranges from ${near.toFixed(2)} Å, its closest approach at 1 chance in 10,000, to ${mean.toFixed(2)} Å on average.`);
+  $('hReach').textContent=`Each step on this scale is ten times larger than the one before. The orange bar runs from the average separation down to a distance the pair has only 1 chance in 10,000 of beating. The pair would have to be about ${closer} times closer than average to reach the nuclear zone in this model. The pulses shift the average by ${moved.toFixed(3)} Å at most.`;
+  $('hEnergy').innerHTML=`In the selected ${name} run, the pulses do ${round2(run.work_ev)} electronvolts of work on each pair. One fusion releases about ${large(repay)} times as much, so one fusion for every ${large(repay)} pairs would repay the work. The model expects one for every ${power(-run.log10_events)} pairs. The observable universe holds roughly 10<sup>80</sup> atoms. A real machine would also spend energy making the pulses.`}
 
 /* ---------- controls ---------- */
-function seg(id,items){const box=$(id);box.replaceChildren(...items.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',S[id]===v);
+function seg(id,items){const el=$(id);el.replaceChildren(...items.map(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',S[id]===v);
   b.onclick=()=>{S[id]=v;update(id);[...$(id).children].find(x=>x.textContent===t)?.focus()};return b}))}
+const slowed=()=>{const n=CYCLE_S/(cycleFs()*1e-15)/1e12,r=n>=9.5?Math.round(n/10)*10:Math.round(n);return r+' trillion'};
 function update(why){
   struct=byName[S.crystal];
-  let list=paths();path=list.find(p=>p.pair.join('-')===S.bond)||list[0];S.bond=path.pair.join('-');
-  ri=path.runs.findIndex(r=>r.phase===S.phase);run=path.runs[ri];A=struct.cell.map(r=>r.map(x=>x*(1+(S.mode==='pair'?S.strain:0))));
-  const pair=S.mode==='pair';
+  const list=paths();path=list.find(p=>p.pair.join('-')===S.bond)||list[0];S.bond=path.pair.join('-');
+  ri=path.runs.findIndex(r=>r.phase===S.phase);run=path.runs[ri];const pair=S.mode==='pair';A=struct.cell.map(r=>r.map(x=>x*(1+(pair?S.strain:0))));
+  const next=strained(S.crystal,S.strain);if(next!==solid){solid=next;loadDensity(solid)}
   seg('mode',[['pair','Driven pair'],['group','Group pattern']]);
   seg('strain',[[-.02,'−2%'],[0,'None'],[.02,'+2%']]);
   seg('bond',list.map((p,i)=>[p.pair.join('-'),'Pair '+'ABC'[i]]));
   seg('phase',[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']]);
   seg('boost',[[1,'True size'],[5,'5×'],[10,'10×']]);
+  $('layers').replaceChildren(...[['electrons','Electrons'],['vibration','Vibrations']].map(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',S[k]);b.onclick=()=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);dirty=true};return b}));
   $('near').hidden=!pair;$('near').textContent=S.zoom==='near'?'Show whole cell':'Show pair up close';
-  for(const k of['sStrain','sPhase','sBoost'])$(k).hidden=!pair;$('sBond').hidden=!pair||list.length<2;$('rows').hidden=$('t').hidden=$('now').hidden=!pair;
-  $('crystal').value=S.crystal;$('about').textContent=struct.title+'.';
-  $('lede').textContent=pair?'Two timed pulses push the red pair. The metal and the other deuterium atoms stay still.':'Every deuterium atom moves in the pattern that changes the nearest spacings most.';
-  $('phaseNote').textContent=S.phase===0?'It keeps the rhythm of the first pulse.':S.phase===180?'It pushes in the opposite rhythm to the first pulse.':'It arrives a quarter cycle out of step.';
-  $('scale').textContent=pair?(S.boost>1?`Shifts are drawn ${S.boost}× larger than calculated. Distances are to scale, atom sizes are not.`:'Shifts and distances are to scale, atom sizes are not.'):'Red links are being squeezed. The size and speed of the movement are illustrative.';
+  for(const k of['sStrain','sPhase','sBoost','sLayers'])$(k).hidden=!pair;$('sBond').hidden=!pair||list.length<2;$('rows').hidden=$('t').hidden=$('now').hidden=!pair;
+  $('left').classList.toggle('short',!pair);$('crystal').value=S.crystal;$('about').textContent=struct.title+'.';
+  $('lede').textContent=pair?'Two timed pulses push the glowing pair. The other atoms vibrate as calculated at room temperature.':'Every deuterium atom moves in the pattern that changes the nearest spacings most.';
+  $('scale').textContent=pair?`Slowed about ${slowed()} times. `+(S.boost>1?`Pulse movement is drawn ${S.boost}× larger than calculated. `:'All movement is drawn at its calculated size. ')+'Balls are not to scale.':'Bright links are being squeezed. The size and speed of the movement are illustrative.';
+  $('spread').textContent=`In ${sub(struct.formula)} at this stretch, a deuterium atom typically strays ${solid.spread_d_a.toFixed(2)} Å along each direction and a ${struct.symbols[0]} atom ${solid.spread_metal_a.toFixed(2)} Å.`;
   $('result').innerHTML=pair?`<p>Energy returned for each unit of work</p><div class="big">${power(run.log10_gain)}</div><p>Break-even is 1.</p>
     <dl><dt>Fusion rate per pair</dt><dd>${power(run.log10_rate_s)} /s</dd><dt>Work done on the pair</dt><dd>${(1000*run.work_ev).toFixed(2)} meV</dd>
     <dt>Average separation at rest</dt><dd>${path.mean_a.toFixed(2)} Å</dd><dt>Closest approach, 1 chance in 10,000</dt><dd>${run.closest_a.toFixed(2)} Å</dd><dt>Edge of the nuclear zone in the model</dt><dd>${D.nuclear_radius_a} Å</dd></dl>`
    :`<p>Change in spacing for each unit of movement</p><div class="big">${struct.wave.ratio.toFixed(2)}</div><p>Both are root-mean-square averages. The largest value any crystal here allows is ${Math.max(...D.structures.map(s=>s.wave.ratio)).toFixed(2)}. This is geometry only and gives no energy or fusion rate.</p>`;
-  build();if(['mode','zoom','crystal','bond','strain','start'].includes(why))frameView();graphs();dirty=true;$('play').textContent=S.play?'Pause':'Play'}
+  explain();
+  if(why!=='boost'&&why!=='phase')build();if(['mode','zoom','crystal','bond','strain','start'].includes(why))frameView();graphs();dirty=true;$('play').textContent=S.play?'Pause':'Play'}
 for(const s of D.structures){const o=document.createElement('option');o.value=s.name;o.textContent=sub(s.formula)+({TiD2:', cubic',TiD2_tet:', tetragonal',TiD2_v2_1:', edge vacancies',TiD2_v2_2:', face vacancies',TiD2_v2_3:', body vacancies'}[s.name]||'');$('crystal').append(o)}
 $('crystal').onchange=e=>{S.crystal=e.target.value;update('crystal')};
 $('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';dirty=true};
-$('t').oninput=e=>{S.t=e.target.value/1000;S.play=false;$('play').textContent='Play';readout();dirty=true};
-for(const id of['gF','gM']){const g=$(id),go=e=>{const b=g.getBoundingClientRect();S.t=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));S.play=false;$('play').textContent='Play';readout();dirty=true};
+/* The other atoms share the clock of the pulses, so scrubbing moves them too. */
+const seek=t=>{fs+=(t-S.t)*run.duration_fs;S.t=t;S.play=false;$('play').textContent='Play';readout();dirty=true};
+$('t').oninput=e=>seek(e.target.value/1000);
+for(const id of['gF','gM']){const g=$(id),go=e=>{const b=g.getBoundingClientRect();seek(clamp((e.clientX-b.left)/b.width))};
   g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);go(e)};g.onpointermove=e=>{if(e.buttons)go(e)}}
 {const rows=D.structures.map(s=>{const p=D.paths.filter(p=>p.material===s.name).reduce((a,b)=>best(b).log10_gain>best(a).log10_gain?b:a);return{s,p,r:best(p)}}).sort((a,b)=>b.r.log10_gain-a.r.log10_gain);
 $('table').innerHTML=rows.map(({s,p,r},i)=>`<tr><td><button type="button" data-i="${i}">${sub(s.formula)}<small>${s.title.replace(/^[^,]*, |^\w+ deuteride$/,'')||s.title}</small></button></td><td class="wideonly">${(p.rest_a[(Q-1)/2]).toFixed(2)}</td><td>${p.gap_mev.toFixed(1)}</td><td>${power(r.log10_gain)}</td></tr>`).join('');
 $('table').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{s,p,r}=rows[b.dataset.i];Object.assign(S,{mode:'pair',crystal:s.name,strain:p.strain,bond:p.pair.join('-'),phase:r.phase,t:0});update('crystal');scrollTo({top:0,behavior:still.matches?'auto':'smooth'})}}
 
-const zoom=k=>{cam.dist=Math.max(3,Math.min(70,cam.dist*k));dirty=true}, turn=(x,y)=>{if(cam.sway){const n=performance.now();if(S.play&&!still.matches)cam.yaw+=.22*Math.sin(n/3800);cam.sway=false}cam.yaw-=x;cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+y));dirty=true};
+const zoom=k=>{cam.dist=clamp(cam.dist*k,3,70);dirty=true}, spin=(x,y)=>{if(cam.sway){const n=performance.now();if(S.play&&!still.matches)cam.yaw+=.22*Math.sin(n/3800);cam.sway=false}cam.yaw-=x;cam.pitch=clamp(cam.pitch+y,-1.5,1.5);dirty=true};
 $('in').onclick=()=>zoom(.82);$('out').onclick=()=>zoom(1.22);$('near').onclick=()=>{S.zoom=S.zoom==='near'?'far':'near';update('zoom')};$('home').onclick=()=>{cam.sway=true;frameView()};
 const held=new Map();
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);held.set(e.pointerId,[e.clientX,e.clientY])};
 canvas.onpointerup=canvas.onpointercancel=e=>{held.delete(e.pointerId);if(!held.size)tagAtoms=null;dirty=true};
 canvas.onpointermove=e=>{const p=held.get(e.pointerId);if(!p)return;const q=[e.clientX,e.clientY];
-  if(held.size===1)turn((q[0]-p[0])*.008,(q[1]-p[1])*.008);
+  if(held.size===1)spin((q[0]-p[0])*.008,(q[1]-p[1])*.008);
   else{const o=[...held].find(([i])=>i!==e.pointerId)[1],d=x=>Math.hypot(x[0]-o[0],x[1]-o[1]);zoom(d(p)/Math.max(d(q),1))}
   held.set(e.pointerId,q)};
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.003))},{passive:false});
-canvas.onkeydown=e=>{const k={ArrowLeft:()=>turn(.1,0),ArrowRight:()=>turn(-.1,0),ArrowUp:()=>turn(0,.1),ArrowDown:()=>turn(0,-.1),'+':()=>zoom(.85),'=':()=>zoom(.85),'-':()=>zoom(1.18),' ':()=>$('play').click()}[e.key];if(k){e.preventDefault();k()}};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-60,60)*.003))},{passive:false});
+canvas.onkeydown=e=>{const k={ArrowLeft:()=>spin(.1,0),ArrowRight:()=>spin(-.1,0),ArrowUp:()=>spin(0,.1),ArrowDown:()=>spin(0,-.1),'+':()=>zoom(.85),'=':()=>zoom(.85),'-':()=>zoom(1.18),' ':()=>$('play').click()}[e.key];if(k){e.preventDefault();k()}};
 
 /* ---------- run ---------- */
-const CYCLE_S=1.3;let last=0;
+let last=0;
 function frame(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(S.play){if(S.mode==='pair'){S.t=(S.t+dt/(CYCLE_S*(path.frames-1)/D.frames_per_cycle))%1;readout()}else clock=(clock+dt/2.6)%1;dirty=true}
+  const gap=now-last,dt=Math.min(.1,gap/1000);last=now;
+  if(S.play){
+    if(S.mode==='pair'){const step=dt/CYCLE_S*cycleFs();fs+=step;turn+=dt*.9;S.t=(S.t+step/run.duration_fs)%1;readout()}else clock=(clock+dt/2.6)%1;
+    dirty=true;
+    /* Trade resolution for smoothness on slower graphics hardware. */
+    if(gap<400)quality.slow=clamp(quality.slow+(gap>30?1:-1),0,60);
+    if(quality.slow===60&&quality.pixels>1){quality.slow=0;quality.pixels=Math.max(1,quality.pixels*.75);fit()}}
   if(dirty){dirty=false;picture(now)}
   requestAnimationFrame(frame)}
-const size=new ResizeObserver(()=>{const b=$('stage').getBoundingClientRect(),r=Math.min(devicePixelRatio||1,2),old=W/H;W=Math.max(1,b.width);H=Math.max(1,b.height);canvas.width=Math.round(W*r);canvas.height=Math.round(H*r);tagAtoms=null;if(Math.abs(W/H-old)>.05)frameView();graphs();dirty=true});
-theme();update('start');size.observe($('stage'));size.observe($('gF'));
-new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+function fit(){
+  const c=canvas.getBoundingClientRect(),b=$('stage').getBoundingClientRect(),r=Math.min(devicePixelRatio||1,quality.pixels),old=box.w/box.h;
+  W=Math.max(1,c.width);H=Math.max(1,c.height);box={x:b.left-c.left,y:b.top-c.top,w:Math.max(1,b.width),h:Math.max(1,b.height)};
+  const w=Math.round(W*r),h=Math.round(H*r);if(canvas.width!==w||canvas.height!==h||!fit.done){canvas.width=w;canvas.height=h;resize();fit.done=true}
+  tagAtoms=null;if(Math.abs(box.w/box.h-old)>.05)frameView();dirty=true}
+const size=new ResizeObserver(()=>{fit();graphs()});
+update('start');for(const el of[canvas,$('stage'),$('gF')])size.observe(el);
 requestAnimationFrame(t=>{last=t;frame(t)});
-window.cfViewer={state:S,data:D,separations,update,camera:cam,scene:()=>scene,refresh:()=>{dirty=true;readout()}};
+window.cfViewer={state:S,data:D,separations,update,camera:cam,quality,scene:()=>scene,at:t=>{fs=t;shake(fs);return motion.list},refresh:()=>{dirty=true;readout()}};
 }
 </script>
 </body>
