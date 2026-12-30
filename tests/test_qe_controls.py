@@ -88,3 +88,18 @@ def test_warm_controls():
             assert abs(e - before) == meta[name]["delta_ha"] < 5e-8
             delta = max(abs(a - b) for a, b in zip(f, force, strict=True))
             assert delta == meta[name]["delta_f_ha_bohr"] < 1e-6
+
+
+def test_first_production_path_across_backend_change():
+    with ZipFile(ROOT / "outer/k6/ZrD15_+0.0200_4-6/pw.zip") as z:
+        for i in range(12):
+            log = z.read(f"{i:02d}/pw.log")
+            assert log.count(b"JOB DONE.") == 1
+            assert b"The initial density is read from file" in log
+            values(z.read(f"{i:02d}/cf.xml"))
+            if i < 4:
+                assert b"IEEE_INVALID_FLAG" in log
+            else:
+                assert b"CF BLAS threads=1 OpenBLAS" in log
+                assert b"CF FP invalid=0 divide_by_zero=0 overflow=0 underflow=0" in log
+                assert b"IEEE_" not in log and b"floating-point exceptions" not in log

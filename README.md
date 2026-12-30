@@ -8,7 +8,7 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **The spin-zero neutron spread was 0.975832% in the updated 23-solution scan.** Advancing the deuteron and compact basis windows replaced three coarse cases with three larger ones. The full historical range remains 1.124944%. The same 40–44 fm radius tests are included.
 
-**Electronic convergence is still open.** All 39 paths passed the inner integration test and reached the 4³ momentum mesh. From 4³ to 6³, 3 of 36 paths passed. The test requires three consecutive passes on each path. The largest gain on the latest grids was **3.27 × 10⁻¹⁰⁰** for PdD, with 1 required for break-even. The ranking remains provisional.
+**Electronic convergence is still open.** All 39 paths passed the inner integration test and reached the 4³ momentum mesh. From 4³ to 6³, 3 of 37 paths passed. The test requires three consecutive passes on each path. The largest gain on the latest grids was **3.27 × 10⁻¹⁰⁰** for PdD, with 1 required for break-even. The ranking remains provisional.
 
 [Rates and energy balance](results/refined/README.md) · [Momentum steps](results/refined/momentum.md) · [Grid comparison](results/refined/grids.png) · [Convergence by crystal](results/refined/coverage.csv) · [Methods and reproduction](docs/refined.md)
 
