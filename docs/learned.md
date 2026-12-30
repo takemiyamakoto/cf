@@ -32,7 +32,7 @@ The learner cannot call Python, which is why the table is needed.
 | Temperature | 1–600 K | 1 K |
 | Drive detuning | −0.3 to 0.3 | 0.001 |
 
-These ranges are assumptions. The nearest deuterium pair in this project's original [crystal set](crystals.md) is 2.195 Å apart. The [hydrides added later](hydrides.md) include seven with closer pairs than the 1.6 Å limit, down to 1.11 Å, and this search does not cover those distances. The ranges also treat every combination as possible. A real crystal fixes the first three values together. Use `--bounds` for a narrower search.
+These ranges are assumptions. The nearest deuterium pair in this project's original [crystal set](crystals.md) is 2.195 Å apart, or 2.15 Å in a cell squeezed by 2%. The [hydrides added later](hydrides.md) include seven with closer pairs than the 1.6 Å limit, down to 1.11 Å, and this search does not cover those distances. The ranges also treat every combination as possible. A real crystal fixes the first three values together. Use `--bounds` for a narrower search.
 
 ## The objective
 
