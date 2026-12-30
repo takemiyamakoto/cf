@@ -4,6 +4,12 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 **No tested structure reached energy break-even.** This repository contains a quantum simulation of a driven deuterium pair, a periodic crystal search and the numerical evidence behind that finding. The result applies to the particular models and inputs below. It cannot rule out every possible material or predict a reactor's electrical output.
 
+## See it in 3D
+
+[![A pair of deuterons in a palladium crystal, with pulse and separation graphs](docs/viewer.png)](docs/viewer.md)
+
+Download [docs/viewer.html](docs/viewer.html) and open it in a browser. It needs no installation or network connection. You can rotate each crystal, play the calculated motion and switch between all 39 crystal paths and four pulse phases. The [viewer notes](docs/viewer.md) explain what is calculated and what is only drawn.
+
 ## Current result
 
 **Electronic convergence is still open.** All 39 paths passed the inner integration test and reached the 4³ momentum mesh. From 4³ to 6³, 3 of 39 paths passed. The test requires three consecutive passes on each path. The largest gain on the latest grids was **3.27 × 10⁻¹⁰⁰** for PdD, with 1 required for break-even. The ranking remains provisional.
