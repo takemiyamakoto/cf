@@ -1,0 +1,46 @@
+quantum_mev,screening_a,variant,criterion,distance_a
+100.0,0.2,standard,drive,0.006172743333
+100.0,0.2,standard,power,0.07184363425
+100.0,0.2,ten times fewer pairs,power,0.06549430073
+100.0,0.2,ten times more pairs,power,0.07846931892
+100.0,0.2,second pulse at 90 degrees,drive,0.006059699128
+100.0,0.2,second pulse at 180 degrees,drive,0.005172409287
+100.0,0.2,second pulse at 270 degrees,drive,0.006083805603
+100.0,0.2,strongest drive accepted,drive,0.005994829139
+100.0,0.2,relaxation ten times slower,drive,0.008403042739
+100.0,0.2,relaxation ten times faster,drive,0.004248177025
+100.0,0.2,dephasing ten times faster,drive,0.006174128844
+100.0,0.2,100 K,drive,0.006172942602
+100.0,0.2,100 K,power,0.07184265697
+100.0,0.2,600 K,drive,0.006163679696
+100.0,0.2,600 K,power,0.07188313463
+37.0,0.01,standard,drive,0.005709209506
+37.0,0.01,standard,power,1.484084384
+37.0,0.01,ten times fewer pairs,power,1.312109152
+37.0,0.01,ten times more pairs,power,1.634843807
+37.0,0.01,second pulse at 90 degrees,drive,0.005634932532
+37.0,0.01,second pulse at 180 degrees,drive,0.00537729074
+37.0,0.01,second pulse at 270 degrees,drive,0.005665104444
+37.0,0.01,strongest drive accepted,drive,0.005574050852
+37.0,0.01,relaxation ten times slower,drive,0.007878719261
+37.0,0.01,relaxation ten times faster,drive,0.003854584991
+37.0,0.01,dephasing ten times faster,drive,0.005706980246
+37.0,0.01,100 K,drive,0.005732919612
+37.0,0.01,100 K,power,1.226761592
+37.0,0.01,600 K,drive,0.00562526424
+37.0,0.01,600 K,power,1.909522921
+500.0,inf,standard,drive,0.006926075558
+500.0,inf,standard,power,0.07848489839
+500.0,inf,ten times fewer pairs,power,0.07188161509
+500.0,inf,ten times more pairs,power,0.08537089591
+500.0,inf,second pulse at 90 degrees,drive,0.006787683167
+500.0,inf,second pulse at 180 degrees,drive,0.004608657552
+500.0,inf,second pulse at 270 degrees,drive,0.006804817222
+500.0,inf,strongest drive accepted,drive,0.006720925242
+500.0,inf,relaxation ten times slower,drive,0.009270062395
+500.0,inf,relaxation ten times faster,drive,0.004889953877
+500.0,inf,dephasing ten times faster,drive,0.006926973274
+500.0,inf,100 K,drive,0.006926075558
+500.0,inf,100 K,power,0.07848489839
+500.0,inf,600 K,drive,0.006926075555
+500.0,inf,600 K,power,0.07848489845

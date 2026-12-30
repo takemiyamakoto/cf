@@ -1,0 +1,21 @@
+name,kind,distance_a,quantum_mev,quantum_basis,criterion,required_distance_at_0.2_a,distance_factor,required_screening_a,possible_without_repulsion
+PdD,crystal in this project,2.887824094,37.0,catalog input,power,0.06787313529,42.54738023,0.0,True
+PdD,crystal in this project,2.887824094,37.0,catalog input,drive,0.005705995424,506.1034718,,False
+PdD075,crystal in this project,2.856230563,37.0,catalog input,power,0.06787313529,42.08190105,0.0,True
+PdD075,crystal in this project,2.856230563,37.0,catalog input,drive,0.005705995424,500.566571,,False
+TiD2_tet,crystal in this project,2.195,100.45,catalog input,power,0.07186206088,30.54462916,,False
+TiD2_tet,crystal in this project,2.195,100.45,catalog input,drive,0.006174789591,355.4776997,,False
+ZrD2,crystal in this project,2.2165,103.98,catalog input,power,0.07200387399,30.78306592,,False
+ZrD2,crystal in this project,2.2165,103.98,catalog input,drive,0.006190535137,358.0465907,,False
+ZrD15,crystal in this project,2.3875,103.98,catalog input,power,0.07200387399,33.15793814,,False
+ZrD15,crystal in this project,2.3875,103.98,catalog input,drive,0.006190535137,385.6694046,,False
+YD2,crystal in this project,2.5995,88.1,catalog input,power,0.07131826982,36.44928581,,False
+YD2,crystal in this project,2.5995,88.1,catalog input,drive,0.006115033886,425.099852,,False
+TiD2,crystal in this project,2.22,100.45,catalog input,power,0.07186206088,30.89251787,,False
+TiD2,crystal in this project,2.22,100.45,catalog input,drive,0.006174789591,359.5264206,,False
+NdNiInD1.19,shortest pair refined from neutron diffraction,1.56197328,37.0,assumed,power,0.06787313529,23.01312991,0.009406457197,True
+NdNiInD1.19,shortest pair refined from neutron diffraction,1.56197328,37.0,assumed,drive,0.005705995424,273.7424698,0.0,True
+NdNiInD1.19,shortest pair refined from neutron diffraction,1.56197328,100.0,assumed,power,0.07184363425,21.7412899,,False
+NdNiInD1.19,shortest pair refined from neutron diffraction,1.56197328,100.0,assumed,drive,0.006172743333,253.0436138,,False
+D2,free molecule,0.7415089221,386.3795001,curvature of the curve in cf.molecule,power,0.07743228776,9.576223867,0.0,True
+D2,free molecule,0.7415089221,386.3795001,curvature of the curve in cf.molecule,drive,0.006801729771,109.017698,,False

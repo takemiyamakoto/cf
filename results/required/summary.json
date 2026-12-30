@@ -1,0 +1,23 @@
+{
+  "archive": {
+    "decades_short": 87.22996960924601,
+    "fastest_path": "PdD_+0.0200_4-5",
+    "log10_fastest_rate_s": -97.46474566285684,
+    "log10_needed_rate_s": -10.234776053610824,
+    "longest_a": 2.9455805762531773,
+    "paths": 39,
+    "shortest_a": 2.1510999999999996,
+    "shortest_path": "TiD2_tet_-0.0200_4-5"
+  },
+  "computed_screening_max_a": 0.5544252826585151,
+  "computed_screening_min_a": 0.27510410800571433,
+  "coupling": 0.04,
+  "needed_rate_s": 5.824034599691251e-11,
+  "pairs_basis": "PdD deuteron density, each deuteron counted in one pair",
+  "pairs_cm3": 2.936113199334847e+22,
+  "power_w_cm3": 1.0,
+  "scope": "Model output. No material is shown to reach these distances or lengths.",
+  "scope_ratio": 1.25,
+  "shortest_distance_searched_a": 0.003,
+  "temperature_k": 300.0
+}
