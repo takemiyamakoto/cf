@@ -16,7 +16,7 @@ from pathlib import Path
 from ase import Atoms
 from ase.io import write
 
-from .cells import EV_A3_GPA, best_known, read_energies
+from .cells import EV_A3_GPA
 from .larger_check import ONE
 from .larger_run import METHODS, PRESSURES, SPACING, cases, label
 from .reference import METAL_A3
@@ -53,8 +53,9 @@ def coarse(out):
     metals = {
         m: [(r["x"], r["energy_ev"]) for r in rows if r["label"] == f"{m} metal"] for m in METAL_A3
     }
-    cells = read_energies(ONE / "energies.csv", ONE / "checks" / "random_energies.csv")
-    rest = {0.0: gas[REST], 200.0: best_known(cells, "", REST, 200.0)[0]}
+    # These cells use the same cutoffs and the same distance between momentum points.
+    rested = [r["middle_ev"] for r in load(ONE / "checks" / "runners_rest.json")]
+    rest = {0.0: gas[REST], 200.0: min(h for h in rested if h is not None)}
     alloys = {}
     for r in load(out / "checks" / "alloys.json"):
         key = "".join(r["hosts"]), r["pressure_gpa"]

@@ -46,9 +46,10 @@ All three energies use the same functional and potentials, so errors at short ra
 2. **Wide box.** 40 calls wherever the standard box was too tight.
 3. **Zoom.** 60 calls with finer steps around the best cell known so far, at 0.35 Å.
 4. **Settling.** At 200 GPa the zoom was repeated for each metal until a round gained less than 0.05 eV. That took three rounds in all. The rule was set before the third round ran. A small gain means the search stopped moving, which does not prove the lowest energy was found.
-5. **Fine settings.** The best cells at 200 GPa, deuterium at rest and the bare metals were calculated again with higher cutoffs and 6 to 16 momentum points along each axis. The search itself uses a 3³ mesh, which is too coarse for cells this small: the fine settings moved the savings by up to 0.9 eV and changed the order of the metals. Only the best cell of each kind was recalculated, so a better one could be hidden among the others.
+5. **Fine settings.** The best cells at 200 GPa, deuterium at rest and the bare metals were calculated again with higher cutoffs and 6 to 16 momentum points along each axis. The search itself uses a 3³ mesh, which is too coarse for cells this small: the fine settings moved the savings by up to 1.0 eV and changed the order of the metals.
+6. **Runners-up.** A coarse mesh can also rank the cells of one kind wrongly. At 200 GPa, every clearly different cell within 3 eV of the best one was calculated again with momentum points at most 0.6 Å⁻¹ apart, up to 30 of each kind. Two cells count as different if they differ by more than 8% in volume, 15% in c/a or a tenth of a cell edge in the place of the pair. The lowest three of each kind got the fine settings. Deuterium at rest went through the same steps, because every saving is counted from it.
 
-The result for each case is the lowest enthalpy of *all* cells calculated at that spacing, from any stage and from the random baseline. A search at one pressure also supplies candidates for the other.
+On search settings, the result for each case is the lowest enthalpy of *all* cells calculated at that spacing, from any stage and from the random baseline. On fine settings it is the lowest of the cells recalculated there. A search at one pressure also supplies candidates for the other.
 
 An early version left the pressure energy out of the starting cost, so nearly every compressed cell hit the cost cap and the minimizer could not rank them. Those runs were discarded and repeated. A [test](../tests/test_structure_search.py) covers the case.
 
@@ -96,6 +97,8 @@ python -m cf.search.run $A --spacings 0.35 --pressures 200 --budget 60 --box zoo
 for kind in profile strict turned; do python -m cf.search.check $kind $A; done
 python -m cf.search.run $A --spacings 0.35 --pressures 200 --budget 60 --box zoom --rounds 5
 python -m cf.search.check pressed $A
+python -m cf.search.runners $A
+python -m cf.search.runners --rest $A
 python -m cf.search.report
 ```
 

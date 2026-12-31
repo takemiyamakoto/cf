@@ -29,6 +29,7 @@ from .larger_run import PRESSURES, SPACING, cases, enthalpy, label
 from .reference import METAL_A3, metal, molecule
 from .relax import relax
 from .run import HOSTS
+from .runners import refined
 
 ONE = Path("results/structure_search")
 FINE = Settings(cutoff_ry=56, density_ry=580)
@@ -41,7 +42,12 @@ SQUEEZE = {0.0: (0.85, 0.95, 1.05), 200.0: (0.45, 0.52, 0.60)}
 
 @cache
 def one_metal(host, pressure, spacing=SPACING) -> Point:
-    """Best known one-metal cell. Read once, so finish those searches first."""
+    """Best known one-metal cell. Read once, so finish those searches first.
+
+    At 200 GPa the fine settings choose it, because the search mesh is too coarse there.
+    """
+    if pressure:
+        return refined(ONE)[host, spacing][1]
     rows = read_energies(ONE / "energies.csv", ONE / "checks" / "random_energies.csv")
     return best_known(rows, host, spacing, pressure)[1]
 

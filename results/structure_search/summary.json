@@ -30,12 +30,12 @@
  "best_200gpa_finer_settings": {
   "structure": "deuterium alone",
   "best_metal": "TiD2",
-  "best_metal_saves_ev": -0.54,
-  "saved_ev": 0.92,
+  "best_metal_saves_ev": -0.68,
+  "saved_ev": 0.94,
   "energy_needed_ev": 265.6,
   "log10_rate_at_energy_ev": {
    "1": -58.9,
-   "10": -47.9,
+   "10": -47.8,
    "100": -21.7
   }
  }

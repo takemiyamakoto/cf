@@ -2,6 +2,7 @@ import csv
 import json
 import math
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -243,7 +244,7 @@ def test_every_metal_settled_at_200_gpa_and_fine_settings_keep_deuterium_ahead()
         first = f"{name.removesuffix('D2')} + D₂" if name.endswith("D2") else "Deuterium alone"
         row = next(line for line in text.splitlines() if line.startswith(f"| {first} |"))
         shown = float(row.split("|")[4].strip(" *").replace("−", "-"))
-        assert shown == pytest.approx(ev, abs=0.055)
+        assert shown == pytest.approx(ev, abs=0.006)
 
 
 def test_web_page_quotes_the_saved_search():
@@ -264,3 +265,87 @@ def test_web_page_quotes_the_saved_search():
     readme = (root / "README.md").read_text("utf-8")
     assert f"[A search of {facts['structures_calculated']:,} small cells]" in readme
     assert f"less than 1 eV of the {int(facts['energy_needed_free_ev'])} eV a pair needs" in readme
+
+
+def test_runners_up_are_different_cells_and_start_with_the_best():
+    from cf.search.runners import APART, different, distance
+
+    p = Point("Ti", 0.35, 12.0, 2.0, 0.5, 0.0, 0.25)
+    # The same place seen from another atom, mirrored, or with a and b swapped.
+    for q in ((0.0, 0.5, 0.75), (0.5, 0.0, -0.25), (0.0, 0.5, 0.25)):
+        assert distance(p, replace(p, x=q[0], y=q[1], z=q[2])) < 1e-9
+    assert distance(p, replace(p, x=0.3)) > APART and distance(p, replace(p, volume=13.5)) > APART
+    folder = Path(__file__).parents[1] / "results" / "structure_search"
+    rows = read_energies(folder / "energies.csv", folder / "checks" / "random_energies.csv")
+    cells = different(rows, "Ti", 8)
+    assert cells[0][0] == pytest.approx(best_known(rows, "Ti", 0.35, 200.0)[0])
+    assert [h for h, _ in cells] == sorted(h for h, _ in cells)
+    assert all(distance(a[1], b[1]) > APART for n, a in enumerate(cells) for b in cells[:n])
+
+
+def test_a_recheck_replaces_the_best_cell_only_when_its_fine_energy_is_lower(tmp_path):
+    from cf.search.runners import refined
+
+    (tmp_path / "checks").mkdir()
+    engine = Engine("missing", tmp_path, tmp_path / "energies.csv")
+    first, rest = Point("", 0.35, 3.2, 1.86), Point("", 0.75, 3.2, 2.1)
+    with engine.cache.open("a", newline="") as stream:
+        for n, q in enumerate((first, rest)):
+            row = (f"k{n}", "D2", -20.0, q.volume, "{}", json.dumps(_plain(q.atoms())))
+            csv.writer(stream, lineterminator="\n").writerow(row)
+
+    def save(name, rows):
+        (tmp_path / "checks" / f"{name}.json").write_text(json.dumps(rows))
+
+    fine = {"label": "pressed", "host": "", "energy_ev": -1.0}
+    save(
+        "pressed",
+        [
+            {**fine, "spacing_a": 0.35, "enthalpy_ev": -17.0},
+            {**fine, "spacing_a": 0.75, "enthalpy_ev": -24.0},
+        ],
+    )
+    assert refined(tmp_path)["", 0.35] == (
+        -17.0,
+        best_known(read_energies(engine.cache), "", 0.35, 200.0)[1],
+    )
+    cell = {"host": "", "volume": 3.6, "ratio": 1.5, "x": 0.0, "y": 0.0, "z": 0.0}
+    save("runners", [{**cell, "fine_ev": None}, {**cell, "fine_ev": -17.2}])
+    save("runners_rest", [{**cell, "fine_ev": -23.9}])
+    best = refined(tmp_path)
+    assert best["", 0.35] == (-17.2, Point("", 0.35, 3.6, 1.5))
+    assert best["", 0.75][0] == -24.0 and best["", 0.75][1].volume == pytest.approx(3.2)
+
+
+def test_the_page_reports_every_rechecked_cell_and_what_it_changed():
+    folder = Path(__file__).parents[1] / "results" / "structure_search"
+    text = (folder / "README.md").read_text("utf-8")
+    section = text.split("## Did the coarse mesh hide a better cell?")[1].split("\n## ")[0]
+    table = [
+        [cell.strip() for cell in line.split("|")[1:4]]
+        for line in section.splitlines()
+        if "0.35 Å |" in line or "0.75 Å |" in line
+    ]
+    first = {
+        (r["host"], r["spacing_a"]): r["enthalpy_ev"]
+        for r in json.loads((folder / "checks" / "pressed.json").read_text())
+        if r["label"] == "pressed"
+    }
+    found = []
+    for name, spacing in (("runners", 0.35), ("runners_rest", 0.75)):
+        rows = json.loads((folder / "checks" / f"{name}.json").read_text())
+        for host in dict.fromkeys(r["host"] for r in rows):
+            here = [r for r in rows if r["host"] == host]
+            assert all(r["middle_ev"] is not None for r in here)  # the page says none failed
+            ranked = sorted(here, key=lambda r: r["middle_ev"])
+            assert all(r["fine_ev"] is not None for r in ranked[:3])
+            # The shift to fine settings varies less than the lead over the first cell left out.
+            shifts = [r["fine_ev"] - r["middle_ev"] for r in ranked[:3]]
+            assert max(shifts) - min(shifts) < ranked[3]["middle_ev"] - ranked[0]["middle_ev"]
+            lower = min(r["fine_ev"] for r in here if r["fine_ev"] is not None)
+            found.append((host, spacing, len(here), min(0.0, lower - first[host, spacing])))
+    assert len(table) == len(found) == 6
+    for (label, count, gain), (host, spacing, cells, change) in zip(table, found, strict=True):
+        assert label.startswith(f"{host} + D₂" if host else "Deuterium")
+        assert f"{spacing:.2f} Å" in label and int(count) == cells
+        assert float(gain.replace("−", "-")) == pytest.approx(change, abs=0.0051)

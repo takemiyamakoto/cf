@@ -35,13 +35,13 @@ random,TiD2,0.35,-2.29
 learn,TiD2,0.35,-2.34
 random,PdD2,0.35,-2.67
 learn,PdD2,0.35,-2.42
-"200 GPa, finer settings",deuterium alone,0.35,0.92
-"200 GPa, finer settings",PdD2,0.35,-1.11
-"200 GPa, finer settings",TiD2,0.35,-0.54
-"200 GPa, finer settings",ZrD2,0.35,-1.35
-"200 GPa, finer settings",YD2,0.35,-1.39
-"200 GPa, finer settings",deuterium alone,0.75,-0.0
-"200 GPa, finer settings",PdD2,0.75,-1.07
-"200 GPa, finer settings",TiD2,0.75,2.02
-"200 GPa, finer settings",ZrD2,0.75,-0.04
-"200 GPa, finer settings",YD2,0.75,1.43
+"200 GPa, finer settings",deuterium alone,0.35,0.94
+"200 GPa, finer settings",PdD2,0.35,-1.25
+"200 GPa, finer settings",TiD2,0.35,-0.68
+"200 GPa, finer settings",ZrD2,0.35,-1.5
+"200 GPa, finer settings",YD2,0.35,-1.53
+"200 GPa, finer settings",deuterium alone,0.75,0.0
+"200 GPa, finer settings",PdD2,0.75,-1.21
+"200 GPa, finer settings",TiD2,0.75,1.87
+"200 GPa, finer settings",ZrD2,0.75,-0.18
+"200 GPa, finer settings",YD2,0.75,1.29

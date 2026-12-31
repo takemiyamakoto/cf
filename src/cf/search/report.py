@@ -15,6 +15,7 @@ from ..energy import gap
 from . import closeness
 from .cells import EV_A3_GPA, best_known, read_energies
 from .reference import METAL_A3
+from .runners import refined
 
 PRESSURES, SPACINGS = (0.0, 200.0), (0.35, 0.75)
 NAMES = {"": "deuterium alone", "Pd": "PdD2", "Ti": "TiD2", "Zr": "ZrD2", "Y": "YD2"}
@@ -148,10 +149,14 @@ def checks(out):
 
 
 def pressed(out):
-    """Savings at 200 GPa from fine settings only, as (structure, spacing, eV) rows."""
+    """Savings at 200 GPa from fine settings only, as (structure, spacing, eV) rows.
+
+    Each kind counts its cheapest cell, whether the search or the recheck of runners-up put it
+    first, and the same goes for the deuterium at rest that every saving is counted from.
+    """
     rows = load(Path(out) / "checks" / "pressed.json")
     gas = {r["spacing_a"]: r["energy_ev"] for r in rows if r["label"] == "pressed gas"}
-    cells = {(r["host"], r["spacing_a"]): r["enthalpy_ev"] for r in rows if r["label"] == "pressed"}
+    cells = {kind: h for kind, (h, _) in refined(out).items()}
     metals = {"": 0.0}
     for host in METAL_A3:
         scan = [
@@ -168,13 +173,18 @@ def pressed(out):
 
 
 def export(out):
-    """Write the best cells at the closest spacing as CIF files. H marks deuterium."""
+    """Write the best cells at the closest spacing as CIF files. H marks deuterium.
+
+    At 200 GPa the fine settings choose the cell, because the search mesh is too coarse there.
+    """
     out = Path(out)
     cells = read_energies(out / "energies.csv", out / "checks" / "random_energies.csv")
     (out / "structures").mkdir(exist_ok=True)
     for pressure in PRESSURES:
         for host in ("", *METAL_A3):
             _, p, _ = best_known(cells, host, min(SPACINGS), pressure)
+            if pressure and (out / "checks" / "pressed.json").exists():
+                p = refined(out)[host, min(SPACINGS)][1]
             name = f"{host or 'D'}_{pressure:.0f}GPa.cif"
             write(out / "structures" / name, p.atoms(), format="cif")
 
