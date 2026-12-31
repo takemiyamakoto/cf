@@ -82,9 +82,23 @@ def read_log(text: str) -> float:
     return float(energy[1]) * qe.RY_EV
 
 
+FORCE = re.compile(r"^\s+atom\s+\d+ type\s+\d+\s+force =\s+(\S+)\s+(\S+)\s+(\S+)", re.M)
+STRESS = re.compile(r"total\s+stress\s+\(Ry/bohr\*\*3\).*\n((?:.*\n){3})")
+
+
+def read_slopes(text: str, count: int):
+    """Total forces in eV/Å and the stress in eV/Å³ with the sign of ASE, positive in tension."""
+    forces = np.array(FORCE.findall(text)[:count], float) * qe.RY_EV / qe.BOHR_A
+    table = STRESS.search(text)
+    if forces.shape != (count, 3) or not table:
+        raise RuntimeError("forces or stress are missing")
+    rows = [line.split()[:3] for line in table[1].splitlines()]
+    return forces, -np.array(rows, float) * qe.RY_EV / qe.BOHR_A**3
+
+
 @dataclass(frozen=True)
 class Settings:
-    mesh: int = 3
+    mesh: int | tuple[int, int, int] = 3
     cutoff_ry: int = 32
     density_ry: int = 260
     sigma_ev: float = 0.2
@@ -99,6 +113,7 @@ class Engine:
         self.exe, self.pseudo = Path(exe).absolute(), Path(pseudo).absolute()
         self.cache, self.work = Path(cache), work
         self.lock, self.solved, self.known = threading.Lock(), 0, {}
+        self.sloped = None  # read when first needed
         if self.cache.exists():
             with self.cache.open(newline="") as stream:
                 self.known = {r["key"]: float(r["energy_ev"]) for r in csv.DictReader(stream)}
@@ -106,21 +121,25 @@ class Engine:
             self.cache.parent.mkdir(parents=True, exist_ok=True)
             self.cache.write_text(",".join(self.FIELDS) + "\n")
 
-    def energy(self, atoms: Atoms, settings=Settings(), *, label="", isolated=False) -> float:
+    def _input(self, atoms, settings, *, isolated=False, kpoints=None, forces=False):
+        uneven = not isinstance(settings.mesh, int)
         text = qe.input_text(
             atoms,
-            settings.mesh,
+            1 if uneven else settings.mesh,
             settings.sigma_ev,
             settings.cutoff_ry,
             settings.density_ry,
             offset=0 if isolated else 1,
         )
+        if uneven or kpoints:
+            card = kpoints or "K_POINTS automatic\n{} {} {} 1 1 1\n".format(*settings.mesh)
+            text = text[: text.index("K_POINTS")] + card
+        if forces:
+            return text.replace("disk_io='low'", "tprnfor=.true., tstress=.true., disk_io='none'")
         text = text.replace("conv_thr=1.d-7", "conv_thr=1.d-5")
-        text = text.replace("disk_io='low'", "disk_io='none'")
-        key = hashlib.sha256(text.encode()).hexdigest()[:20]
-        with self.lock:
-            if key in self.known:
-                return self.known[key]
+        return text.replace("disk_io='low'", "disk_io='none'")
+
+    def _run(self, atoms, text) -> str:
         with tempfile.TemporaryDirectory(dir=self.work) as folder:
             folder = Path(folder)
             (folder / "pseudo").mkdir()
@@ -134,7 +153,18 @@ class Engine:
                 qe.run_one(folder, self.exe)
             except subprocess.CalledProcessError:
                 pass  # this build reports floating-point flags in its status; read_log decides
-            value = read_log((folder / "pw.log").read_text())
+            return (folder / "pw.log").read_text()
+
+    def energy(
+        self, atoms: Atoms, settings=Settings(), *, label="", isolated=False, kpoints=None
+    ) -> float:
+        """Energy of a cell. `kpoints` replaces the mesh with another K_POINTS card."""
+        text = self._input(atoms, settings, isolated=isolated, kpoints=kpoints)
+        key = hashlib.sha256(text.encode()).hexdigest()[:20]
+        with self.lock:
+            if key in self.known:
+                return self.known[key]
+        value = read_log(self._run(atoms, text))
         if not math.isfinite(value):
             raise ArithmeticError("nonfinite energy")
         row = (key, label, f"{value:.6f}", f"{atoms.get_volume():.6f}")
@@ -145,6 +175,35 @@ class Engine:
             self.known[key] = value
             self.solved += 1
         return value
+
+    def slopes(self, atoms: Atoms, settings=Settings(), *, label=""):
+        """Energy in eV, forces in eV/Å and stress in eV/Å³, kept in a file of JSON lines."""
+        path = self.cache.with_suffix(".jsonl")
+        text = self._input(atoms, settings, forces=True)
+        key = hashlib.sha256(text.encode()).hexdigest()[:20]
+        with self.lock:
+            if self.sloped is None:
+                lines = path.read_text().splitlines() if path.exists() else []
+                self.sloped = {r["key"]: r for r in map(json.loads, lines)}
+            r = self.sloped.get(key)
+        if r is None:
+            log = self._run(atoms, text)
+            energy, (forces, stress) = read_log(log), read_slopes(log, len(atoms))
+            r = {
+                "key": key,
+                "label": label,
+                "energy_ev": round(energy, 6),
+                "volume_a3": round(atoms.get_volume(), 6),
+                "forces_ev_a": np.round(forces, 6).tolist(),
+                "stress_ev_a3": np.round(stress, 8).tolist(),
+                "settings": asdict(settings),
+                "structure": _plain(atoms),
+            }
+            with self.lock, path.open("a") as stream:
+                stream.write(json.dumps(r) + "\n")
+                self.sloped[key] = r
+                self.solved += 1
+        return r["energy_ev"], np.array(r["forces_ev_a"]), np.array(r["stress_ev_a3"])
 
 
 def _plain(atoms):

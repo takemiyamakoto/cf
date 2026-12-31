@@ -1,0 +1,228 @@
+[
+ {
+  "label": "pressed",
+  "host": "",
+  "spacing_a": 0.35,
+  "energy_ev": -21.015331420490565,
+  "enthalpy_ev": -17.020765579925282
+ },
+ {
+  "label": "pressed",
+  "host": "Pd",
+  "spacing_a": 0.35,
+  "energy_ev": -3547.854610399705,
+  "enthalpy_ev": -3530.5032150297498
+ },
+ {
+  "label": "pressed",
+  "host": "Ti",
+  "spacing_a": 0.35,
+  "energy_ev": -1645.470840140862,
+  "enthalpy_ev": -1630.1167276911892
+ },
+ {
+  "label": "pressed",
+  "host": "Zr",
+  "spacing_a": 0.35,
+  "energy_ev": -1367.78353624394,
+  "enthalpy_ev": -1348.434857953702
+ },
+ {
+  "label": "pressed",
+  "host": "Y",
+  "spacing_a": 0.35,
+  "energy_ev": -1149.407681401262,
+  "enthalpy_ev": -1130.1838332935415
+ },
+ {
+  "label": "pressed",
+  "host": "",
+  "spacing_a": 0.75,
+  "energy_ev": -28.647620763386954,
+  "enthalpy_ev": -24.653054922821667
+ },
+ {
+  "label": "pressed",
+  "host": "Pd",
+  "spacing_a": 0.75,
+  "energy_ev": -3556.580366169218,
+  "enthalpy_ev": -3539.104140616745
+ },
+ {
+  "label": "pressed",
+  "host": "Ti",
+  "spacing_a": 0.75,
+  "energy_ev": -1656.706560299897,
+  "enthalpy_ev": -1641.2276176677067
+ },
+ {
+  "label": "pressed",
+  "host": "Zr",
+  "spacing_a": 0.75,
+  "energy_ev": -1377.2800318073628,
+  "enthalpy_ev": -1358.3058440646778
+ },
+ {
+  "label": "pressed",
+  "host": "Y",
+  "spacing_a": 0.75,
+  "energy_ev": -1161.5298897475968,
+  "enthalpy_ev": -1141.5570605447704
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 5.145,
+  "energy_ev": -3498.0728138469676
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 5.88,
+  "energy_ev": -3508.6503126139355
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 7.35,
+  "energy_ev": -3520.2961908141974
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 8.82,
+  "energy_ev": -3525.7292985065133
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 10.29,
+  "energy_ev": -3528.3630230018207
+ },
+ {
+  "label": "pressed metal",
+  "host": "Pd",
+  "spacing_a": 11.76,
+  "energy_ev": -3529.6408823532265
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 6.16,
+  "energy_ev": -1619.7180753558105
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 7.04,
+  "energy_ev": -1622.3097134966376
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 8.8,
+  "energy_ev": -1625.5340664366345
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 10.56,
+  "energy_ev": -1627.3208138135285
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 12.32,
+  "energy_ev": -1628.328273619808
+ },
+ {
+  "label": "pressed metal",
+  "host": "Ti",
+  "spacing_a": 14.08,
+  "energy_ev": -1628.8710463519049
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 8.155,
+  "energy_ev": -1340.5368802317912
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 9.32,
+  "energy_ev": -1344.1170201421571
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 11.65,
+  "energy_ev": -1348.2341139017853
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 13.98,
+  "energy_ev": -1350.355574799141
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 16.31,
+  "energy_ev": -1351.5123829382624
+ },
+ {
+  "label": "pressed metal",
+  "host": "Zr",
+  "spacing_a": 18.64,
+  "energy_ev": -1352.1298109248667
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 11.55,
+  "energy_ev": -1129.8886925455986
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 13.2,
+  "energy_ev": -1131.6538470072219
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 16.5,
+  "energy_ev": -1133.7793185907963
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 19.8,
+  "energy_ev": -1134.9281438615915
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 23.1,
+  "energy_ev": -1135.5771973294618
+ },
+ {
+  "label": "pressed metal",
+  "host": "Y",
+  "spacing_a": 26.4,
+  "energy_ev": -1135.928329111929
+ },
+ {
+  "label": "pressed gas",
+  "host": "",
+  "spacing_a": 0.35,
+  "energy_ev": -23.18862456636756
+ },
+ {
+  "label": "pressed gas",
+  "host": "",
+  "spacing_a": 0.75,
+  "energy_ev": -31.745157758923053
+ }
+]

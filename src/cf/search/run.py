@@ -101,6 +101,39 @@ def search(engine, exe, host, spacing, pressure, budget, zero, box):
     }
 
 
+def settle(engine, exe, out, work, host, spacing, pressure, budget, zero, rounds, tolerance):
+    """Zoom around the best known cell until a round gains less than `tolerance` eV.
+
+    Every round is saved with the enthalpy it started from. The start is also kept in the
+    work folder, so an interrupted round resumes in the same box with the same gain to beat.
+    """
+    stem = f"{host or 'D'}_{spacing:.2f}A_{pressure:.0f}GPa_zoom"
+    history = []
+    for _ in range(rounds):
+        number = len(list((out / "searches").glob(f"{stem}*.json"))) + 1
+        memo = Path(work) / f"{stem}{number}.start.json"
+        if memo.exists():
+            start = json.loads(memo.read_text())
+        else:
+            known = read_energies(out / "energies.csv", out / "checks" / "random_energies.csv")
+            before, p, _ = best_known(known, host, spacing, pressure)
+            start = {"started_from_ev": before, "box": around(p)}
+            memo.write_text(json.dumps(start) + "\n")
+        r = search(engine, exe, host, spacing, pressure, budget, zero, start["box"])
+        gain = max(0.0, start["started_from_ev"] - r["enthalpy_ev"])
+        r |= {"round": number, "started_from_ev": start["started_from_ev"], "gain_ev": gain}
+        (out / "searches" / f"{stem}{number}.json").write_text(json.dumps(r, indent=1) + "\n")
+        history.append(r)
+        print(
+            f"round {number} {host or 'D':2} P={pressure:.0f} gain={gain:.3f} eV "
+            f"H={r['enthalpy_ev']:.3f} at_limit={r['at_limit']} {r['point']}",
+            flush=True,
+        )
+        if gain < tolerance:
+            break
+    return history
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pw", required=True, help="pw.x executable")
@@ -117,8 +150,12 @@ def main(argv=None):
         default="standard",
         help="wide has more room; zoom looks around the best structure calculated so far",
     )
+    p.add_argument("--rounds", type=int, help="with zoom, repeat until a round gains little")
+    p.add_argument("--settled", type=float, default=0.05, help="gain in eV that ends the rounds")
     p.add_argument("--work", default="run/search", help="folder for the compiled bridge")
     args = p.parse_args(argv)
+    if args.rounds and args.box != "zoom":
+        p.error("--rounds needs --box zoom")
     out = Path(args.out)
     (out / "searches").mkdir(parents=True, exist_ok=True)
     engine = Engine(args.pw, args.pseudo, out / "energies.csv")
@@ -134,6 +171,10 @@ def main(argv=None):
         # Include the pressure term, or compressed cells would all reach the cap.
         zero = engine.energy(middle.atoms(), label="zero")
         zero += pressure * EV_A3_GPA * middle.volume
+        if args.rounds:
+            return settle(
+                engine, exe, out, args.work, *task, args.budget, zero, args.rounds, args.settled
+            )[-1]
         box = axes(host, args.box == "wide")
         if args.box == "zoom":
             box = around(best_known(known, host, spacing, pressure)[1])

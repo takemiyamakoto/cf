@@ -1,5 +1,5 @@
 {
- "structures_calculated": 2597,
+ "structures_calculated": 2816,
  "rate_needed_per_pair_s": 5.824034599691255e-11,
  "energy_needed_free_ev": 266.5,
  "closest_approach_needed_a": 0.046,
@@ -25,6 +25,18 @@
    "1": -59.9,
    "10": -48.2,
    "100": -21.8
+  }
+ },
+ "best_200gpa_finer_settings": {
+  "structure": "deuterium alone",
+  "best_metal": "TiD2",
+  "best_metal_saves_ev": -0.54,
+  "saved_ev": 0.92,
+  "energy_needed_ev": 265.6,
+  "log10_rate_at_energy_ev": {
+   "1": -58.9,
+   "10": -47.9,
+   "100": -21.7
   }
  }
 }

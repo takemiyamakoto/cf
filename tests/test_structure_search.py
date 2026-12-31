@@ -23,7 +23,7 @@ from cf.search.cells import (
     read_log,
 )
 from cf.search.check import turned
-from cf.search.report import enthalpy, summary
+from cf.search.report import checks, enthalpy, summary
 from cf.search.run import HOSTS, axes, point
 
 LOG = """!    total energy              =     -10.00000000 Ry
@@ -223,3 +223,44 @@ def test_archived_results_follow_from_the_saved_energies():
     text = (folder / "README.md").read_text()
     assert f"{facts['structures_calculated']:,} small cells" in text
     assert facts["energy_needed_free_ev"] > 200
+
+
+def test_every_metal_settled_at_200_gpa_and_fine_settings_keep_deuterium_ahead():
+    folder = Path(__file__).parents[1] / "results" / "structure_search"
+    for host in HOSTS:
+        last = json.loads((folder / "searches" / f"{host}_0.35A_200GPa_zoom3.json").read_text())
+        assert last["gain_ev"] < 0.05 and not last["at_limit"]
+        assert last["enthalpy_ev"] == pytest.approx(
+            last["started_from_ev"] - last["gain_ev"], abs=2e-3
+        )
+    with (folder / "checks.csv").open(newline="") as stream:
+        saved = [tuple(r.values()) for r in csv.DictReader(stream)]
+    assert saved == [tuple(map(str, r)) for r in checks(folder)]
+    fine = {name: float(ev) for kind, name, s, ev in saved if "finer" in kind and s == "0.35"}
+    assert len(fine) == 5 and max(fine, key=fine.get) == "deuterium alone"
+    text = (folder / "README.md").read_text("utf-8")
+    for name, ev in fine.items():
+        first = f"{name.removesuffix('D2')} + D₂" if name.endswith("D2") else "Deuterium alone"
+        row = next(line for line in text.splitlines() if line.startswith(f"| {first} |"))
+        shown = float(row.split("|")[4].strip(" *").replace("−", "-"))
+        assert shown == pytest.approx(ev, abs=0.055)
+
+
+def test_web_page_quotes_the_saved_search():
+    root = Path(__file__).parents[1]
+    folder = root / "results" / "structure_search"
+    facts = json.loads((folder / "summary.json").read_text())
+    with (folder / "checks.csv").open(newline="") as stream:
+        fine = [
+            float(r["saved_ev"])
+            for r in csv.DictReader(stream)
+            if "finer" in r["check"] and r["spacing_a"] == "0.35"
+        ]
+    text = (root / "src/cf/viewer/page.html").read_text("utf-8")
+    assert f"{facts['structures_calculated']:,} small crystal cells" in text
+    assert "less than 1 electronvolt" in text
+    assert fine and max(*fine, facts["best_200gpa"]["saved_ev"]) < 1
+    assert f"about {int(facts['energy_needed_free_ev'])} to fuse" in text
+    readme = (root / "README.md").read_text("utf-8")
+    assert f"[A search of {facts['structures_calculated']:,} small cells]" in readme
+    assert f"less than 1 eV of the {int(facts['energy_needed_free_ev'])} eV a pair needs" in readme

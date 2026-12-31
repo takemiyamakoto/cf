@@ -41,6 +41,23 @@ def need_per_pair():
     return gap.pair_rate_for_power(1.0, gap.pair_density_cm3())
 
 
+def headline(saved):
+    """The best structure and the best metal, from savings by structure, and the rate it gives."""
+    best = max(saved, key=saved.get)
+    metal = max((name for name in saved if name != NAMES[""]), key=saved.get)
+    e = saved[best]
+    return {
+        "structure": best,
+        "best_metal": metal,
+        "best_metal_saves_ev": saved[metal],
+        "saved_ev": e,
+        "energy_needed_ev": round(closeness.energy_for_rate(need_per_pair(), -e), 1),
+        "log10_rate_at_energy_ev": {
+            str(x): round(closeness.log10_rate(x, -e), 1) for x in (1, 10, 100)
+        },
+    }
+
+
 def summary(out):
     """Best calculated structure for each metal, spacing and pressure, and what it implies."""
     out = Path(out)
@@ -82,21 +99,17 @@ def summary(out):
         "closest_approach_needed_a": round(closeness.turning_point(free), 4),
     }
     for pressure in PRESSURES:
-        close = [
-            r for r in rows if r["spacing_a"] == min(SPACINGS) and r["pressure_gpa"] == pressure
-        ]
-        best = max(close, key=lambda r: r["saved_ev"])
-        saved = best["saved_ev"]
-        facts[f"best_{pressure:.0f}gpa"] = {
-            "structure": best["structure"],
-            "best_metal": max(close[1:], key=lambda r: r["saved_ev"])["structure"],
-            "best_metal_saves_ev": max(r["saved_ev"] for r in close[1:]),
-            "saved_ev": saved,
-            "energy_needed_ev": round(closeness.energy_for_rate(rate, -saved), 1),
-            "log10_rate_at_energy_ev": {
-                str(e): round(closeness.log10_rate(e, -saved), 1) for e in (1, 10, 100)
-            },
-        }
+        facts[f"best_{pressure:.0f}gpa"] = headline(
+            {
+                r["structure"]: r["saved_ev"]
+                for r in rows
+                if r["spacing_a"] == min(SPACINGS) and r["pressure_gpa"] == pressure
+            }
+        )
+    if (out / "checks" / "pressed.json").exists():
+        facts["best_200gpa_finer_settings"] = headline(
+            {name: saved for name, s, saved in pressed(out) if s == min(SPACINGS)}
+        )
     return rows, facts
 
 
@@ -129,7 +142,29 @@ def checks(out):
         rows.append(("random", NAMES[host], 0.35, round(metals[host] + gas[0.35] - e, 2)))
         learned = load(out / "searches" / f"{host}_0.35A_0GPa_standard.json")["enthalpy_ev"]
         rows.append(("learn", NAMES[host], 0.35, round(metals[host] + gas[0.35] - learned, 2)))
+    if (out / "checks" / "pressed.json").exists():
+        rows += [("200 GPa, finer settings", *r) for r in pressed(out)]
     return rows
+
+
+def pressed(out):
+    """Savings at 200 GPa from fine settings only, as (structure, spacing, eV) rows."""
+    rows = load(Path(out) / "checks" / "pressed.json")
+    gas = {r["spacing_a"]: r["energy_ev"] for r in rows if r["label"] == "pressed gas"}
+    cells = {(r["host"], r["spacing_a"]): r["enthalpy_ev"] for r in rows if r["label"] == "pressed"}
+    metals = {"": 0.0}
+    for host in METAL_A3:
+        scan = [
+            (r["spacing_a"], r["energy_ev"])  # this column holds the volume of a bare metal
+            for r in rows
+            if r["label"] == "pressed metal" and r["host"] == host and r["energy_ev"] is not None
+        ]
+        metals[host] = enthalpy(scan, PRESSURES[1])[0]
+    rest = cells["", 0.75]
+    return [
+        (NAMES[host], s, round(metals[host] + rest + gas[s] - gas[0.75] - h, 2))
+        for (host, s), h in cells.items()
+    ]
 
 
 def export(out):

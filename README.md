@@ -28,7 +28,7 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 
 - **Lighter pairs.** Replacing one deuteron with a proton raises the gain by 13 to 15 powers of ten. The best is an upper estimate of [1.8 × 10⁻⁸⁶](docs/isotopes.md).
 - **Harder drives.** The strongest drive tried reaches about 2 × 10⁻⁶⁷ in D–D pairs. It puts far more energy into each pair than the model can describe.
-- **Better structures.** [A search of 2,597 small cells](results/structure_search/README.md) with Pd, Ti, Zr, Y or deuterium alone saved at most 0.5 eV of the 266 eV a pair needs. No metal did better than deuterium alone.
+- **Better structures.** [A search of 2,816 small cells](results/structure_search/README.md) with Pd, Ti, Zr, Y or deuterium alone saved less than 1 eV of the 266 eV a pair needs. No metal did better than deuterium alone. Each cell held at most one metal atom, and the search used coarse settings, so it may have missed better cells.
 - **Hot D–T plasma.** A clean, well confined plasma can reach a gain of 1 [after paying for its hot electrons](docs/hot_dt.md). The metal in these crystals rules them out as that fuel, even with unlimited confinement.
 - **Closer pairs.** Deuterons would have to sit [about 0.07 to 0.08 Å apart](docs/required.md) to give 1 W/cm³ with no drive. The closest hydride pair we found is 1.56 Å apart at normal pressure and 1.11 Å at 100 GPa.
 - **Other hydrides.** We ranked [20 more published hydrides](docs/hydrides.md). At its most favorable settings, the best is still 52 orders of magnitude short of one watt per cm³.

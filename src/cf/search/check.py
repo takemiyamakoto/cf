@@ -5,6 +5,7 @@ Run one kind at a time, or several at once in separate processes:
   strict    the found cells with finer electronic settings
   turned    the found cells with the pair along a instead of c
   random    the same number of calls spent on random structures
+  pressed   finer settings again, for everything that decides the order at 200 GPa
 """
 
 from __future__ import annotations
@@ -17,12 +18,13 @@ from pathlib import Path
 
 import numpy as np
 
-from .cells import Engine, Point, Settings, allowed, best_known, read_energies
-from .reference import METAL_A3, metal, molecule
+from .cells import EV_A3_GPA, Engine, Point, Settings, allowed, best_known, read_energies
+from .reference import METAL_A3, SQUEEZED, metal, molecule
 from .run import HOSTS, axes, point
 
 STRICT = Settings(mesh=5, cutoff_ry=56, density_ry=580)
 PROFILE = (0.15, 0.20, 0.25, 0.50)
+PRESSED_GPA, PRESSED_STEP = 200.0, 0.4  # pressure, and 1/Å between momentum points
 
 
 def found(out, spacing, pressure=0.0):
@@ -40,6 +42,31 @@ def turned(p: Point):
     return atoms
 
 
+def spaced(atoms, step):
+    """Momentum points along each axis of a cell, no further apart than `step` in 1/Å."""
+    lengths = 2 * np.pi * np.linalg.norm(atoms.cell.reciprocal().array, axis=1)
+    return tuple(int(n) for n in np.maximum(1, np.ceil(lengths / step)))
+
+
+def pressed(out):
+    """The best cells, deuterium at rest and the bare metals at 200 GPa, on fine meshes.
+
+    A compressed cell needs more momentum points than the 5³ of the other checks.
+    """
+    rows = read_energies(out / "energies.csv", out / "checks" / "random_energies.csv")
+    cells = [("pressed", h, s) for s in (0.35, 0.75) for h in ("", *HOSTS)]
+    for label, host, spacing in cells:
+        atoms = best_known(rows, host, spacing, PRESSED_GPA)[1].atoms()
+        yield label, host, spacing, atoms, replace(STRICT, mesh=spaced(atoms, PRESSED_STEP)), False
+    for host, volume in METAL_A3.items():
+        for k in SQUEEZED:
+            atoms = metal(host, k * volume)
+            settings = replace(STRICT, mesh=spaced(atoms, PRESSED_STEP))
+            yield "pressed metal", host, round(k * volume, 6), atoms, settings, False
+    for spacing in (0.35, 0.75):
+        yield "pressed gas", "", spacing, molecule(spacing), replace(STRICT, mesh=1), True
+
+
 def tasks(kind, out, budget, seed):
     """Yield label, host, spacing, cell, settings and whether the cell is a lone molecule."""
     if kind == "random":
@@ -51,6 +78,9 @@ def tasks(kind, out, budget, seed):
                 left -= 1  # a rejected cell uses up a call, as it does in the search
                 if allowed(p):
                     yield "random", host, 0.35, p.atoms(), Settings(), False
+        return
+    if kind == "pressed":
+        yield from pressed(Path(out))
         return
     for spacing in (0.35, 0.75):
         for host, p in found(out, spacing).items():
@@ -71,7 +101,7 @@ def tasks(kind, out, budget, seed):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("kind", choices=("profile", "strict", "turned", "random"))
+    p.add_argument("kind", choices=("profile", "strict", "turned", "random", "pressed"))
     p.add_argument("--pw", required=True)
     p.add_argument("--pseudo", required=True)
     p.add_argument("--out", default="results/structure_search")
@@ -92,7 +122,10 @@ def main(argv=None):
             print(f"{label} {host} s={spacing}: {error}", flush=True)
         else:
             print(f"{label:12} {host:2} s={spacing:.2f} {e:.4f}", flush=True)
-        return {"label": label, "host": host, "spacing_a": spacing, "energy_ev": e}
+        row = {"label": label, "host": host, "spacing_a": spacing, "energy_ev": e}
+        if label == "pressed" and e is not None:
+            row["enthalpy_ev"] = e + PRESSED_GPA * EV_A3_GPA * atoms.get_volume()
+        return row
 
     with ThreadPoolExecutor(args.jobs) as pool:
         rows = list(pool.map(job, tasks(args.kind, out, args.budget, args.seed)))
