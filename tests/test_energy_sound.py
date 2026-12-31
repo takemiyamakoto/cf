@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy import constants as sc
 from scipy.special import iv
 
 from cf.energy import sound
@@ -67,6 +68,18 @@ def test_a_long_wave_moves_neighbors_together():
     assert sound.spacing_change(2.9, 2.9e6) == pytest.approx(2 * math.pi * 1e-6, rel=1e-9, abs=0)
 
 
+@pytest.mark.parametrize("frequency", sound.MICROWAVES_HZ)
+@pytest.mark.parametrize("resistivity", sound.RESISTIVITY_OHM_M)
+def test_microwaves_match_the_exact_reflection(frequency, resistivity):
+    # Fresnel reflection from the complex refractive index of a conductor.
+    angular = 2 * math.pi * frequency
+    index = np.sqrt(1 + 1j / (resistivity * sc.epsilon_0 * angular))
+    absorbed = 1 - abs((1 - index) / (1 + index)) ** 2
+    assert sound.absorbed_share(frequency, resistivity) == pytest.approx(absorbed, rel=0.01, abs=0)
+    depth = sc.c / (angular * index.imag)
+    assert sound.skin_depth(frequency, resistivity) == pytest.approx(depth, rel=1e-3, abs=0)
+
+
 def test_cycle_average_matches_the_exact_result():
     # A log rate linear in strain averages to a modified Bessel function.
     slope = 180.0  # powers of ten per unit strain
@@ -119,7 +132,8 @@ def test_published_tables_follow_from_the_archive(rates):
             assert new[key] == pytest.approx(float(old[key]), abs=1e-6)
     cell = sound.elastic(REFINED)
     needed = sound.needed_spacing(ROOT / "results/required/crossings.csv")
-    for new, old in zip(sound.squeeze_rows(cell, needed), table("squeeze"), strict=True):
+    squeezed = sound.squeeze_rows(cell, needed)
+    for new, old in zip(squeezed, table("squeeze"), strict=True):
         assert (new["case"], new["kind"]) == (old["case"], old["kind"])
         for key in ("spacing_a", "density_g_cm3"):
             assert new[key] == pytest.approx(float(old[key]), rel=1e-6)
@@ -128,6 +142,20 @@ def test_published_tables_follow_from_the_archive(rates):
     for new, old in zip(sound.wave_rows(cell), table("waves"), strict=True):
         for key in ("wavelength_m", "strongest_movement_m", "strongest_spacing_change_a"):
             assert new[key] == pytest.approx(float(old[key]), rel=1e-6, abs=0)
+    for new, old in zip(sound.microwave_rows(cell, squeezed), table("microwaves"), strict=True):
+        assert new == pytest.approx({k: float(v) for k, v in old.items()}, rel=1e-6, abs=0)
+
+
+def test_published_microwave_conclusions():
+    text = (REFINED / "README.md").read_text(encoding="utf-8")
+    assert f"{sound.VIBRATION_MEV} meV in the unstrained crystal" in text
+    assert sound.intensity_w_cm2(66.7e-9) == pytest.approx(1e6, rel=1e-3)  # 1 MW/cm² gives 67 Pa
+    for r in ({k: float(v) for k, v in row.items()} for row in table("microwaves")):
+        assert r["depth_high_m"] < 5e-6
+        assert r["absorbed_high"] < 0.006
+        assert r["push_difference"] < 0.002
+        assert r["pair_vibrations_per_wave"] > 25
+        assert r["intensity_low_w_cm2"] > 5e13
 
 
 def test_published_conclusions():

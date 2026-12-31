@@ -77,6 +77,12 @@ QUALITY = 1e9  # assumed oscillations before the wave dies out, times 2π
 FREQUENCY_HZ = 2e4
 FREQUENCIES_HZ = (2e4, 1e6, 1e9)
 
+MICROWAVES_HZ = (2.45e9, 3e10, 3e11)  # a kitchen oven, and up to the top of the range
+# Resistivity of pure palladium, WebElements. Palladium deuteride reaches about twice the
+# resistance at room temperature, Scaramuzzi (2004).
+RESISTIVITY_OHM_M = (10.8e-8, 2 * 10.8e-8)
+VIBRATION_MEV = 35.2  # calculated for the pair in PdD at rest, results/refined/README.md
+
 
 # The crystal
 
@@ -130,6 +136,21 @@ def spacing_change(spacing_a: float, wavelength_a: float) -> float:
     Atoms in step give 0. Neighbors moving in opposite directions give 2.
     """
     return 2 * abs(math.sin(math.pi * spacing_a / wavelength_a))
+
+
+def skin_depth(frequency_hz: float, resistivity_ohm_m: float) -> float:
+    """Depth in m at which the field of a microwave in metal has dropped to 37%."""
+    return math.sqrt(resistivity_ohm_m / (math.pi * frequency_hz * sc.mu_0))
+
+
+def absorbed_share(frequency_hz: float, resistivity_ohm_m: float) -> float:
+    """Share of a microwave that metal turns into heat. It reflects the rest."""
+    return 4 * math.sqrt(math.pi * frequency_hz * sc.epsilon_0 * resistivity_ohm_m)
+
+
+def intensity_w_cm2(pressure_gpa: float) -> float:
+    """Intensity of a fully reflected beam that presses on the metal this hard."""
+    return pressure_gpa * 1e9 * sc.c / 2 / 1e4
 
 
 # Fusion during the wave
@@ -238,6 +259,32 @@ def wave_rows(cell: dict) -> list[dict]:
                 "spacing_change_per_movement": change,
                 "strongest_movement_m": movement * 1e-10,
                 "strongest_spacing_change_a": change * movement,
+            }
+        )
+    return rows
+
+
+def microwave_rows(cell: dict, squeezed: list[dict]) -> list[dict]:
+    """How microwaves act on PdD, for the lowest and highest resistance."""
+    strongest = next(r for r in squeezed if r["case"] == STRONGEST)
+    rows = []
+    for f in MICROWAVES_HZ:
+        depths = [skin_depth(f, r) for r in RESISTIVITY_OHM_M]
+        shares = [absorbed_share(f, r) for r in RESISTIVITY_OHM_M]
+        decay = (1 + 1j) * cell["spacing_a"] * 1e-10 / min(depths)
+        rows.append(
+            {
+                "frequency_hz": f,
+                "depth_low_m": min(depths),
+                "depth_high_m": max(depths),
+                "absorbed_low": min(shares),
+                "absorbed_high": max(shares),
+                # Largest difference between the pushes on two neighbors, as a share of either.
+                "push_difference": abs(np.expm1(-decay)),
+                "pair_vibrations_per_wave": VIBRATION_MEV * 1e-3 * sc.eV / sc.h / f,
+                # Pressing directly as hard as the strongest resonance squeezes.
+                "intensity_low_w_cm2": intensity_w_cm2(strongest["pressure_low_gpa"]),
+                "intensity_high_w_cm2": intensity_w_cm2(strongest["pressure_high_gpa"]),
             }
         )
     return rows
@@ -385,6 +432,7 @@ def main(argv: list[str] | None = None) -> None:
     columns = squeezed[0].keys()
     study.save_csv(args.out / "squeeze.csv", [{k: r.get(k) for k in columns} for r in squeezed])
     study.save_csv(args.out / "waves.csv", wave_rows(cell))
+    study.save_csv(args.out / "microwaves.csv", microwave_rows(cell, squeezed))
     study.save_csv(args.out / "rates.csv", rate_rows(rates, args.source))
     study.save_csv(args.out / "source.csv", source_rows(args.source, table, args.needed))
     source = f"Rates at 300 K from {table.as_posix()}"

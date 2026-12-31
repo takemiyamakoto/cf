@@ -33,6 +33,7 @@ Can phase-controlled vibrations in a crystal bring two deuterons close enough fo
 - **Closer pairs.** Deuterons would have to sit [about 0.07 to 0.08 Å apart](docs/required.md) to give 1 W/cm³ with no drive. The closest hydride pair we found is 1.56 Å apart at normal pressure and 1.11 Å at 100 GPa.
 - **Other hydrides.** We ranked [20 more published hydrides](docs/hydrides.md). At its most favorable settings, the best is still 52 orders of magnitude short of one watt per cm³.
 - **Machine-guided search.** The Makoto Learn tool proposed settings and `cf` scored them. For [driven pairs](docs/learned.md) the best gain was 10⁻⁶⁹. For [hot D–T plasma](docs/plasma_search.md) it reached a gain of 1, but did no better than random steps.
+- **Collapsing bubbles.** Microwaves can make bubbles in heavy water that collapse violently. As a rough estimate, [a simulated 1 mm bubble](docs/cavitation.md) fuses one pair in about 500 billion collapses. Even a perfect 1 cm bubble at normal pressure would return at most 3.6% of its energy, and only with tritium.
 - **Sound through the whole metal.** The strongest resonance hard palladium can carry brings its deuterons [from 2.89 to 2.87 Å](docs/sound.md). With the other atoms held still, squeezing the crystal slows fusion, and the best energy return is about 10⁻⁸⁷.
 
 ![Gain of ten routes on a logarithmic scale, with break-even marked](results/breakeven/gap.png)

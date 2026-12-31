@@ -32,6 +32,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 cf = ["*.json", "*.cpp", "*.hpp"]
+"cf.energy" = ["*.cpp"]
 "cf.viewer" = ["*.html"]
 "cf.hydrides" = ["*.json"]
 "cf.search" = ["*.rs"]

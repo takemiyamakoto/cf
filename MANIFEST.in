@@ -4,6 +4,7 @@ recursive-include examples *.json *.cif
 recursive-include results/reference *.json *.csv *.png *.npz
 recursive-include tests *.py
 recursive-include results/breakeven *.md *.csv *.png
+recursive-include results/cavitation *.csv *.png
 recursive-include results/isotopes *.md *.csv *.png
 recursive-include results/hot_dt *.md *.csv *.json *.png
 recursive-include results/plasma_search *.md *.csv *.png

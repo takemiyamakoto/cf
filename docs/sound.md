@@ -2,7 +2,7 @@
 
 The driven crystals in this project shake one pair of deuterons at a time. Could a sound wave at resonance press the whole piece of metal together instead?
 
-**No. The metal gives way long before the deuterons are close enough.** The strongest resonance we can justify for hard palladium brings neighboring deuterons from 2.89 to 2.87 Å. Useful fusion needs [about 0.07 to 0.08 Å](required.md), so they stay 34 to 43 times too far apart. In our calculated rates, squeezing also slows fusion in every crystal.
+**No. The metal gives way long before the deuterons are close enough.** The strongest resonance we can justify for hard palladium brings neighboring deuterons from 2.89 to 2.87 Å. Useful fusion needs [about 0.07 to 0.08 Å](required.md), so they stay 34 to 43 times too far apart. In our calculated rates, squeezing also slows fusion in every crystal. [Microwaves do worse still](#why-not-microwaves).
 
 ![Deuteron spacing in palladium deuteride under sound, and the change of the fusion rate with strain](../results/sound/sound.png)
 
@@ -80,10 +80,30 @@ The middle columns are for PdD, which responds most. The last column uses the av
 
 **The best energy return is about 6 × 10⁻⁸⁸ for a wave that palladium can carry.** It would be 2 × 10⁻⁸⁷ if a crystal could ring at 2%. Here we count only the extra fusions and only the sound energy lost as heat. We assume a 20 kHz wave that rings for about 160 million cycles on its own, a deliberately generous value. A crystal that rang ten times longer would return ten times more.
 
+## Why not microwaves?
+
+**Microwaves hardly enter the metal, and they push neighboring deuterons the same way.** This table is for PdD.
+
+| Microwave | Fades to about a third within | Reflected | Swings of a deuteron pair in one swing of the wave |
+| --- | ---: | ---: | ---: |
+| 2.45 GHz, a kitchen oven | 3.3–4.7 µm | 99.95–99.97% | 3,500 |
+| 30 GHz | 1.0–1.4 µm | 99.8–99.9% | 280 |
+| 300 GHz, the top of the range | 0.30–0.43 µm | 99.5–99.6% | 28 |
+
+- **Nearly everything bounces off.** The small rest turns into heat close to the surface.
+- **The gap hardly notices.** Deuterons carry equal charges, so the field pushes both in the same direction. It fades over at least 1,000 deuteron spacings, so the pushes on two neighbors differ by less than 0.2%.
+- **Microwaves are too slow for the pair's own resonance.** The calculated vibration in PdD is 35 meV, or 8.5 THz. That is infrared, far above any microwave.
+- **They press weakly.** A fully reflected beam of 1 MW/cm² presses with only 67 Pa. Pressing directly as hard as the strongest resonance squeezes, 3.4 to 4.3 GPa, would take 5 to 6 × 10¹³ W/cm². At 2.45 GHz the surface would soak up about 2 to 3 × 10¹⁰ W/cm² of that as heat, which would destroy it.
+- **Pulsed microwaves could make the metal ring.** That is another way to make sound, so the metal's strength sets the same limit: 2.87 Å.
+
+Microwaves are useful in hot fusion, where the fuel is a thin, hot gas. The ITER reactor is designed to [heat its fuel with 170 GHz waves](https://fusionforenergy.europa.eu/news/the-eu-design-of-the-gyrotron-for-iter-is-pre-validated-by-f4e/). There heat does the work, not squeezing a solid.
+
+The ranges run from the [resistance of pure palladium](https://www.webelements.com/palladium/physics.html), 10.8 × 10⁻⁸ Ω m, to twice that. Palladium deuteride peaks at [about twice the resistance of pure palladium](https://www.newenergytimes.com/v2/library/2004/2004ScaramuzziF-GasLoading.pdf) at room temperature, near 0.75 deuterium atoms per palladium.
+
 ## Where squeezing everything does work
 
 - **Laser fusion crushes a whole fuel pellet at once.** It works because the fuel also gets extremely hot and only has to hold together for an instant. One shot has [returned more energy than the laser delivered](breakeven.md).
-- **Collapsing bubbles focus sound into a tiny spot.** This is the opposite of spreading it through the metal. A claim of fusion in such bubbles [was not reproduced by independent groups](https://spectrum.ieee.org/bubble-fusion-research-under-scrutiny), and a university inquiry later [cited its lead scientist](https://physicstoday.aip.org/news/bubble-fusion-scientist-disciplined) for two cases of research misconduct.
+- **Collapsing bubbles focus sound into a tiny spot.** This is the opposite of spreading it through the metal. [Our simulated bubbles](cavitation.md) fuse far too little to pay back their energy. A claim of fusion in such bubbles [was not reproduced by independent groups](https://spectrum.ieee.org/bubble-fusion-research-under-scrutiny), and a university inquiry later [cited its lead scientist](https://physicstoday.aip.org/news/bubble-fusion-scientist-disciplined) for two cases of research misconduct.
 
 ## What limits confidence
 
@@ -106,6 +126,7 @@ The [code](../src/cf/energy/sound.py) uses only archived results.
 4. **Change of the gap.** For neighbors a distance $d$ apart and a wavelength $\lambda$, it is $2\sin(\pi d/\lambda)$ times the largest movement of an atom. At a strain $\varepsilon$ the movement is $\varepsilon\lambda/2\pi$.
 5. **Average rate.** We fit a parabola to $\log_{10}$ of the undriven rate at 300 K and average the rate over $\varepsilon\sin\theta$ for a full cycle. Amplitudes above 2% are refused.
 6. **Energy return.** The extra fusions in one cycle release 3.65 MeV each. The wave loses $2\pi E_s/Q$ in the same time, with stored energy $E_s$ and an assumed quality factor $Q=10^9$.
+7. **Microwaves.** For resistivity $\rho_e$ and frequency $f$, the field fades over $\sqrt{\rho_e/(\pi f\mu_0)}$, and the metal absorbs a share $4\sqrt{\pi f\varepsilon_0\rho_e}$. A reflected beam of intensity $I$ presses with $2I/c$.
 
 ```sh
 python -m cf.energy.sound --out results/sound
@@ -115,5 +136,6 @@ python -m cf.energy.sound --out results/sound
 | --- | --- |
 | [squeeze.csv](../results/sound/squeeze.csv) | Spacing, pressure, energy and density for each squeeze |
 | [waves.csv](../results/sound/waves.csv) | Wavelengths, movement of the atoms and change of the gap |
+| [microwaves.csv](../results/sound/microwaves.csv) | Depth, absorbed share and push of microwaves in PdD |
 | [rates.csv](../results/sound/rates.csv) | Rate during the wave and energy return for all 13 bonds |
 | [source.csv](../results/sound/source.csv) | Checksums of the 41 archived files behind these tables |
