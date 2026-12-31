@@ -10,6 +10,7 @@ recursive-include results/plasma_search *.md *.csv *.png
 recursive-include results/hydrides *.md *.csv *.png
 recursive-include results/learned *.md *.csv *.json *.png
 recursive-include results/required *.md *.csv *.json *.png
+recursive-include results/sound *.csv *.png
 recursive-include results/screened *.md *.json *.csv *.png *.in *.npz
 recursive-include results/nonlinear *.md *.json *.csv *.png *.npz *.zip
 recursive-include results/inner *.md *.json *.csv *.png
